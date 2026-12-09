@@ -119,6 +119,7 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 .story{font-style:italic;margin:2px 0 6px}
 .stages.hard{margin-top:6px}.stages.hard button{background:#3a2440;color:#f3d8ff;border-color:#8a4aa0}.stages.hard button.sel{outline:3px solid #ffd84a}.stages.hard small{display:block;color:#ffd84a;font-size:11px}
 .dlg{display:flex;gap:10px;align-items:flex-start}.dlg .pt{width:64px;height:64px;image-rendering:pixelated;flex:none}.dlg.b{border-color:#b02a1a}.dlg p{margin:4px 0 0}
+.ev{border-color:#8a4aa0;background:#f8eefc}
 </style>
 </head>
 <body>
@@ -421,7 +422,7 @@ function pickArt(boost){const r=Math.random(),rr=r<boost?2:r<.38?1:0,pool=ARTS.f
 function fresh(){const o={tieuho:newHero(),luckiem:newHero(),dinhthao:newHero()};o.tieuho.eq.c1='thaito';o.luckiem.eq.c1='toanchan';o.luckiem.eq.noi='toanchantam';o.dinhthao.eq.c1='nhatduong';
  return{gold:300,gems:300,qi:100,mer:0,mfail:0,cleared:-1,owned:o,team:['tieuho','luckiem',null,null,'dinhthao',null],
   arts:{thaito:{t:1,pg:0},toanchan:{t:1,pg:0},toanchantam:{t:1,pg:0},nhatduong:{t:1,pg:0},kimchung:{t:0,pg:3},ngocphong:{t:0,pg:3},thaothuong:{t:0,pg:3},hoason:{t:0,pg:2}},
-  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu',hard:{},seen:{}}}
+  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu',hard:{},seen:{},rep:0}}
 function migrate(d,ver){const s=fresh();['gold','gems','qi','mer','mfail','cleared','team','idle','snd','auto','spd','dz'].forEach(k=>{if(d[k]!==undefined&&d[k]!==null)s[k]=d[k]});
  if(ver===1)s.qi+=(d.nl||0)*150;const f=fresh();s.owned={};
  for(const id in d.owned){if(!HD[id])continue;const o=d.owned[id];s.owned[id]={...newHero(),lv:o.lv||1,st:o.st||1,sh:o.sh||0,rl:o.rl!==undefined?o.rl:Math.min(4,Math.floor(((o.lv||1)-1)/20))};if(f.owned[id])s.owned[id].eq={...f.owned[id].eq}}
@@ -454,6 +455,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
  s.pill={};for(const k in d.pill||{})if(PILL[k]&&d.pill[k]>0)s.pill[k]=Math.floor(d.pill[k]);if(s.lo&&!PILL[s.lo.p])s.lo=null;
  s.bq=Array.isArray(d.bq)?d.bq.filter(id=>s.owned[id]).slice(0,2):[];if(typeof s.dzm!=='string')s.dzm='deu';
  s.hard={};for(const k in d.hard||{})if(+k>=0&&+k<NST&&d.hard[k]>0)s.hard[k]=d.hard[k]&7;s.seen={};for(const k in d.seen||{})if(+k>=0&&+k<CH.length)s.seen[k]=1;
+ if(typeof s.rep!=='number'||!isFinite(s.rep))s.rep=0;s.rep=Math.max(-100,Math.min(100,s.rep));
  s.combos={};for(const c in d.combos||{})if(CD[c])s.combos[c]=1;
  s.team=Array.from({length:6},(_,i)=>s.owned[d.team[i]]?d.team[i]:null);s.shop=null;
  return{ok:true,state:s}}
@@ -536,6 +538,8 @@ function claimIdle(){const a=idleAmt(),h=Math.min(8,(Date.now()-S.idle)/36e5),lv
  for(const id of S.bq||[]){const o=S.owned[id];if(!o)continue;o.bqx=(o.bqx||0)+Math.floor(h*idleRate().g*.6);const l0=o.lv,cap=REALMS[o.rl].cap;
   while(o.lv<cap&&o.bqx>=lvCost(o.lv)){o.bqx-=lvCost(o.lv);o.lv++}if(o.lv>=cap)o.bqx=Math.min(o.bqx,lvCost(o.lv)*2);if(o.lv>l0)lv[id]=o.lv-l0}
  return{...a,lv}}
+/* Tâm cảnh: tối đa 5 lượt đả tọa, hồi 1 lượt mỗi 20 phút */
+function dzAvail(){const now=Date.now();if(!S.dz)S.dz={n:5,t:now};const add=Math.floor((now-S.dz.t)/12e5);if(add>0){S.dz.n=Math.min(5,S.dz.n+add);S.dz.t=S.dz.n>=5?now:S.dz.t+add*12e5}return S.dz.n}
 const dzStyles=()=>Object.keys(DZSTY).filter(k=>!DZSTY[k].ph||ARTS.some(a=>a.k==='noi'&&DZSTY[k].ph.includes(a.ph)&&S.arts[a.id]&&S.arts[a.id].t));
 function toggleBq(id){S.bq=S.bq||[];const i=S.bq.indexOf(id);if(i>=0){S.bq.splice(i,1);return true}if(S.bq.length>=2||!S.owned[id])return false;S.bq.push(id);return true}
 const idleAmt=()=>{const h=Math.min(8,(Date.now()-S.idle)/36e5),r=idleRate();return{g:Math.floor(h*r.g),q:Math.floor(h*r.q)}};
@@ -654,6 +658,106 @@ const pillStat=o=>{const t=(o.pl&&o.pl.tieuhoan)||0,d=(o.pl&&o.pl.daihoan)||0;re
 function useHotam(b){if(!(S.pill.hotam>0)||(b.pills||0)>=2||b.over)return false;S.pill.hotam--;b.pills=(b.pills||0)+1;
  b.units.filter(u=>u.side==='a'&&!u.dead).forEach(u=>{const h=Math.min(u.mhp-u.hp,Math.round(u.mhp*.3));u.hp+=h;if(h){HOOK.float(u,'+'+h,'#7dff9a');HOOK.burst(u,'#7dff9a',6)}});
  blog(b,'Đội bạn uống Hộ Tâm Đan, hồi 30% sinh lực.','a');return true}
+/* ---- KỲ NGỘ & DANH VỌNG ----
+   Thắng ải thường có 30% gặp kỳ ngộ. Mỗi lựa chọn là một gói hiệu ứng:
+   g/q: bội số vàng/chân khí của ải · gems · rep (danh vọng, + chính / − tà) · pg:[số trang, bộ lọc phái] · herb · sh (mảnh hồn cho 1 hiệp khách ngẫu nhiên)
+   pill · item (trang bị) · dz (lượt đả tọa) · fight (bội số sức mạnh địch phục kích) · p (xác suất thành công, kèm no = hậu quả khi hỏng). */
+const TA_PH=['tapha','nhatnguyet','tinhtuc','bachda','huyetdao'],CHINH_PH=['thieulam','vodang','ngami','toanchan','daily'];
+const EVENTS=[
+ {n:'Cao nhân dưới gốc tùng',t:'Một ông lão say khướt dưới gốc tùng, chìa hồ lô rỗng ra xin rượu.',c:[
+  {l:'Biếu rượu ngon (1× vàng)',e:{g:-1,pg:[3],rep:3},r:'Ông lão uống cạn, cười ha hả rồi rút trong ngực ra mấy trang bí kíp nhàu nát.'},
+  {l:'Lặng lẽ đi qua',e:{},r:'Ông lão ngáy khò khò. Có lẽ chỉ là một lão say bình thường.'}]},
+ {n:'Bí kíp trong hang',t:'Trong hang đá có một bộ hài cốt ngồi xếp bằng, trước mặt là cuốn sách phủ bụi.',c:[
+  {l:'Lấy cuốn sách',e:{pg:[2],rep:-2},r:'Sách viết toàn chiêu thức kỳ lạ. Bạn cất kỹ vào hành lý.'},
+  {l:'Chôn cất tiền bối, để sách lại',e:{q:2,rep:6},r:'Chôn xong, bạn ngồi tĩnh tọa trước mộ và thấy khí huyết thông suốt lạ thường.'}]},
+ {n:'Cường hào ức hiếp',t:'Gia nô của một tên cường hào đang lôi kéo một cô gái bán hoa giữa chợ.',c:[
+  {l:'Ra tay can thiệp',e:{fight:.8,rep:8},r:'Bọn gia nô rút đao xông tới!'},
+  {l:'Làm ngơ',e:{rep:-5},r:'Tiếng khóc xa dần sau lưng. Không ai trong đội nói gì suốt quãng đường.'}]},
+ {n:'Phục kích',t:'Đường núi hẹp, đá lăn chặn lối. Một toán người bịt mặt nhảy ra.',c:[
+  {l:'Rút binh khí nghênh chiến',e:{fight:1},r:'Bọn bịt mặt bao vây!'},
+  {l:'Nộp tiền mãi lộ (1× vàng)',e:{g:-1},r:'Bọn chúng đếm tiền rồi biến mất vào rừng.'}]},
+ {n:'Thương nhân bị cướp',t:'Một thương nhân ngồi khóc bên xe hàng trống trơn; bọn cướp vừa chạy chưa xa.',c:[
+  {l:'Đuổi theo lấy lại hàng',e:{g:1.5,rep:5},r:'Bạn đoạt lại hàng, thương nhân rối rít cảm tạ và biếu một túi bạc.'},
+  {l:'Đuổi theo… rồi chia chác với bọn cướp',e:{g:3,rep:-10},r:'Túi bạc nặng tay, nhưng tiếng xấu đã lan khắp giang hồ.'}]},
+ {n:'Lời mời của tà phái',t:'Một người áo đen trao thiệp mời: "Giáo chủ trọng nhân tài. Vào giáo, võ công thượng thừa không thiếu."',c:[
+  {l:'Nhận thiệp',e:{pg:[4,'ta'],rep:-15},r:'Người áo đen để lại mấy trang tà công. "Hẹn gặp lại, đồng đạo."'},
+  {l:'Xé thiệp',e:{rep:6},r:'Người áo đen cười nhạt rồi biến mất.'}]},
+ {n:'Hòa thượng hóa duyên',t:'Một vị hòa thượng già ôm bát khất thực đứng bên đường.',c:[
+  {l:'Cúng dường (0.5× vàng)',e:{g:-.5,pg:[2,'thieulam'],rep:4},r:'"A di đà Phật." Vị sư tặng lại mấy trang kinh văn của Thiếu Lâm.'},
+  {l:'Chắp tay chào rồi đi',e:{},r:'Vị sư mỉm cười đáp lễ.'}]},
+ {n:'Hồ nước lạ',t:'Giữa thung lũng có một hồ nước bốc hơi ấm, nước trong vắt màu ngọc bích.',c:[
+  {l:'Uống thử',e:{p:.6,q:4,no:{q:-1}},r:'Dòng nước nóng chạy khắp kinh mạch!',rn:'Bụng đau quặn, mất một ít chân khí để bức nước độc ra.'},
+  {l:'Lấy nước tắm rửa',e:{herb:{tl:1}},r:'Bên bờ hồ mọc một đóa tuyết liên.'}]},
+ {n:'Linh chi trên vách đá',t:'Trên vách đá dựng đứng có một cây linh chi đỏ thắm.',c:[
+  {l:'Leo lên hái',e:{p:.7,herb:{lc:3},no:{}},r:'Hái được cả khóm linh chi!',rn:'Trượt chân suýt ngã, linh chi rơi xuống vực.'},
+  {l:'Thôi, an toàn là trên hết',e:{},r:'Bạn ngắm cây linh chi thêm một lúc rồi đi tiếp.'}]},
+ {n:'Mộ cổ',t:'Mưa lũ làm sạt lở, lộ ra cửa một ngôi mộ cổ.',c:[
+  {l:'Vào mộ tìm đồ',e:{item:1,rep:-8},r:'Trong quan tài có một món binh khí vẫn còn sáng loáng.'},
+  {l:'Lấp lại, thắp nén hương',e:{q:1.5,rep:5},r:'Gió thổi qua, như có tiếng cảm tạ.'}]},
+ {n:'Đổ vương',t:'Trong quán trọ, một gã mập mời: "Đánh một ván xúc xắc, thắng nhân đôi!"',c:[
+  {l:'Cược 1× vàng',e:{g:-1,p:.5,ok:{g:2}},r:'Ba con sáu! Gã mập trố mắt.',rn:'Thua sạch. Gã mập cười híp mắt.'},
+  {l:'Không cờ bạc',e:{},r:'Gã mập lẩm bẩm "đồ nhát gan".'}]},
+ {n:'Kiếm khách thách đấu',t:'Một kiếm khách trẻ chặn đường: "Nghe danh đã lâu, xin chỉ giáo."',c:[
+  {l:'Nhận lời',e:{fight:1.1,rep:2},r:'Kiếm khách gọi thêm mấy sư huynh đệ ra làm chứng… và cùng xuất thủ!'},
+  {l:'Khiêm tốn từ chối',e:{rep:1},r:'"Quân tử không tranh." Kiếm khách chắp tay rời đi.'}]},
+ {n:'Người trúng độc',t:'Một người nằm bên đường, môi tím tái, hơi thở yếu ớt.',c:[
+  {l:'Dùng 2 linh chi cứu người',e:{herb:{lc:-2},rep:10,gems:15},r:'Người được cứu là con trai một phú hộ; hôm sau có người mang ngọc đến tạ ơn.'},
+  {l:'Đi tiếp',e:{rep:-3},r:'Bạn tự nhủ giang hồ hiểm ác, không nên dây vào.'}]},
+ {n:'Đệ tử phản sư',t:'Một thiếu niên bị thương xin bạn che giấu: "Sư phụ muốn giết con vì con lỡ học trộm võ công."',c:[
+  {l:'Che giấu cậu ta',e:{sh:5,rep:-5},r:'Thiếu niên cảm kích, dạy lại cho đội mấy chiêu tâm đắc.'},
+  {l:'Giao cho sư môn',e:{g:1,rep:6},r:'Sư môn cảm tạ, tặng một ít lộ phí.'}]},
+ {n:'Hiệp khách bị truy nã',t:'Quan binh đang lùng bắt một hiệp khách đã giết tham quan.',c:[
+  {l:'Giúp hiệp khách trốn',e:{rep:7,dz:1},r:'Đêm đó cả đội cùng hiệp khách uống rượu đàm đạo võ học tới sáng.'},
+  {l:'Báo quan lấy thưởng',e:{g:2,rep:-8},r:'Quan phủ trả thưởng hậu hĩnh. Dân chúng nhìn bạn bằng ánh mắt khinh bỉ.'}]},
+ {n:'Lão thầy thuốc',t:'Một lão thầy thuốc đang luyện đan bên suối, mời bạn ngồi xem.',c:[
+  {l:'Phụ giúp quạt lò',e:{pill:'hotam',rep:2},r:'Lão tặng một viên Hộ Tâm Đan vừa luyện xong.'},
+  {l:'Xin dược liệu',e:{herb:{ns:2}},r:'Lão hào phóng chia cho hai củ nhân sâm.'}]},
+ {n:'Luận võ đại hội',t:'Ở thị trấn đang có hội luận võ nhỏ, người xem đông nghịt.',c:[
+  {l:'Lên đài luận bàn',e:{q:2,rep:2},r:'Qua mấy trận giao lưu, đội ngộ ra nhiều điều.'},
+  {l:'Đứng xem, học hỏi',e:{q:1},r:'Bàng quan giả thanh.'}]},
+ {n:'Thư sinh bán sách',t:'Một thư sinh nghèo bày bán sách cũ, trong đó có vài cuốn bìa ghi chữ "võ".',c:[
+  {l:'Mua hết (1× vàng)',e:{g:-1,pg:[4]},r:'Lẫn trong sách thi phú là mấy trang bí kíp thật.'},
+  {l:'Cho thư sinh ít tiền',e:{g:-.3,rep:4},r:'Thư sinh rưng rưng cảm tạ.'}]},
+ {n:'Đứa trẻ mồ côi',t:'Một đứa trẻ rách rưới cứ lẽo đẽo theo đội từ sáng.',c:[
+  {l:'Cho bạc và gửi vào chùa',e:{g:-.5,rep:6},r:'Sư trụ trì nhận nuôi đứa trẻ.'},
+  {l:'Dạy nó vài chiêu tự vệ',e:{sh:3,rep:2},r:'Dạy người cũng là tự học — cả đội ôn lại căn bản.'}]},
+ {n:'Muối lậu',t:'Bến sông có thuyền buôn muối lậu đang dỡ hàng lúc nửa đêm.',c:[
+  {l:'Tố giác',e:{g:1,rep:5},r:'Quan phủ thưởng cho người báo tin.'},
+  {l:'Mua muối lậu bán lại',e:{g:2.5,rep:-6},r:'Lãi to, nhưng giờ bạn đã dính vào đường dây buôn lậu.'}]},
+ {n:'Miếu hoang ngày mưa',t:'Mưa như trút, cả đội trú trong một ngôi miếu hoang.',c:[
+  {l:'Ngồi thiền chờ tạnh',e:{dz:1},r:'Tâm cảnh thanh tịnh, như vừa đả tọa thêm một lượt.'},
+  {l:'Thám hiểm hậu điện',e:{p:.5,item:1,no:{fight:.9}},r:'Sau tượng thần có một rương cũ!',rn:'Hậu điện là sào huyệt của bọn trộm!'}]},
+ {n:'Ma đầu trọng thương',t:'Một tà phái ma đầu nổi tiếng nằm thoi thóp sau trận đấu với chính phái.',c:[
+  {l:'Kết liễu hắn',e:{rep:10,gems:10},r:'Giang hồ trừ được một mối họa.'},
+  {l:'Cứu chữa hắn',e:{rep:-10,pg:[3,'ta']},r:'Ma đầu tỉnh lại, truyền cho bạn vài chiêu tà công để trả ơn.'}]}];
+const repTitle=r=>r>=60?'Đại hiệp':r>=30?'Hiệp sĩ':r>-30?'Lãng khách':r>-60?'Tà nhân':'Ma đầu';
+/* Danh vọng giới hạn võ công: chính phái (≥30) không học tà công; tà nhân (≤−30) không được Phật/Đạo môn truyền thụ */
+function canLearn(a){const r=S.rep||0;if(r>=30&&TA_PH.includes(a.ph))return{ok:false,why:'Danh vọng chính phái quá cao, không thể học tà công'};
+ if(r<=-30&&CHINH_PH.includes(a.ph))return{ok:false,why:`${PHAI[a.ph][0]} không truyền võ cho kẻ tà đạo`};return{ok:true}}
+function rollEvent(si){if(si%6===5||Math.random()>=.3)return-1;return Math.floor(Math.random()*EVENTS.length)}
+function evPg(n,f){const pool=ARTS.filter(a=>f==='ta'?TA_PH.includes(a.ph):f?a.ph===f:true).filter(a=>canLearn(a).ok||f==='ta');const out={};
+ for(let i=0;i<n;i++){const a=pool[Math.floor(Math.random()*pool.length)];if(!a)break;addPg(a.id,1);out[a.id]=(out[a.id]||0)+1}return out}
+/* Áp dụng một lựa chọn. Trả về {text, gain:[mô tả], fight:bội số|0} */
+function resolveEvent(ei,k,si){const ev=EVENTS[ei],ch=ev.c[k],G=stageGold(si),Q=stageQi(si),gain=[];let e=ch.e,text=ch.r,fight=0;
+ if(e.g&&e.g<0&&S.gold<-e.g*G)return{text:'Không đủ vàng.',gain:[],fight:0,fail:true};
+ if(e.herb)for(const h in e.herb)if(e.herb[h]<0&&(S.herb[h]||0)<-e.herb[h])return{text:'Không đủ dược liệu.',gain:[],fight:0,fail:true};
+ const apply=e=>{if(e.g){const v=Math.round(e.g*G);S.gold+=v;gain.push(`${v>0?'+':''}${fmt(v)} vàng`)}
+  if(e.q){const v=Math.round(e.q*Q);S.qi=Math.max(0,S.qi+v);gain.push(`${v>0?'+':''}${fmt(v)} chân khí`)}
+  if(e.gems){S.gems+=e.gems;gain.push(`+${e.gems} ngọc`)}
+  if(e.rep){S.rep=Math.max(-100,Math.min(100,(S.rep||0)+e.rep));gain.push(`danh vọng ${e.rep>0?'+':''}${e.rep}`)}
+  if(e.pg){const o=evPg(e.pg[0],e.pg[1]);gain.push('tàn quyển: '+Object.entries(o).map(([a,n])=>`${AD[a].n} ×${n}`).join(', '))}
+  if(e.herb)for(const h in e.herb){S.herb[h]=(S.herb[h]||0)+e.herb[h];gain.push(`${e.herb[h]>0?'+':''}${e.herb[h]} ${HERB[h].n}`)}
+  if(e.sh){const ids=Object.keys(S.owned),id=ids[Math.floor(Math.random()*ids.length)];S.owned[id].sh+=e.sh;gain.push(`${HD[id].n} +${e.sh} mảnh hồn`)}
+  if(e.pill){S.pill[e.pill]=(S.pill[e.pill]||0)+1;gain.push(`+1 ${PILL[e.pill].n}`)}
+  if(e.item){const it=rollItem(si+2);addItem(it);gain.push(`trang bị ${iname(it)}`)}
+  if(e.dz){dzAvail();S.dz.n=Math.min(5,S.dz.n+e.dz);gain.push(`+${e.dz} lượt đả tọa`)}
+  if(e.fight)fight=e.fight};
+ if(e.g&&e.p&&e.ok){apply({g:e.g});e={...e,g:0}}
+ if(e.p!==undefined){if(Math.random()<e.p)apply(e.ok||e);else{apply(e.no||{});text=ch.rn||'Không thành.'}}else apply(e);
+ return{text,gain,fight}}
+/* Trận phục kích của kỳ ngộ: địch của ải hiện tại nhân hệ số */
+function ambushSpec(si,mul){return{kind:'ambush',title:'Kỳ ngộ · Phục kích',ci:Math.floor(si/6),foes:stageFoes(si).map(f=>({...f,p:f.p*mul})).map(f=>({f,st:foeFull(f,si)}))}}
+function grantAmbush(si){const g=stageGold(si)*2;S.gold+=g;const pg=evPg(2);return{g,pg}}
 /* ---- BATTLE ENGINE (không phụ thuộc DOM; giao diện gắn hiệu ứng qua HOOK) ---- */
 const HOOK={float(){},burst(){},tone(){},shake(){},say(){},vfx(){},sfx(){},start(){}};
 const BATTLE_LIMIT=120;
@@ -964,7 +1068,6 @@ function drawMer(){const x=mini('mer',120);if(!x)return;x.fillStyle='#1a1426';x.
 const DZ={on:false,a:0,v:2.4,tg:1,w:.8,n:0,c:0,g:0,res:'',m:'deu',dir:1};
 const dzDist=(a,t)=>Math.abs(((a-t)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);
 const dzIn=an=>dzDist(an,DZ.tg)<=DZ.w/2||(DZ.m==='song'&&dzDist(an,DZ.tg+Math.PI)<=DZ.w/2);
-function dzAvail(){const now=Date.now();if(!S.dz)S.dz={n:5,t:now};const add=Math.floor((now-S.dz.t)/12e5);if(add>0){S.dz.n=Math.min(5,S.dz.n+add);S.dz.t=S.dz.n>=5?now:S.dz.t+add*12e5}return S.dz.n}
 const dzBase=()=>15+4*(S.cleared+1);
 function dzStart(){if(dzAvail()<1||DZ.on)return;if(S.dz.n>=5)S.dz.t=Date.now();S.dz.n--;const m=dzStyles().includes(S.dzm)?S.dzm:'deu';Object.assign(DZ,{on:true,a:0,v:2.4,w:m==='song'?.64:.8,n:0,c:0,g:0,res:'',tg:1+Math.random()*4,m,dir:1});save();render()}
 function dzTap(){if(!DZ.on)return;const tri=DZ.m==='tri';
@@ -989,13 +1092,21 @@ function startBattle(si,spec){const b=newBattle(si,S.team,S.auto,spec);
  document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
 function battleEnd(){const si=B.si,o=B.over;let msg;const nc=Object.keys(B.combos||{}).filter(c=>!S.combos[c]);nc.forEach(c=>S.combos[c]=1);if(nc.length)setTimeout(()=>toast('Lĩnh hội hợp kích: '+nc.map(c=>CD[c].n).join(', ')),1200);
  if(B.kind==='hard'){hardEnd(si,o);return}
- if(o.win){const r=grantWin(si);if(r.first)backupNow(S);
+ if(B.kind==='ambush'){ambushEnd(si,o);return}
+ if(o.win){const r=grantWin(si);if(r.first)backupNow(S);{const ei=rollEvent(si);evNow=ei>=0?{ei,si,res:null}:null}
   msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>${r.gear.length?`<p>Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>${it.set?` (bộ ${GSET[it.set].n})`:''}`).join(', ')}</p>`:''}<p>Dược liệu: ${Object.entries(r.herb).map(([k,c])=>`${HERB[k].n} ×${c}`).join(', ')}</p>${r.first&&si%6===5?`<div class="card story"><b>Kết chương ${Math.floor(si/6)+1}</b><p>${STORY[Math.floor(si/6)].after}</p>${Math.floor(si/6)+1<CH.length?`<p class="mut">Mở chương ${Math.floor(si/6)+2}: ${CH[Math.floor(si/6)+1].n} · Mở ải tinh anh chương ${Math.floor(si/6)+1}.</p>`:''}</div>`:''}`;
   tone(523,.1);setTimeout(()=>tone(659,.1),110);setTimeout(()=>tone(784,.25),220)}
  else{msg=`<h2>${o.timeout?'Hết giờ':o.quit?'Rút lui':'Thất bại'}</h2><p>${o.timeout?`Trận đấu kéo dài quá ${BATTLE_LIMIT} giây.`:o.quit?'Đội đã rút khỏi trận.':'Cả đội đã gục ngã.'} Hãy thăng cấp, học chiêu thức mới, đả thông kinh mạch, hoặc xem tab Hiệp khách để biết thuộc tính nào đang thua kém kẻ địch.</p>`;tone(220,.3,'triangle')}
  save();const nx=o.win&&si+1<NST;
  setTimeout(()=>{bbar.style.display='none';panel.style.display='block';
-  panel.innerHTML=msg+battleReport(B)+`<div class="row">${nx?`<button class="pri" data-go="${si+1}">Ải tiếp theo · ${stName(si+1)}</button>`:''}<button data-go="${si}">Đánh lại</button><button data-home>Về doanh trại</button></div>`;res()},900)}
+  panel.innerHTML=msg+(o.win&&evNow?`<div id="evbox">${evView()}</div>`:'')+battleReport(B)+`<div class="row">${nx?`<button class="pri" data-go="${si+1}">Ải tiếp theo · ${stName(si+1)}</button>`:''}<button data-go="${si}">Đánh lại</button><button data-home>Về doanh trại</button></div>`;res()},900)}
+/* Kỳ ngộ sau trận */
+let evNow=null;
+function evView(){const ev=EVENTS[evNow.ei];if(evNow.res){const r=evNow.res;return`<div class="card ev"><b>Kỳ ngộ · ${ev.n}</b><p>${r.text}</p>${r.gain.length?`<p class="mut">${r.gain.join(' · ')}</p>`:''}${r.fight?`<button class="pri" data-evfight>Nghênh chiến</button>`:''}</div>`}
+ return`<div class="card ev"><b>Kỳ ngộ · ${ev.n}</b><p>${ev.t}</p><div class="row">${ev.c.map((c,k)=>`<button data-ev="${k}">${c.l}</button>`).join('')}</div><p class="mut" style="margin:4px 0 0">Danh vọng hiện tại: ${S.rep} (${repTitle(S.rep)})</p></div>`}
+function ambushEnd(si,o){const r=o.win?grantAmbush(si):null;save();
+ const msg=`<h2>${o.win?'Đẩy lui phục kích!':'Bị đánh lui'}</h2>${r?`<p>Thu được <b>${fmt(r.g)} vàng</b>, tàn quyển: ${Object.entries(r.pg).map(([a,n])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${n}`).join(', ')}.</p>`:'<p>Đội rút lui an toàn, không mất gì.</p>'}`;
+ setTimeout(()=>{bbar.style.display='none';panel.style.display='block';panel.innerHTML=msg+battleReport(B)+`<div class="row"><button class="pri" data-home>Về doanh trại</button></div>`;res()},900)}
 function hardEnd(si,o){const r=grantHard(si,B),al=B.units.filter(u=>u.side==='a'),c=[['Thắng trận',o.win],['Không ai gục',o.win&&al.every(u=>!u.dead)],[`Thắng trong ${HARD_T} giây`,o.win&&B.time<=HARD_T]];
  const st=S.hard[si]||0,msg=`<h2>${o.win?'Chiến thắng ải tinh anh!':'Chưa vượt được ải tinh anh'}</h2><p>${c.map(([t,v])=>`<span style="color:${v?'#2a7a2a':'#b02a1a'}">${v?'★':'☆'} ${t}</span>`).join(' · ')}</p>
  <p>Thành tích tốt nhất: <span class="stars">${'★'.repeat(starN(st))}${'☆'.repeat(3-starN(st))}</span></p>${r?`<p>Nhận <b>${fmt(r.g)} vàng</b>, <b>${fmt(r.q)} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> (sao mới)`:''}. Dược liệu: ${Object.entries(r.herb).map(([k,n])=>`${HERB[k].n} ×${n}`).join(', ')}${r.gear.length?`. Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>`).join(', ')}`:''}.</p>`:''}`;
@@ -1039,7 +1150,7 @@ function artLine(a,hid){const s=S.arts[a.id]||{t:0},t=s.t||1;
   return`Tốn <b>${a.mp}</b> nội lực · Mục tiêu: ${TGN[a.tg]} · ${a.ty==='heal'?'Hồi máu':a.ty==='ng'?'Ngoại gia':'Nội gia'}: ${fText(a.f)}${t>1?` (+${12*(t-1)}% theo tầng)`:''}${sk?` = <b>${fmt(sk.pw)}</b> uy lực`:''}${(x=>xText(x)?'<br>Hiệu ứng: '+xText(x):'')(sk?sk.x:t>=5?skillOf(a.id,t,1,{sl:0,ng:0,nc:0,tp:0,db:0},'').x:a.x)}`}
  return fxText(hid?pasFx(a.id,hid):a.fx(t))}
 let selHd=false;
-function mapView(){let h=`<h2>Giang hồ</h2><p class="mut">Chọn một ải để xem kẻ địch. Ải cuối mỗi chương là trận đánh trùm. Hạ trùm sẽ mở ải tinh anh của chương đó.</p>`+CH.map((c,ci)=>{const open=ci*6<=S.cleared+1;
+function mapView(){let h=`<h2>Giang hồ</h2><p>Danh vọng: <b style="color:${S.rep>=0?'#2a6aa0':'#a02a5a'}">${S.rep>0?'+':''}${S.rep} · ${repTitle(S.rep)}</b> <span class="mut">(≥30: không học được tà công · ≤−30: Phật/Đạo môn không truyền võ)</span></p><p class="mut">Chọn một ải để xem kẻ địch. Ải cuối mỗi chương là trận đánh trùm. Hạ trùm sẽ mở ải tinh anh của chương đó.</p>`+CH.map((c,ci)=>{const open=ci*6<=S.cleared+1;
   return`<h3>Chương ${ci+1} · ${open?c.n:'？？？'}</h3>${open?`<p class="mut story">${STORY[ci].intro}</p>`:''}<div class="stages">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,lock=si>S.cleared+1;
   return`<button data-st="${si}" ${lock?'disabled':''} class="${si<=S.cleared?'done':si===S.cleared+1?'cur':''} ${si===selSt&&!selHd?'sel':''}">${n===5?'Trùm':`${ci+1}-${n+1}`}</button>`}).join('')}</div>
   ${hardOpen(ci*6)?`<div class="stages hard">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,m=S.hard[si]||0;return`<button data-hst="${si}" class="${si===selSt&&selHd?'sel':''}">Tinh anh ${n===5?'Trùm':`${ci+1}-${n+1}`}<small>${'★'.repeat(starN(m))}<span style="opacity:.3">${'★'.repeat(3-starN(m))}</span></small></button>`}).join('')}</div>`:''}`}).join('');
@@ -1130,7 +1241,7 @@ function artsView(){const sh=shopGet(),left=Math.max(0,3*36e5-(Date.now()-sh.t))
   <p>${s.t?`Tầng <b>${s.t}</b>/10`:'Chưa lĩnh ngộ'} · Tàn quyển ${s.pg}${mx?'':'/'+cs.pg}</p>
   <p class="mut">${artLine(a)}${a.k!=='chieu'&&!mx?'<br>Tầng '+(s.t+1)+': '+fxText(a.fx(s.t+1)):''}</p>
   <p class="mut">${[5,10].map((L,i)=>`<span style="${s.t>=L?'color:#2a7a2a;font-weight:600':''}">Mốc tầng ${L}: ${msText(a,i)}</span>`).join('<br>')}</p>${ow?`<p class="mut">Đang dùng: ${HD[ow].n}</p>`:''}
-  ${mx?'<p><b>Đã viên mãn</b></p>':`<button class="${s.t?'':'pri'}" data-art="${a.id}" ${s.pg<cs.pg||S.gold<cs.g?'disabled':''}>${s.t?`Tăng tầng · ${fmt(cs.g)} vàng`:'Lĩnh ngộ'}</button>`}</div>`}).join('')}</div>
+  ${canLearn(a).ok?'':`<p style="color:#b02a1a">${canLearn(a).why}.</p>`}${mx?'<p><b>Đã viên mãn</b></p>':`<button class="${s.t?'':'pri'}" data-art="${a.id}" ${s.pg<cs.pg||S.gold<cs.g||!canLearn(a).ok?'disabled':''}>${s.t?`Tăng tầng · ${fmt(cs.g)} vàng`:'Lĩnh ngộ'}</button>`}</div>`}).join('')}</div>
  ${comboView()}
  <h3>Tàng Kinh Các · hàng mới sau ${hh} giờ ${mm} phút</h3><div class="arts">${sh.items.map((it,i)=>{const a=AD[it.a];return`<div class="art"><h4 class="r${a.r}">${a.n}</h4><p>${KIND[a.k]} · ${phc(a.ph)} · ${it.q} tàn quyển</p>
   <button class="${it.gem?'gold':''}" data-buy="${i}" ${it.b||(it.gem?S.gems:S.gold)<it.p?'disabled':''}>${it.b?'Đã mua':`Mua · ${fmt(it.p)} ${it.gem?'ngọc':'vàng'}`}</button></div>`}).join('')}</div>
@@ -1190,6 +1301,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(d.tab){resetArm=false;impOk=false;impMsg='';restoreArm=-1;expCode='';setTab(d.tab);return}
  if(d.go!==undefined){const si=+d.go,ci=Math.floor(si/6);if(si%6===5&&!S.seen[ci]&&S.team.some(Boolean)){dlg={si,i:0};panel.innerHTML=dlgView();scrollTo(0,0);return}startBattle(si);return}
  if(d.dlg!==undefined||d.dlgskip!==undefined){const L=STORY[Math.floor(dlg.si/6)].pre;if(d.dlg!==undefined&&dlg.i<L.length-1){dlg.i++;panel.innerHTML=dlgView();return}S.seen[Math.floor(dlg.si/6)]=1;save();const si=dlg.si;dlg=null;startBattle(si);return}
+ if(d.ev!==undefined&&evNow&&!evNow.res){const r=resolveEvent(evNow.ei,+d.ev,evNow.si);if(!r.fail){evNow.res=r;save()}else toast(r.text);document.getElementById('evbox').innerHTML=evView();return}
+ if(d.evfight!==undefined&&evNow&&evNow.res&&evNow.res.fight){const {si}=evNow,m=evNow.res.fight;evNow=null;startBattle(si,ambushSpec(si,m));return}
  if(d.hgo!==undefined){const si=+d.hgo;if(hardOpen(si))startBattle(si,hardSpec(si));return}
  if(d.home!==undefined){B=null;render();return}
  keepScroll(()=>{
@@ -1215,7 +1328,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.eqclose!==undefined){eqPick=null}
  else if(d.equip!==undefined){const a=d.equip,o=S.owned[selHero];if(a){const ow=owner(a);if(ow){const e=S.owned[ow].eq;for(const t in e)if(e[t]===a)e[t]=null}}o.eq[eqPick]=a||null;eqPick=null;tone(600,.08);save()}
  else if(d.af){artF=d.af}
- else if(d.art){const a=AD[d.art],s=S.arts[a.id],c=artCost(a,s.t);if(s.pg>=c.pg&&S.gold>=c.g&&s.t<10){s.pg-=c.pg;S.gold-=c.g;s.t++;tone(660,.1,'triangle');setTimeout(()=>tone(990,.15,'triangle'),90);toast(s.t===1?`Lĩnh ngộ ${a.n}!`:`${a.n} đạt tầng ${s.t}`);save()}}
+ else if(d.art){const a=AD[d.art],s=S.arts[a.id],c=artCost(a,s.t),cl=canLearn(a);if(!cl.ok)toast(cl.why);else if(s.pg>=c.pg&&S.gold>=c.g&&s.t<10){s.pg-=c.pg;S.gold-=c.g;s.t++;tone(660,.1,'triangle');setTimeout(()=>tone(990,.15,'triangle'),90);toast(s.t===1?`Lĩnh ngộ ${a.n}!`:`${a.n} đạt tầng ${s.t}`);save()}}
  else if(d.buy!==undefined){const it=S.shop.items[+d.buy];if(!it.b&&(it.gem?S.gems:S.gold)>=it.p){if(it.gem)S.gems-=it.p;else S.gold-=it.p;it.b=true;addPg(it.a,it.q);toast(`Nhận ${it.q} tàn quyển ${AD[it.a].n}`);save()}}
  else if(d.reroll!==undefined){if(S.gems>=20){S.gems-=20;shopRoll()}}
  else if(d.mer!==undefined){const k=S.mer,c=merCost(k);if(k<MERN&&!(k>=MER12&&S.cleared<11)&&S.qi>=c){S.qi-=c;if(k%8===7){const r=breakMer();if(r==='ok'){toast(`Đả thông ${MER[Math.floor(k/8)].n}!${CHU.some(c=>c.at===S.mer)?' '+CHU.find(c=>c.at===S.mer).n+' viên mãn!':''}`);tone(523,.1);setTimeout(()=>tone(1046,.3,'triangle'),120)}else if(r==='thn'){toast('Tẩu hỏa nhập ma! Cả đội −15% thuộc tính trong 30 phút.');tone(110,.5,'sawtooth')}else{toast('Xung quan thất bại, khí huyết đảo lộn. Lần sau dễ hơn.');tone(150,.3,'sawtooth')}}else{S.mer++;tone(700+k%8*60,.08,'triangle')}save()}}

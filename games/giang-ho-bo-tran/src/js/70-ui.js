@@ -6,13 +6,21 @@ function startBattle(si,spec){const b=newBattle(si,S.team,S.auto,spec);
  document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
 function battleEnd(){const si=B.si,o=B.over;let msg;const nc=Object.keys(B.combos||{}).filter(c=>!S.combos[c]);nc.forEach(c=>S.combos[c]=1);if(nc.length)setTimeout(()=>toast('Lĩnh hội hợp kích: '+nc.map(c=>CD[c].n).join(', ')),1200);
  if(B.kind==='hard'){hardEnd(si,o);return}
- if(o.win){const r=grantWin(si);if(r.first)backupNow(S);
+ if(B.kind==='ambush'){ambushEnd(si,o);return}
+ if(o.win){const r=grantWin(si);if(r.first)backupNow(S);{const ei=rollEvent(si);evNow=ei>=0?{ei,si,res:null}:null}
   msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>${r.gear.length?`<p>Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>${it.set?` (bộ ${GSET[it.set].n})`:''}`).join(', ')}</p>`:''}<p>Dược liệu: ${Object.entries(r.herb).map(([k,c])=>`${HERB[k].n} ×${c}`).join(', ')}</p>${r.first&&si%6===5?`<div class="card story"><b>Kết chương ${Math.floor(si/6)+1}</b><p>${STORY[Math.floor(si/6)].after}</p>${Math.floor(si/6)+1<CH.length?`<p class="mut">Mở chương ${Math.floor(si/6)+2}: ${CH[Math.floor(si/6)+1].n} · Mở ải tinh anh chương ${Math.floor(si/6)+1}.</p>`:''}</div>`:''}`;
   tone(523,.1);setTimeout(()=>tone(659,.1),110);setTimeout(()=>tone(784,.25),220)}
  else{msg=`<h2>${o.timeout?'Hết giờ':o.quit?'Rút lui':'Thất bại'}</h2><p>${o.timeout?`Trận đấu kéo dài quá ${BATTLE_LIMIT} giây.`:o.quit?'Đội đã rút khỏi trận.':'Cả đội đã gục ngã.'} Hãy thăng cấp, học chiêu thức mới, đả thông kinh mạch, hoặc xem tab Hiệp khách để biết thuộc tính nào đang thua kém kẻ địch.</p>`;tone(220,.3,'triangle')}
  save();const nx=o.win&&si+1<NST;
  setTimeout(()=>{bbar.style.display='none';panel.style.display='block';
-  panel.innerHTML=msg+battleReport(B)+`<div class="row">${nx?`<button class="pri" data-go="${si+1}">Ải tiếp theo · ${stName(si+1)}</button>`:''}<button data-go="${si}">Đánh lại</button><button data-home>Về doanh trại</button></div>`;res()},900)}
+  panel.innerHTML=msg+(o.win&&evNow?`<div id="evbox">${evView()}</div>`:'')+battleReport(B)+`<div class="row">${nx?`<button class="pri" data-go="${si+1}">Ải tiếp theo · ${stName(si+1)}</button>`:''}<button data-go="${si}">Đánh lại</button><button data-home>Về doanh trại</button></div>`;res()},900)}
+/* Kỳ ngộ sau trận */
+let evNow=null;
+function evView(){const ev=EVENTS[evNow.ei];if(evNow.res){const r=evNow.res;return`<div class="card ev"><b>Kỳ ngộ · ${ev.n}</b><p>${r.text}</p>${r.gain.length?`<p class="mut">${r.gain.join(' · ')}</p>`:''}${r.fight?`<button class="pri" data-evfight>Nghênh chiến</button>`:''}</div>`}
+ return`<div class="card ev"><b>Kỳ ngộ · ${ev.n}</b><p>${ev.t}</p><div class="row">${ev.c.map((c,k)=>`<button data-ev="${k}">${c.l}</button>`).join('')}</div><p class="mut" style="margin:4px 0 0">Danh vọng hiện tại: ${S.rep} (${repTitle(S.rep)})</p></div>`}
+function ambushEnd(si,o){const r=o.win?grantAmbush(si):null;save();
+ const msg=`<h2>${o.win?'Đẩy lui phục kích!':'Bị đánh lui'}</h2>${r?`<p>Thu được <b>${fmt(r.g)} vàng</b>, tàn quyển: ${Object.entries(r.pg).map(([a,n])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${n}`).join(', ')}.</p>`:'<p>Đội rút lui an toàn, không mất gì.</p>'}`;
+ setTimeout(()=>{bbar.style.display='none';panel.style.display='block';panel.innerHTML=msg+battleReport(B)+`<div class="row"><button class="pri" data-home>Về doanh trại</button></div>`;res()},900)}
 function hardEnd(si,o){const r=grantHard(si,B),al=B.units.filter(u=>u.side==='a'),c=[['Thắng trận',o.win],['Không ai gục',o.win&&al.every(u=>!u.dead)],[`Thắng trong ${HARD_T} giây`,o.win&&B.time<=HARD_T]];
  const st=S.hard[si]||0,msg=`<h2>${o.win?'Chiến thắng ải tinh anh!':'Chưa vượt được ải tinh anh'}</h2><p>${c.map(([t,v])=>`<span style="color:${v?'#2a7a2a':'#b02a1a'}">${v?'★':'☆'} ${t}</span>`).join(' · ')}</p>
  <p>Thành tích tốt nhất: <span class="stars">${'★'.repeat(starN(st))}${'☆'.repeat(3-starN(st))}</span></p>${r?`<p>Nhận <b>${fmt(r.g)} vàng</b>, <b>${fmt(r.q)} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> (sao mới)`:''}. Dược liệu: ${Object.entries(r.herb).map(([k,n])=>`${HERB[k].n} ×${n}`).join(', ')}${r.gear.length?`. Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>`).join(', ')}`:''}.</p>`:''}`;
@@ -56,7 +64,7 @@ function artLine(a,hid){const s=S.arts[a.id]||{t:0},t=s.t||1;
   return`Tốn <b>${a.mp}</b> nội lực · Mục tiêu: ${TGN[a.tg]} · ${a.ty==='heal'?'Hồi máu':a.ty==='ng'?'Ngoại gia':'Nội gia'}: ${fText(a.f)}${t>1?` (+${12*(t-1)}% theo tầng)`:''}${sk?` = <b>${fmt(sk.pw)}</b> uy lực`:''}${(x=>xText(x)?'<br>Hiệu ứng: '+xText(x):'')(sk?sk.x:t>=5?skillOf(a.id,t,1,{sl:0,ng:0,nc:0,tp:0,db:0},'').x:a.x)}`}
  return fxText(hid?pasFx(a.id,hid):a.fx(t))}
 let selHd=false;
-function mapView(){let h=`<h2>Giang hồ</h2><p class="mut">Chọn một ải để xem kẻ địch. Ải cuối mỗi chương là trận đánh trùm. Hạ trùm sẽ mở ải tinh anh của chương đó.</p>`+CH.map((c,ci)=>{const open=ci*6<=S.cleared+1;
+function mapView(){let h=`<h2>Giang hồ</h2><p>Danh vọng: <b style="color:${S.rep>=0?'#2a6aa0':'#a02a5a'}">${S.rep>0?'+':''}${S.rep} · ${repTitle(S.rep)}</b> <span class="mut">(≥30: không học được tà công · ≤−30: Phật/Đạo môn không truyền võ)</span></p><p class="mut">Chọn một ải để xem kẻ địch. Ải cuối mỗi chương là trận đánh trùm. Hạ trùm sẽ mở ải tinh anh của chương đó.</p>`+CH.map((c,ci)=>{const open=ci*6<=S.cleared+1;
   return`<h3>Chương ${ci+1} · ${open?c.n:'？？？'}</h3>${open?`<p class="mut story">${STORY[ci].intro}</p>`:''}<div class="stages">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,lock=si>S.cleared+1;
   return`<button data-st="${si}" ${lock?'disabled':''} class="${si<=S.cleared?'done':si===S.cleared+1?'cur':''} ${si===selSt&&!selHd?'sel':''}">${n===5?'Trùm':`${ci+1}-${n+1}`}</button>`}).join('')}</div>
   ${hardOpen(ci*6)?`<div class="stages hard">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,m=S.hard[si]||0;return`<button data-hst="${si}" class="${si===selSt&&selHd?'sel':''}">Tinh anh ${n===5?'Trùm':`${ci+1}-${n+1}`}<small>${'★'.repeat(starN(m))}<span style="opacity:.3">${'★'.repeat(3-starN(m))}</span></small></button>`}).join('')}</div>`:''}`}).join('');
@@ -147,7 +155,7 @@ function artsView(){const sh=shopGet(),left=Math.max(0,3*36e5-(Date.now()-sh.t))
   <p>${s.t?`Tầng <b>${s.t}</b>/10`:'Chưa lĩnh ngộ'} · Tàn quyển ${s.pg}${mx?'':'/'+cs.pg}</p>
   <p class="mut">${artLine(a)}${a.k!=='chieu'&&!mx?'<br>Tầng '+(s.t+1)+': '+fxText(a.fx(s.t+1)):''}</p>
   <p class="mut">${[5,10].map((L,i)=>`<span style="${s.t>=L?'color:#2a7a2a;font-weight:600':''}">Mốc tầng ${L}: ${msText(a,i)}</span>`).join('<br>')}</p>${ow?`<p class="mut">Đang dùng: ${HD[ow].n}</p>`:''}
-  ${mx?'<p><b>Đã viên mãn</b></p>':`<button class="${s.t?'':'pri'}" data-art="${a.id}" ${s.pg<cs.pg||S.gold<cs.g?'disabled':''}>${s.t?`Tăng tầng · ${fmt(cs.g)} vàng`:'Lĩnh ngộ'}</button>`}</div>`}).join('')}</div>
+  ${canLearn(a).ok?'':`<p style="color:#b02a1a">${canLearn(a).why}.</p>`}${mx?'<p><b>Đã viên mãn</b></p>':`<button class="${s.t?'':'pri'}" data-art="${a.id}" ${s.pg<cs.pg||S.gold<cs.g||!canLearn(a).ok?'disabled':''}>${s.t?`Tăng tầng · ${fmt(cs.g)} vàng`:'Lĩnh ngộ'}</button>`}</div>`}).join('')}</div>
  ${comboView()}
  <h3>Tàng Kinh Các · hàng mới sau ${hh} giờ ${mm} phút</h3><div class="arts">${sh.items.map((it,i)=>{const a=AD[it.a];return`<div class="art"><h4 class="r${a.r}">${a.n}</h4><p>${KIND[a.k]} · ${phc(a.ph)} · ${it.q} tàn quyển</p>
   <button class="${it.gem?'gold':''}" data-buy="${i}" ${it.b||(it.gem?S.gems:S.gold)<it.p?'disabled':''}>${it.b?'Đã mua':`Mua · ${fmt(it.p)} ${it.gem?'ngọc':'vàng'}`}</button></div>`}).join('')}</div>
@@ -207,6 +215,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(d.tab){resetArm=false;impOk=false;impMsg='';restoreArm=-1;expCode='';setTab(d.tab);return}
  if(d.go!==undefined){const si=+d.go,ci=Math.floor(si/6);if(si%6===5&&!S.seen[ci]&&S.team.some(Boolean)){dlg={si,i:0};panel.innerHTML=dlgView();scrollTo(0,0);return}startBattle(si);return}
  if(d.dlg!==undefined||d.dlgskip!==undefined){const L=STORY[Math.floor(dlg.si/6)].pre;if(d.dlg!==undefined&&dlg.i<L.length-1){dlg.i++;panel.innerHTML=dlgView();return}S.seen[Math.floor(dlg.si/6)]=1;save();const si=dlg.si;dlg=null;startBattle(si);return}
+ if(d.ev!==undefined&&evNow&&!evNow.res){const r=resolveEvent(evNow.ei,+d.ev,evNow.si);if(!r.fail){evNow.res=r;save()}else toast(r.text);document.getElementById('evbox').innerHTML=evView();return}
+ if(d.evfight!==undefined&&evNow&&evNow.res&&evNow.res.fight){const {si}=evNow,m=evNow.res.fight;evNow=null;startBattle(si,ambushSpec(si,m));return}
  if(d.hgo!==undefined){const si=+d.hgo;if(hardOpen(si))startBattle(si,hardSpec(si));return}
  if(d.home!==undefined){B=null;render();return}
  keepScroll(()=>{
@@ -232,7 +242,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.eqclose!==undefined){eqPick=null}
  else if(d.equip!==undefined){const a=d.equip,o=S.owned[selHero];if(a){const ow=owner(a);if(ow){const e=S.owned[ow].eq;for(const t in e)if(e[t]===a)e[t]=null}}o.eq[eqPick]=a||null;eqPick=null;tone(600,.08);save()}
  else if(d.af){artF=d.af}
- else if(d.art){const a=AD[d.art],s=S.arts[a.id],c=artCost(a,s.t);if(s.pg>=c.pg&&S.gold>=c.g&&s.t<10){s.pg-=c.pg;S.gold-=c.g;s.t++;tone(660,.1,'triangle');setTimeout(()=>tone(990,.15,'triangle'),90);toast(s.t===1?`Lĩnh ngộ ${a.n}!`:`${a.n} đạt tầng ${s.t}`);save()}}
+ else if(d.art){const a=AD[d.art],s=S.arts[a.id],c=artCost(a,s.t),cl=canLearn(a);if(!cl.ok)toast(cl.why);else if(s.pg>=c.pg&&S.gold>=c.g&&s.t<10){s.pg-=c.pg;S.gold-=c.g;s.t++;tone(660,.1,'triangle');setTimeout(()=>tone(990,.15,'triangle'),90);toast(s.t===1?`Lĩnh ngộ ${a.n}!`:`${a.n} đạt tầng ${s.t}`);save()}}
  else if(d.buy!==undefined){const it=S.shop.items[+d.buy];if(!it.b&&(it.gem?S.gems:S.gold)>=it.p){if(it.gem)S.gems-=it.p;else S.gold-=it.p;it.b=true;addPg(it.a,it.q);toast(`Nhận ${it.q} tàn quyển ${AD[it.a].n}`);save()}}
  else if(d.reroll!==undefined){if(S.gems>=20){S.gems-=20;shopRoll()}}
  else if(d.mer!==undefined){const k=S.mer,c=merCost(k);if(k<MERN&&!(k>=MER12&&S.cleared<11)&&S.qi>=c){S.qi-=c;if(k%8===7){const r=breakMer();if(r==='ok'){toast(`Đả thông ${MER[Math.floor(k/8)].n}!${CHU.some(c=>c.at===S.mer)?' '+CHU.find(c=>c.at===S.mer).n+' viên mãn!':''}`);tone(523,.1);setTimeout(()=>tone(1046,.3,'triangle'),120)}else if(r==='thn'){toast('Tẩu hỏa nhập ma! Cả đội −15% thuộc tính trong 30 phút.');tone(110,.5,'sawtooth')}else{toast('Xung quan thất bại, khí huyết đảo lộn. Lần sau dễ hơn.');tone(150,.3,'sawtooth')}}else{S.mer++;tone(700+k%8*60,.08,'triangle')}save()}}

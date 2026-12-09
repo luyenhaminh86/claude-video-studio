@@ -156,9 +156,9 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 **Xong khi:** 8 chương, có cốt truyện đọc được từ đầu đến cuối.
 
 ### 18. Kỳ ngộ — M
-- [ ] Sự kiện ngẫu nhiên khi vượt ải: gặp cao nhân, nhặt bí kíp, cứu người, bị phục kích
-- [ ] Lựa chọn có hậu quả: giúp đỡ được hảo cảm môn phái, cướp đoạt được vàng nhưng mất danh vọng
-- [ ] Hệ thống danh vọng chính tà ảnh hưởng đến võ công có thể học
+- [x] Sự kiện ngẫu nhiên khi vượt ải: gặp cao nhân, nhặt bí kíp, cứu người, bị phục kích
+- [x] Lựa chọn có hậu quả: giúp đỡ được hảo cảm môn phái, cướp đoạt được vàng nhưng mất danh vọng
+- [x] Hệ thống danh vọng chính tà ảnh hưởng đến võ công có thể học
 
 **Xong khi:** có ít nhất 20 sự kiện kỳ ngộ.
 

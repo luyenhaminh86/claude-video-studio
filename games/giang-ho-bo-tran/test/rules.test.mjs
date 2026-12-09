@@ -259,3 +259,17 @@ test('8 chương, cốt truyện, địch mới theo chương, ải tinh anh 3 s
  const r2=g.grantHard(2,fake);assert.equal(r2.gem,0,'sao đã có không thưởng lại');assert.equal(g.starN(S.hard[2]),3);
  const b=g.newBattle(2,S.team,true,g.hardSpec(2));assert.equal(b.kind,'hard');
 });
+
+test('kỳ ngộ: ≥20 sự kiện, lựa chọn có hậu quả, danh vọng chặn võ công', ()=>{
+ const g=loadGame(),S=g.getS();assert.ok(g.EVENTS.length>=20);
+ for(const ev of g.EVENTS){assert.ok(ev.c.length>=2,ev.n);for(const c of ev.c)assert.ok(c.l&&c.r)}
+ let n=0;for(let i=0;i<1000;i++)if(g.rollEvent(3)>=0)n++;assert.ok(n>230&&n<370,'~30%: '+n);assert.equal(g.rollEvent(5),-1,'không có ở ải trùm');
+ S.gold=1e5;S.cleared=10;
+ for(let ei=0;ei<g.EVENTS.length;ei++)for(let k=0;k<g.EVENTS[ei].c.length;k++){S.herb={lc:9,ns:9,tl:9};const r=g.resolveEvent(ei,k,8);assert.ok(r.text,g.EVENTS[ei].n)}
+ S.rep=0;const ta=g.EVENTS.findIndex(e=>e.n==='Lời mời của tà phái');g.resolveEvent(ta,0,3);assert.equal(S.rep,-15);
+ S.rep=40;assert.equal(g.canLearn(g.AD.tichta).ok,false);assert.ok(g.canLearn(g.AD.hoason).ok);
+ S.rep=-40;assert.equal(g.canLearn(g.AD.thaicucquyen).ok,false);assert.ok(g.canLearn(g.AD.tichta).ok);
+ S.gold=0;const toll=g.EVENTS.findIndex(e=>e.n==='Phục kích');assert.ok(g.resolveEvent(toll,1,3).fail,'không đủ vàng');
+ assert.ok(g.resolveEvent(toll,0,3).fight>0);const b=g.newBattle(3,S.team,true,g.ambushSpec(3,1));assert.equal(b.kind,'ambush');
+ const r=g.importCode(g.exportCode(S));assert.equal(r.state.rep,-40);
+});

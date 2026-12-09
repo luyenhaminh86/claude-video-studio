@@ -67,6 +67,8 @@ function claimIdle(){const a=idleAmt(),h=Math.min(8,(Date.now()-S.idle)/36e5),lv
  for(const id of S.bq||[]){const o=S.owned[id];if(!o)continue;o.bqx=(o.bqx||0)+Math.floor(h*idleRate().g*.6);const l0=o.lv,cap=REALMS[o.rl].cap;
   while(o.lv<cap&&o.bqx>=lvCost(o.lv)){o.bqx-=lvCost(o.lv);o.lv++}if(o.lv>=cap)o.bqx=Math.min(o.bqx,lvCost(o.lv)*2);if(o.lv>l0)lv[id]=o.lv-l0}
  return{...a,lv}}
+/* Tâm cảnh: tối đa 5 lượt đả tọa, hồi 1 lượt mỗi 20 phút */
+function dzAvail(){const now=Date.now();if(!S.dz)S.dz={n:5,t:now};const add=Math.floor((now-S.dz.t)/12e5);if(add>0){S.dz.n=Math.min(5,S.dz.n+add);S.dz.t=S.dz.n>=5?now:S.dz.t+add*12e5}return S.dz.n}
 const dzStyles=()=>Object.keys(DZSTY).filter(k=>!DZSTY[k].ph||ARTS.some(a=>a.k==='noi'&&DZSTY[k].ph.includes(a.ph)&&S.arts[a.id]&&S.arts[a.id].t));
 function toggleBq(id){S.bq=S.bq||[];const i=S.bq.indexOf(id);if(i>=0){S.bq.splice(i,1);return true}if(S.bq.length>=2||!S.owned[id])return false;S.bq.push(id);return true}
 const idleAmt=()=>{const h=Math.min(8,(Date.now()-S.idle)/36e5),r=idleRate();return{g:Math.floor(h*r.g),q:Math.floor(h*r.q)}};

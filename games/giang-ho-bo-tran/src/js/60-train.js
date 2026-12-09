@@ -24,7 +24,6 @@ function drawMer(){const x=mini('mer',120);if(!x)return;x.fillStyle='#1a1426';x.
 const DZ={on:false,a:0,v:2.4,tg:1,w:.8,n:0,c:0,g:0,res:'',m:'deu',dir:1};
 const dzDist=(a,t)=>Math.abs(((a-t)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);
 const dzIn=an=>dzDist(an,DZ.tg)<=DZ.w/2||(DZ.m==='song'&&dzDist(an,DZ.tg+Math.PI)<=DZ.w/2);
-function dzAvail(){const now=Date.now();if(!S.dz)S.dz={n:5,t:now};const add=Math.floor((now-S.dz.t)/12e5);if(add>0){S.dz.n=Math.min(5,S.dz.n+add);S.dz.t=S.dz.n>=5?now:S.dz.t+add*12e5}return S.dz.n}
 const dzBase=()=>15+4*(S.cleared+1);
 function dzStart(){if(dzAvail()<1||DZ.on)return;if(S.dz.n>=5)S.dz.t=Date.now();S.dz.n--;const m=dzStyles().includes(S.dzm)?S.dzm:'deu';Object.assign(DZ,{on:true,a:0,v:2.4,w:m==='song'?.64:.8,n:0,c:0,g:0,res:'',tg:1+Math.random()*4,m,dir:1});save();render()}
 function dzTap(){if(!DZ.on)return;const tri=DZ.m==='tri';
