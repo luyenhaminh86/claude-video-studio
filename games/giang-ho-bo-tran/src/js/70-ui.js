@@ -49,9 +49,9 @@ function teamView(){const slot=i=>{const id=S.team[i];return`<button class="slot
  <p>Lực chiến đội: <b>${fmt(teamPow())}</b> · ${S.team.filter(Boolean).length}/5 người</p><h3>Hiệp khách của bạn</h3>
  <div class="grid">${Object.keys(S.owned).map(id=>heroBtn(id,`data-pick="${id}"`,S.team.includes(id)?'on':'')).join('')}</div>`}
 function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
- const id=selHero,h=HD[id],o=S.owned[id],st=full(id),R=REALMS[o.rl],ap=apt(id),cap=R.cap,need=10*o.st,c=lvCost(o.lv),av=avgFoe(selSt);
+ const id=selHero,h=HD[id],o=S.owned[id],st=full(id),R=REALMS[o.rl],ap=apt(id),cap=R.cap,need=starCost(o.st),c=lvCost(o.lv),av=avgFoe(selSt);
  let c5=0;for(let l=o.lv;l<Math.min(cap,o.lv+5);l++)c5+=lvCost(l);
- const NR=REALMS[o.rl+1],rReq=NR?[o.lv>=cap,o.st>=o.rl+1,S.qi>=NR.qi,S.gold>=NR.g]:null;
+ const NR=REALMS[o.rl+1],rReq=realmReq(o);
  const bs=CLS[h.c].basic,bpw=Object.entries(bs.f).reduce((s,[k,v])=>s+v*st[k],0);
  const rel=[['Né đòn của địch',R_.dodge(st,av).toFixed(0)+'%','Thân pháp của bạn so với thân pháp địch'],['Địch né đòn bạn',R_.dodge(av,st).toFixed(0)+'%','Thân pháp địch so với của bạn'],['Bạo kích',R_.crit(st,av).toFixed(0)+'%','Thân pháp, ×1.6 sát thương'],['Đỡ đòn ngoại gia',R_.block(st,av).toFixed(0)+'%','Độ bền của bạn so với ngoại công địch'],['Kháng hiệu ứng',R_.res(st,av).toFixed(0)+'%','Độ bền của bạn so với nội công địch'],['Đòn thường gây ra',fmt(R_.dmg(bpw,bs.ty,av)),`${fText(bs.f)}, trừ độ bền${bs.ty==='nc'?' và nội công':''} địch`],['Đòn thường địch gây ra',fmt(R_.dmg(av.ng,'ng',st)),'Ngoại công địch trừ độ bền của bạn'],['Tốc độ so với địch',(Math.sqrt(st.tp/av.tp)).toFixed(2)+'×','Thân pháp quyết định ai ra đòn trước']];
  const sp=Object.entries(st.fx).filter(([,v])=>v);
@@ -75,7 +75,7 @@ function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
  <h3>Tư chất</h3><p class="mut" style="margin:0">Tư chất quyết định thuộc tính tăng nhanh hay chậm mỗi cấp. Mỗi sao +1 cả bốn tư chất.</p>${APTN.map(([k,n,d])=>`<div class="apt"><b>${n}</b><span class="bar"><i style="width:${Math.min(100,ap[k]*7)}%"></i></span><b>${ap[k]}</b><small>${d}</small></div>`).join('')}
  <h3>Võ học</h3><p class="mut" style="margin:0">Đòn thường: ${bs.ty==='ng'?'ngoại gia':'nội gia'} ${fText(bs.f)} = ${fmt(bpw)} uy lực.${o.rl>=3?` Cảnh giới cao: chiêu thức +${o.rl>=4?20:10}%.`:''}</p><div class="vs">${slots}</div>${pick}
  <h3>Bồi dưỡng</h3><div class="row"><button class="pri" data-lv="1" ${o.lv>=cap||S.gold<c?'disabled':''}>Thăng cấp · ${fmt(c)} vàng</button><button data-lv="5" ${o.lv>=cap||S.gold<c5?'disabled':''}>+5 cấp · ${fmt(c5)} vàng</button><button class="gold" data-star ${o.st>=5||o.sh<need?'disabled':''}>Đột phá sao</button></div>
- ${NR?`<div class="card"><b>Đột phá cảnh giới: ${R.n} → ${NR.n}</b><p class="mut" style="margin:4px 0">${['Cấp '+cap,'★'+(o.rl+1),fmt(NR.qi)+' chân khí',fmt(NR.g)+' vàng'].map((t,i)=>`<span style="color:${rReq[i]?'#2a7a2a':'#b02a1a'}">${rReq[i]?'✓':'✗'} ${t}</span>`).join(' · ')}</p>
+ ${NR?`<div class="card"><b>Đột phá cảnh giới: ${R.n} → ${NR.n}</b><p class="mut" style="margin:4px 0">${['Cấp '+cap,'★'+STAR_NEED[o.rl+1],fmt(NR.qi)+' chân khí',fmt(NR.g)+' vàng'].map((t,i)=>`<span style="color:${rReq[i]?'#2a7a2a':'#b02a1a'}">${rReq[i]?'✓':'✗'} ${t}</span>`).join(' · ')}</p>
  <p class="mut" style="margin:4px 0">Thuộc tính ×${NR.m} (hiện ×${R.m}), giới hạn cấp ${NR.cap}${SLOTS.filter(x=>x[3]===o.rl+1).map(x=>`, mở ô ${x[1].toLowerCase()}`).join('')}${o.rl+1>=3?', chiêu thức +10%':''}.</p>
  <button class="pri" data-realm ${rReq.every(Boolean)?'':'disabled'}>Đột phá</button></div>`:'<p class="mut">Đã đạt cảnh giới tối cao.</p>'}</div>
  <h3>Danh sách</h3><div class="grid">${ids.map(i=>heroBtn(i,S.owned[i]?`data-hero="${i}"`:'disabled',(S.owned[i]?'':'off')+(i===id?' on':''))).join('')}</div>`}
@@ -145,8 +145,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(cur>=0)S.team[cur]=S.team[tgt];S.team[tgt]=id;selSlot=-1;save()}
  else if(d.hero){selHero=d.hero;tab='heroes';eqPick=null}
  else if(d.lv){const o=S.owned[selHero];for(let i=0;i<+d.lv&&o.lv<REALMS[o.rl].cap&&S.gold>=lvCost(o.lv);i++){S.gold-=lvCost(o.lv);o.lv++}tone(700,.08);save()}
- else if(d.star!==undefined){const o=S.owned[selHero];if(o.sh>=10*o.st&&o.st<5){o.sh-=10*o.st;o.st++;tone(523,.1);setTimeout(()=>tone(1046,.25,'triangle'),100);toast(`${HD[selHero].n} đạt ${o.st} sao! Tư chất +1`);save()}}
- else if(d.realm!==undefined){const o=S.owned[selHero],NR=REALMS[o.rl+1];if(NR&&o.lv>=REALMS[o.rl].cap&&o.st>=o.rl+1&&S.qi>=NR.qi&&S.gold>=NR.g){S.qi-=NR.qi;S.gold-=NR.g;o.rl++;tone(392,.15,'triangle');setTimeout(()=>tone(784,.3,'triangle'),150);toast(`${HD[selHero].n} đột phá ${NR.n}!`);save()}}
+ else if(d.star!==undefined){const o=S.owned[selHero];if(o.sh>=starCost(o.st)&&o.st<5){o.sh-=starCost(o.st);o.st++;tone(523,.1);setTimeout(()=>tone(1046,.25,'triangle'),100);toast(`${HD[selHero].n} đạt ${o.st} sao! Tư chất +1`);save()}}
+ else if(d.realm!==undefined){const o=S.owned[selHero],NR=REALMS[o.rl+1];if(NR&&realmReq(o).every(Boolean)){S.qi-=NR.qi;S.gold-=NR.g;o.rl++;tone(392,.15,'triangle');setTimeout(()=>tone(784,.3,'triangle'),150);toast(`${HD[selHero].n} đột phá ${NR.n}!`);save()}}
  else if(d.eq){eqPick=eqPick===d.eq?null:d.eq}
  else if(d.eqclose!==undefined){eqPick=null}
  else if(d.equip!==undefined){const a=d.equip,o=S.owned[selHero];if(a){const ow=owner(a);if(ow){const e=S.owned[ow].eq;for(const t in e)if(e[t]===a)e[t]=null}}o.eq[eqPick]=a||null;eqPick=null;tone(600,.08);save()}

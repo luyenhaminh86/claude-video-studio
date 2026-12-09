@@ -76,3 +76,22 @@ test('mọi võ công đều có dữ liệu hợp lệ', ()=>{
  for(const a of g.ARTS){assert.ok(a.n&&a.ph&&a.by&&a.d,a.id);
   if(a.k==='chieu'){assert.ok(a.mp>0&&a.mp<=100,a.id);assert.ok(a.cls.length,a.id)}else{const f=a.fx(1);assert.ok(Object.keys(f).length,a.id)}}
 });
+
+test('lực chiến từng ải bám sát đường cong mục tiêu và tăng dần', ()=>{
+ const g=loadGame();let prev=0;
+ for(let si=0;si<g.NST;si++){const ep=g.stageFoes(si).reduce((a,f)=>a+g.pow(g.foeFull(f,si)),0),t=g.stageTarget(si);
+  assert.ok(Math.abs(ep/t-1)<.08,`ải ${si}: ${ep} so với mục tiêu ${Math.round(t)}`);
+  if(si%6!==0)assert.ok(t>prev*0.95,`ải ${si} không được dễ hơn ải trước`);prev=t}
+});
+
+test('ải thường luôn có kẻ địch đứng hàng trước', ()=>{
+ const g=loadGame();for(let si=0;si<g.NST;si++)if(si%6!==5)assert.ok(g.stageFoes(si).some(f=>f.slot<3),`ải ${si}`);
+});
+
+test('đột phá cảnh giới cần đủ cấp, sao, chân khí và vàng', ()=>{
+ const g=loadGame(),S=g.getS(),o=S.owned.tieuho;
+ assert.equal(g.realmReq(o)[0],false);assert.equal(g.realmReq(o)[1],true);
+ o.lv=20;S.qi=1e6;S.gold=1e6;assert.ok(g.realmReq(o).every(Boolean));
+ o.rl=1;o.lv=40;o.st=1;assert.ok(g.realmReq(o).every(Boolean),'Tông sư cần 1 sao');
+ o.rl=2;o.lv=60;assert.equal(g.realmReq(o)[1],false,'Đại tông sư cần 2 sao');
+});

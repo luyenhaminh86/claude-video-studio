@@ -23,25 +23,38 @@ const teamPow=()=>S.team.filter(Boolean).reduce((a,id)=>a+pow(full(id)),0);
 /* tương quan thuộc tính giữa hai bên */
 const R_={dodge:(d,a)=>clamp(8+20*(d.tp/a.tp-1),2,45)+(d.fx.dodge||0),crit:(a,d)=>clamp(5+12*(a.tp/d.tp-1),2,40)+(a.fx.crit||0),block:(d,a)=>Math.min(40,30*d.db/(d.db+a.ng)+(d.fx.block||0)),res:(d,a)=>clamp(50*d.db/(d.db+a.nc)+(d.fx.res||0),0,75),
  dmg:(pw,ty,d)=>ty==='ng'?pw*pw/(pw+d.db*1.2):pw*pw/(pw+d.nc*.6+d.db*.4)};
-const lvCost=lv=>Math.floor(8+1.2*Math.pow(lv,1.5));
+const lvCost=lv=>Math.floor(8+.9*Math.pow(lv,1.75));
 const artCost=(a,t)=>({pg:t?2*t:5,g:t?80*t*t*(a.r+1):0});
+const starCost=st=>5*st;
+/* Sao tối thiểu để đột phá lên cảnh giới k (1..4). */
+const STAR_NEED=[0,1,1,2,3];
+/* Điều kiện đột phá cảnh giới kế tiếp: [đủ cấp, đủ sao, đủ chân khí, đủ vàng]; null nếu đã tối đa. */
+const realmReq=o=>{const NR=REALMS[o.rl+1];return NR?[o.lv>=REALMS[o.rl].cap,o.st>=STAR_NEED[o.rl+1],S.qi>=NR.qi,S.gold>=NR.g]:null};
 const merCost=k=>Math.floor(30+12*Math.pow(k,1.5));
 const merChance=()=>Math.min(100,60+15*S.mfail);
-const idleRate=()=>({g:120+60*(S.cleared+1),q:30+10*(S.cleared+1)});
+const idleRate=()=>({g:120+60*(S.cleared+1),q:Math.round(40*Math.pow(1.12,S.cleared+1))});
 const idleAmt=()=>{const h=Math.min(8,(Date.now()-S.idle)/36e5),r=idleRate();return{g:Math.floor(h*r.g),q:Math.floor(h*r.q)}};
 function rng(seed){let s=seed*7919+13;return()=>(s=(s*9301+49297)%233280)/233280}
-function stageFoes(si){const r=rng(si+3),boss=si%6===5,p=.55*(1+si*.35)*Math.pow(1.05,si),front=[0,1,2],back=[3,4,5],out=[];
+function rawFoes(si,p){const r=rng(si+3),boss=si%6===5,front=[0,1,2],back=[3,4,5],out=[];
  if(boss){out.push({...CH[Math.floor(si/6)].boss,slot:1,boss:true,p});front.splice(1,1)}
  const n=boss?Math.min(4,1+Math.floor(si/6)):Math.min(5,2+Math.floor(si/3));
  for(let i=0;i<n;i++){const f=FOES[Math.floor(r()*FOES.length)],rg=f.c==='cham'||f.c==='y';const arr=rg?(back.length?back:front):(front.length?front:back);out.push({...f,slot:arr.shift(),p})}
+ if(!boss&&out.every(f=>f.slot>=3)){const mel=FOES.filter(f=>f.c!=='cham'&&f.c!=='y');out[0]={...mel[Math.floor(r()*mel.length)],slot:0,p}}
  return out}
+/* Lực chiến mục tiêu của ải: mỗi ải nhân thêm hệ số tăng trưởng của chương, ải trùm mạnh hơn ải thường. Chỉnh độ khó ở đây. */
+const STAGE_E0=900,STAGE_G=[1.19,1.18,1.14,1.10],BOSS_E=1.08;
+const stageTarget=si=>{if(si===0)return 400;/* ải nhập môn: đội mới lập, chưa bồi dưỡng vẫn thắng */let e=STAGE_E0;for(let i=0;i<si;i++)e*=STAGE_G[Math.floor(i/6)];return e*(si%6===5?BOSS_E:1)};
+/* Đội hình địch ngẫu nhiên theo ải, rồi co giãn để tổng lực chiến khớp đường cong mục tiêu. */
+const FOE_CACHE={};
+function stageFoes(si){if(!FOE_CACHE[si]){let p=1;for(let i=0;i<3;i++){const t=rawFoes(si,p).reduce((a,f)=>a+pow(foeFull(f,si)),0);p*=Math.pow(stageTarget(si)/t,1/1.3)}FOE_CACHE[si]=rawFoes(si,p)}
+ return FOE_CACHE[si].map(f=>({...f}))}
 function avgFoe(si){const fs=stageFoes(si).map(f=>foeFull(f,si)),o={fx:{}};['sl','ng','nc','tp','db'].forEach(k=>o[k]=fs.reduce((a,f)=>a+f[k],0)/fs.length);return o}
 const stageGold=si=>Math.round(60+40*si)*(si%6===5?3:1);
-const stageQi=si=>(10+3*si)*(si%6===5?2:1);
+const stageQi=si=>Math.round(12*Math.pow(1.13,si))*(si%6===5?2:1);
 const stName=si=>`Ải ${Math.floor(si/6)+1}-${si%6+1}`;
 const addPg=(aid,n)=>{S.arts[aid]=S.arts[aid]||{t:0,pg:0};S.arts[aid].pg+=n};
 /* Phần thưởng khi thắng ải si; ghi thẳng vào S. */
-function grantWin(si){const g=stageGold(si),q=stageQi(si),first=si>S.cleared,gem=first?(si%6===5?100:20):0,drops={};
+function grantWin(si){const g=stageGold(si),q=stageQi(si),first=si>S.cleared,gem=first?(si%6===5?100:20):(si%6===5?6:2),drops={};
  const n=1+(Math.random()<.35?1:0);for(let i=0;i<n;i++){const a=pickArt(si>=12?.08:.03);drops[a.id]=(drops[a.id]||0)+1}
  if(first&&si%6===5){let a;do a=pickArt(.25);while(a.r<1);drops[a.id]=(drops[a.id]||0)+5}
  for(const a in drops)addPg(a,drops[a]);S.gold+=g;S.qi+=q;S.gems+=gem;if(first)S.cleared=si;return{g,q,gem,first,drops}}

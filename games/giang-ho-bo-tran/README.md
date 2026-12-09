@@ -5,6 +5,7 @@ Game kiếm hiệp bố trận phong cách pixel, chạy offline trong trình du
 - **Chơi:** mở `index.html` bằng trình duyệt. Đây là file được build từ `src/`, không sửa trực tiếp.
 - **Sửa code:** sửa trong `src/`, rồi chạy `node build.mjs` để tạo lại `index.html`.
 - **Kiểm thử:** `npm test` (hoặc `node --test test/*.test.mjs`).
+- **Mô phỏng cân bằng:** `node tools/balance-sim.mjs 10` cho bot tự chơi hết game rồi in bảng tỉ lệ thắng và thời gian từng ải. Xem [docs/can-bang.md](docs/can-bang.md).
 - **Kiểm tra đã build chưa:** `node build.mjs --check`.
 - **Kế hoạch công việc:** xem `ROADMAP.md`.
 

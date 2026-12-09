@@ -42,12 +42,14 @@ Tiến trình đang lưu riêng trong từng trình duyệt, đổi máy là m�
 
 ## Giai đoạn 2 — Chiến đấu
 
-### 5. Cân bằng độ khó và kinh tế — M
-- [ ] Viết script tự mô phỏng hàng nghìn trận để đo tỉ lệ thắng từng ải theo cấp đội hình
-- [ ] Chỉnh đường tăng trưởng của kẻ địch, giá thăng cấp, lượng vàng và chân khí nhận được
-- [ ] Mục tiêu: qua mỗi chương mất khoảng 1–2 giờ chơi, không phải cày quá 5 lần cho một ải
+### 5. Cân bằng độ khó và kinh tế — M ✅ xong 09/12/2026
+- [x] Viết script tự mô phỏng hàng nghìn trận để đo tỉ lệ thắng từng ải theo cấp đội hình
+- [x] Chỉnh đường tăng trưởng của kẻ địch, giá thăng cấp, lượng vàng và chân khí nhận được
+- [x] Mục tiêu: qua mỗi chương mất khoảng 1–2 giờ chơi, không phải cày quá 5 lần cho một ải
 
 **Xong khi:** có bảng số liệu tỉ lệ thắng từng ải, đường cong độ khó hợp lý.
+
+Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123 phút cho mỗi chương, mỗi ải đánh tối đa khoảng 2,5 lần.
 
 ### 6. Hiệu ứng riêng cho từng chiêu thức — L
 - [ ] Mỗi chiêu có hoạt ảnh pixel riêng, ví dụ: Hàng Long (rồng vàng lao qua), Lục Mạch (6 tia sáng), Độc Cô (vệt kiếm nhanh), Hàn Băng (băng tinh)
