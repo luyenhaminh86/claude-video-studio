@@ -188,8 +188,8 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 ## Giai đoạn 6 — Hoàn thiện
 
 ### 22. Hướng dẫn người mới — S
-- [ ] Hướng dẫn từng bước ở 3 ải đầu: bố trận, dùng chiêu, học võ, đả thông huyệt
-- [ ] Biểu tượng "?" giải thích ở mỗi màn hình
+- [x] Hướng dẫn từng bước ở 3 ải đầu: bố trận, dùng chiêu, học võ, đả thông huyệt
+- [x] Biểu tượng "?" giải thích ở mỗi màn hình
 
 ### 23. Âm thanh và nhạc nền — M
 - [ ] Nhạc nền 8-bit riêng cho doanh trại, trận đánh, trùm (tạo bằng code, không cần file nhạc)

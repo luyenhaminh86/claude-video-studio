@@ -3,7 +3,7 @@ const bbar=document.getElementById('bbar'),panel=document.getElementById('panel'
 function startBattle(si,spec){const b=newBattle(si,S.team,S.auto,spec);
  if(!b){toast('Hãy xếp ít nhất một hiệp khách vào Bố trận.');setTab('team');return}
  B=b;FL=[];PT=[];tone(330,.12);tone(495,.18);
- document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
+ document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar();tutDo()}
 function battleEnd(){const si=B.si,o=B.over;let msg;const nc=Object.keys(B.combos||{}).filter(c=>!S.combos[c]);nc.forEach(c=>S.combos[c]=1);if(nc.length)setTimeout(()=>toast('Lĩnh hội hợp kích: '+nc.map(c=>CD[c].n).join(', ')),1200);
  if(o.win)qInc('win');
  if(['arena','dungeon','wboss'].includes(B.kind)){actEnd(o);return}
@@ -207,7 +207,7 @@ function render(){res();campUnits();
  const tb=document.getElementById('tabs');tb.style.display='flex';panel.style.display='block';
  tb.innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${n}</button>`).join('');
  if(actTick())save();const na=achCheck();if(na.length){save();setTimeout(()=>toast('Thành tựu: '+na.map(x=>`${x.n} (+${x.gem} ngọc)`).join(', ')),300)}
- panel.innerHTML={map:mapView,team:teamView,heroes:heroView,arts:artsView,train:trainView,gacha:gachaView,act:actView}[tab]()}
+ panel.innerHTML={map:mapView,team:teamView,heroes:heroView,arts:artsView,train:trainView,gacha:gachaView,act:actView}[tab]();helpBtn();tutDo()}
 function pull(n){const cost=n===10?900:100;if(S.gems<cost)return;S.gems-=cost;pulls=[];
  for(let i=0;i<n;i++){const r=Math.random(),rr=r<.05?2:r<.3?1:0,pool=HEROES.filter(x=>x.r===rr),hh=pool[Math.floor(Math.random()*pool.length)];
   const dup=!!S.owned[hh.id];if(dup)S.owned[hh.id].sh+=10;else S.owned[hh.id]=newHero();pulls.push({id:hh.id,dup})}

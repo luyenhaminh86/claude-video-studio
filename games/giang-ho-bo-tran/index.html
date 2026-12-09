@@ -126,6 +126,12 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 .arena{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:8px 0}.arena .card{margin:0}
 .wbar{position:relative;height:22px;border:2px solid #000;background:#3a1010;margin:8px 0}.wbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff6a4a,#b02a1a)}.wbar span{position:relative;color:#fff;font-size:12px;padding-left:6px;line-height:18px;text-shadow:0 1px 0 #000}
 @media (max-width:600px){.ci{grid-template-columns:repeat(4,1fr)}}
+#tut{position:fixed;right:12px;bottom:12px;max-width:340px;z-index:40;background:#fff8e0;color:#2a2018;border:3px solid #d8a030;padding:10px 12px;box-shadow:4px 4px 0 #000;font-size:14px}#tut p{margin:6px 0}
+.tut-hl{outline:3px solid #ffd84a!important;outline-offset:2px;animation:tutp 1s infinite}@keyframes tutp{50%{outline-color:#ff6a2a}}
+.hq{min-width:30px;min-height:30px;padding:0 8px;font-size:16px;border-radius:50%;vertical-align:middle;margin-left:6px}
+#help{position:fixed;inset:0;background:#000a;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}#help>div{background:#f3e6c8;color:#2a2018;border:3px solid #000;max-width:520px;max-height:80vh;overflow:auto;padding:14px 16px;box-shadow:6px 6px 0 #000}
+@media (max-width:600px){#tut{left:8px;right:8px;max-width:none;bottom:calc(76px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.tut-hl{animation:none}}
 </style>
 </head>
 <body>
@@ -428,7 +434,7 @@ function pickArt(boost){const r=Math.random(),rr=r<boost?2:r<.38?1:0,pool=ARTS.f
 function fresh(){const o={tieuho:newHero(),luckiem:newHero(),dinhthao:newHero()};o.tieuho.eq.c1='thaito';o.luckiem.eq.c1='toanchan';o.luckiem.eq.noi='toanchantam';o.dinhthao.eq.c1='nhatduong';
  return{gold:300,gems:300,qi:100,mer:0,mfail:0,cleared:-1,owned:o,team:['tieuho','luckiem',null,null,'dinhthao',null],
   arts:{thaito:{t:1,pg:0},toanchan:{t:1,pg:0},toanchantam:{t:1,pg:0},nhatduong:{t:1,pg:0},kimchung:{t:0,pg:3},ngocphong:{t:0,pg:3},thaothuong:{t:0,pg:3},hoason:{t:0,pg:2}},
-  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu',hard:{},seen:{},rep:0,act:actFresh()}}
+  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu',hard:{},seen:{},rep:0,act:actFresh(),tut:0}}
 function migrate(d,ver){const s=fresh();['gold','gems','qi','mer','mfail','cleared','team','idle','snd','auto','spd','dz'].forEach(k=>{if(d[k]!==undefined&&d[k]!==null)s[k]=d[k]});
  if(ver===1)s.qi+=(d.nl||0)*150;const f=fresh();s.owned={};
  for(const id in d.owned){if(!HD[id])continue;const o=d.owned[id];s.owned[id]={...newHero(),lv:o.lv||1,st:o.st||1,sh:o.sh||0,rl:o.rl!==undefined?o.rl:Math.min(4,Math.floor(((o.lv||1)-1)/20))};if(f.owned[id])s.owned[id].eq={...f.owned[id].eq}}
@@ -464,6 +470,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
  if(typeof s.rep!=='number'||!isFinite(s.rep))s.rep=0;s.rep=Math.max(-100,Math.min(100,s.rep));
  {const A=actFresh(),x=d.act&&typeof d.act==='object'?d.act:{};s.act={...A,...x,dq:{...A.dq,...(x.dq||{})},ci:{...A.ci,...(x.ci||{})},wb:{...A.wb,...(x.wb||{})},stat:{...A.stat,...(x.stat||{})},ach:{...(x.ach||{})}};
   if(!(s.act.rank>=1&&s.act.rank<=101))s.act.rank=101;s.act.rank=Math.floor(s.act.rank);s.act.def=Array.from({length:6},(_,i)=>Array.isArray(x.def)&&s.owned[x.def[i]]?x.def[i]:null);s.act.dlog=Array.isArray(x.dlog)?x.dlog.slice(0,10):[]}
+ if(typeof s.tut!=='number')s.tut=s.cleared>=2?99:0;
  s.combos={};for(const c in d.combos||{})if(CD[c])s.combos[c]=1;
  s.team=Array.from({length:6},(_,i)=>s.owned[d.team[i]]?d.team[i]:null);s.shop=null;
  return{ok:true,state:s}}
@@ -1196,7 +1203,7 @@ const bbar=document.getElementById('bbar'),panel=document.getElementById('panel'
 function startBattle(si,spec){const b=newBattle(si,S.team,S.auto,spec);
  if(!b){toast('Hãy xếp ít nhất một hiệp khách vào Bố trận.');setTab('team');return}
  B=b;FL=[];PT=[];tone(330,.12);tone(495,.18);
- document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
+ document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar();tutDo()}
 function battleEnd(){const si=B.si,o=B.over;let msg;const nc=Object.keys(B.combos||{}).filter(c=>!S.combos[c]);nc.forEach(c=>S.combos[c]=1);if(nc.length)setTimeout(()=>toast('Lĩnh hội hợp kích: '+nc.map(c=>CD[c].n).join(', ')),1200);
  if(o.win)qInc('win');
  if(['arena','dungeon','wboss'].includes(B.kind)){actEnd(o);return}
@@ -1400,7 +1407,7 @@ function render(){res();campUnits();
  const tb=document.getElementById('tabs');tb.style.display='flex';panel.style.display='block';
  tb.innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${n}</button>`).join('');
  if(actTick())save();const na=achCheck();if(na.length){save();setTimeout(()=>toast('Thành tựu: '+na.map(x=>`${x.n} (+${x.gem} ngọc)`).join(', ')),300)}
- panel.innerHTML={map:mapView,team:teamView,heroes:heroView,arts:artsView,train:trainView,gacha:gachaView,act:actView}[tab]()}
+ panel.innerHTML={map:mapView,team:teamView,heroes:heroView,arts:artsView,train:trainView,gacha:gachaView,act:actView}[tab]();helpBtn();tutDo()}
 function pull(n){const cost=n===10?900:100;if(S.gems<cost)return;S.gems-=cost;pulls=[];
  for(let i=0;i<n;i++){const r=Math.random(),rr=r<.05?2:r<.3?1:0,pool=HEROES.filter(x=>x.r===rr),hh=pool[Math.floor(Math.random()*pool.length)];
   const dup=!!S.owned[hh.id];if(dup)S.owned[hh.id].sh+=10;else S.owned[hh.id]=newHero();pulls.push({id:hh.id,dup})}
@@ -1551,6 +1558,41 @@ function actGo(d){if(d.ar!==undefined){if(!S.team.some(Boolean)){toast('Hãy x�
  if(d.dun!==undefined){if(!S.team.some(Boolean)){toast('Hãy xếp đội trong Bố trận.');return true}if(useChg('dun')){save();startBattle(0,dunSpec(+d.dun))}return true}
  if(d.wbgo!==undefined){if(!S.team.some(Boolean)){toast('Hãy xếp đội trong Bố trận.');return true}if(useChg('wb')){save();startBattle(0,wbSpec())}return true}
  return false}
+/* ---- HƯỚNG DẪN TÂN THỦ & TRỢ GIÚP "?" ---- */
+/* Mỗi bước: t nội dung, hl phần tử cần nhấn mạnh, ok điều kiện tự sang bước sau */
+const TUT=[
+ {t:'Chào mừng tới <b>Giang Hồ Bố Trận</b>! Trước hết, hãy xem đội hình: chạm tab <b>Bố trận</b>.',hl:'[data-tab="team"]',ok:()=>tab==='team'},
+ {t:'<b>Hàng trước</b> chịu đòn trước, <b>hàng sau</b> an toàn hơn. Quyền sư, kiếm khách nên đứng trước; ám khí, lang y đứng sau. Xong thì sang tab <b>Giang hồ</b>.',hl:'[data-tab="map"]',ok:()=>tab==='map'},
+ {t:'Chọn ải <b>1-1</b> rồi bấm <b>Xuất chiến</b>.',hl:'[data-go]',ok:()=>!!B||S.cleared>=0},
+ {t:'Trong trận, thanh <b style="color:#4aa8ff">xanh</b> dưới tên là nội lực. Đủ nội lực, hiệp khách tự tung chiêu (hoặc tắt <b>Chiêu thức tự động</b> rồi chạm thẻ hiệp khách để tự ra chiêu).',hl:'#skills',ok:()=>!B&&S.cleared>=0,battle:true},
+ {t:'Thắng trận sẽ rơi <b>tàn quyển võ công</b>. Vào tab <b>Võ công</b> xem nào.',hl:'[data-tab="arts"]',ok:()=>tab==='arts'},
+ {t:'Đủ 5 tàn quyển thì bấm <b>Lĩnh ngộ</b>. Có thể bạn đã đủ cho <b>Kim Chung Tráo</b> hoặc <b>Ngọc Phong Châm</b>. Sau đó vào <b>Hiệp khách</b> để gắn võ công vào ô chiêu thức / nội công.',hl:'[data-art]',ok:()=>tab==='heroes'||Object.values(S.arts).filter(a=>a.t).length>4},
+ {t:'Ở trang <b>Hiệp khách</b>: chạm một ô võ học để gắn môn đã lĩnh ngộ; bấm <b>Thăng cấp</b> để tăng thuộc tính. Rồi đánh tiếp ải <b>1-2</b>.',hl:'[data-tab="heroes"]',ok:()=>S.cleared>=1},
+ {t:'Thắng trận còn có <b>chân khí</b>. Vào <b>Tu luyện</b> và bấm <b>Đả thông huyệt</b> — mỗi huyệt tăng thuộc tính cho cả đội.',hl:'[data-tab="train"]',ok:()=>S.mer>=1},
+ {t:'Tuyệt vời! Bạn đã biết bố trận, dùng chiêu, học võ và đả thông kinh mạch. Hãy vượt ải <b>1-3</b>. Mỗi màn hình đều có nút <b>?</b> giải thích chi tiết. Chúc thuận buồm xuôi gió!',hl:'[data-tab="map"]',ok:()=>S.cleared>=2}];
+function tutDo(){let box=document.getElementById('tut');document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));
+ if(S.tut===undefined||(S.tut===0&&S.cleared>=2))S.tut=99;
+ while(S.tut<TUT.length&&TUT[S.tut].ok()&&!(TUT[S.tut].battle&&B)){S.tut++;save()}
+ if(S.tut>=TUT.length){if(box)box.remove();return}
+ const st=TUT[S.tut];if(!box){box=document.createElement('div');box.id='tut';box.setAttribute('role','status');document.body.appendChild(box)}
+ box.innerHTML=`<b>Hướng dẫn ${S.tut+1}/${TUT.length}</b><p>${st.t}</p><div class="row"><button data-tutnext>Đã hiểu</button><button data-tutskip>Bỏ qua hướng dẫn</button></div>`;
+ const hl=document.querySelector(st.hl);if(hl)hl.classList.add('tut-hl')}
+document.addEventListener('click',e=>{const b=e.target.closest('#tut button');if(!b)return;e.stopPropagation();if(b.dataset.tutskip!==undefined)S.tut=99;else S.tut++;save();tutDo()},true);
+setInterval(()=>{if(S.tut!==undefined&&S.tut<TUT.length)tutDo()},1500);
+/* Trợ giúp từng màn hình */
+const HELP={
+ map:['Giang hồ','Mỗi chương 6 ải, ải thứ 6 là trùm. Lực chiến xanh nghĩa là đội bạn mạnh hơn địch.','Thắng ải nhận vàng, chân khí, tàn quyển, trang bị và dược liệu; lần đầu còn được ngọc. Thắng ải thường có 30% gặp kỳ ngộ.','Hạ trùm mở ải tinh anh (địch ×1,8) với 3 sao: thắng, không ai gục, thắng trong 30 giây.','Danh vọng chính/tà thay đổi qua kỳ ngộ: ≥30 thì không học được tà công, ≤−30 thì Phật/Đạo môn không truyền võ.'],
+ team:['Bố trận','Tối đa 5 người, 6 ô: 3 hàng trước, 3 hàng sau. Địch đánh hàng trước trước; hàng sau chỉ bị đánh khi hàng trước gục (trừ chiêu đánh nhiều người).','Chiến thuật: Công (+15% sát thương, −8% phòng thủ), Thủ (+14% phòng thủ, +10% đỡ đòn), Hộ (lang y hồi máu sớm và mạnh hơn).','Hai người mang hai chiêu tương hợp sẽ mở hợp kích.'],
+ heroes:['Hiệp khách','Sinh lực, ngoại công, nội công, thân pháp, độ bền liên quan nhau: thân pháp cao né đòn ngoại công tốt, nội công cao hóa giải đòn nội công.','Thăng cấp tốn vàng; đột phá cảnh giới cần cấp, sao, chân khí và vàng. Mảnh hồn (từ chiêu mộ trùng) để lên sao; 5 sao thì thức tỉnh.','Truyền công: hiệp khách không ra trận trả lại 80% công lực cho người khác.','Trang bị 4 món: vũ khí, áo, giày, ngọc bội; đủ bộ có hiệu ứng.'],
+ arts:['Võ công','Chiêu thức tốn nội lực trong trận; nội công và khinh công là bị động.','Mỗi tầng chiêu mạnh thêm 12%; tầng 5 và 10 có hiệu ứng mốc. Cùng môn phái với hiệp khách thì mạnh thêm 30%.','Hợp kích: hai người cùng đội mang hai chiêu tương hợp, hoặc một người mang nội công hợp với chiêu.'],
+ train:['Tu luyện','Đả thông huyệt bằng chân khí; huyệt cuối mỗi kinh là xung quan, có thể thất bại. Thất bại liên tiếp có nguy cơ tẩu hỏa nhập ma (−15% thuộc tính 30 phút).','Đả tọa: chạm đúng lúc chấm đỏ trong cung vàng. Học nội công các phái để mở kiểu nhịp mới.','Lò luyện đan dùng dược liệu; đan giúp tăng nội công, hồi máu trong trận, hỗ trợ xung quan.','Bế quan: rời game vẫn tích lũy tối đa 8 giờ; chọn 2 hiệp khách bế quan riêng để lên cấp.'],
+ gacha:['Chiêu mộ','Dùng ngọc để mời hiệp khách. Trùng người thì nhận 10 mảnh hồn để lên sao.'],
+ act:['Hoạt động','Điểm danh mỗi ngày, làm 5 nhiệm vụ ngày nhận ngọc.','Luận kiếm: thách đấu đội trên mình tối đa 5 hạng; thưởng theo hạng mỗi ngày; xếp đội phòng thủ để giữ hạng.','Phó bản đổi theo thứ trong tuần; boss thế giới cộng dồn sát thương cả tuần. Lượt đánh hồi theo giờ thực.','Thành tựu cho ngọc và danh hiệu.']};
+function helpBtn(){const h=panel.querySelector('h2');if(h&&HELP[tab]&&!h.querySelector('.hq'))h.insertAdjacentHTML('beforeend',` <button class="hq" data-help="${tab}" aria-label="Giải thích màn hình ${HELP[tab][0]}">?</button>`)}
+function helpShow(k){const H=HELP[k];let d=document.getElementById('help');if(!d){d=document.createElement('div');d.id='help';d.setAttribute('role','dialog');document.body.appendChild(d)}
+ d.innerHTML=`<div><h3>${H[0]}</h3>${H.slice(1).map(p=>`<p>${p}</p>`).join('')}<button class="pri" data-helpx>Đóng</button></div>`;d.style.display='flex'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-help],[data-helpx]');if(b){e.stopPropagation();if(b.dataset.help)helpShow(b.dataset.help);else document.getElementById('help').style.display='none'}
+ else if(e.target.id==='help')e.target.style.display='none'},true);
 /* ---- LOOP ---- */
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
