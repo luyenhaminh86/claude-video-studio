@@ -126,7 +126,7 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 <script>
 {
 /* ---- DATA ---- */
-const PHAI={gh:['Giang hồ','#c8b898'],caibang:['Cái Bang','#d8924a'],thieulam:['Thiếu Lâm','#e8c050'],vodang:['Võ Đang','#8ac0e8'],hoason:['Hoa Sơn','#b09ae8'],toanchan:['Toàn Chân','#9ad0b0'],como:['Cổ Mộ','#e4e4f0'],daohoa:['Đào Hoa Đảo','#f49ac0'],tieudao:['Tiêu Dao','#8ae0d0'],daily:['Đại Lý','#f0b080'],minhgiao:['Minh giáo','#f07a6a'],khongdong:['Không Động','#b8b880'],tapha:['Tà phái','#a888c0'],nhatnguyet:['Nhật Nguyệt giáo','#d07ab0']};
+const PHAI={gh:['Giang hồ','#c8b898'],caibang:['Cái Bang','#d8924a'],thieulam:['Thiếu Lâm','#e8c050'],vodang:['Võ Đang','#8ac0e8'],hoason:['Hoa Sơn','#b09ae8'],toanchan:['Toàn Chân','#9ad0b0'],como:['Cổ Mộ','#e4e4f0'],daohoa:['Đào Hoa Đảo','#f49ac0'],tieudao:['Tiêu Dao','#8ae0d0'],daily:['Đại Lý','#f0b080'],minhgiao:['Minh giáo','#f07a6a'],khongdong:['Không Động','#b8b880'],tapha:['Tà phái','#a888c0'],nhatnguyet:['Nhật Nguyệt giáo','#d07ab0'],ngami:['Nga Mi','#f0d0e8'],conlon:['Côn Lôn','#a8d8c8'],tinhtuc:['Tinh Túc','#90c050'],bachda:['Bạch Đà Sơn','#e0e0b0'],huyetdao:['Huyết Đao môn','#c04040'],mattong:['Mật tông','#e0a040']};
 const ATTR=[['sl','Sinh lực','Lượng máu. Hết máu thì gục.'],['ng','Ngoại công','Sát thương chiêu ngoại gia (quyền, chưởng, kiếm, trảo, ám khí). Ngoại công cao còn xuyên qua độ bền và làm đối thủ khó đỡ đòn.'],['nc','Nội công','Sát thương chiêu nội gia, tốc độ hồi nội lực mỗi lượt, lượng hồi máu khi chữa thương; giúp chống nội thương, hóa giải đòn nội công của đối thủ (giảm nửa sát thương) và áp đảo khả năng kháng hiệu ứng của đối thủ.'],['tp','Thân pháp','So với thân pháp đối thủ: ra đòn nhanh hơn, né đòn ngoại công nhiều hơn (đòn nội công chỉ né được một nửa), đánh trúng chắc hơn và dễ bạo kích hơn.'],['db','Độ bền','Giảm sát thương ngoại gia, tăng tỉ lệ đỡ đòn, kháng điểm huyệt, đóng băng, trúng độc; gánh một phần nội thương.']];
 const AN=Object.fromEntries(ATTR.map(a=>[a[0],a[1]]));
 const APTN=[['cc','Căn cốt','Tăng trưởng sinh lực và độ bền'],['ld','Lực đạo','Tăng trưởng ngoại công'],['lm','Linh mẫn','Tăng trưởng thân pháp'],['nt','Ngộ tính','Tăng trưởng nội công; võ công phát huy mạnh hơn 2% mỗi điểm']];
@@ -158,25 +158,38 @@ const ARTS=[
  C('thaito','Thái Tổ Trường Quyền','gh',0,['quyen','y'],20,'one',{ng:1.5},'ng',{},'Kiều Phong (trận Tụ Hiền Trang)','Quyền pháp phổ thông nhất võ lâm, trong tay cao thủ vẫn uy mãnh vô song.'),
  C('toanchan','Toàn Chân Kiếm Pháp','toanchan',0,['kiem'],20,'one',{ng:1.3,tp:.3},'ng',{},'Toàn Chân thất tử','Kiếm pháp chính tông Đạo gia, vững vàng chắc chắn.'),
  C('hoason','Hoa Sơn Kiếm Pháp','hoason',0,['kiem'],20,'one',{ng:1.2,tp:.4},'ng',{crit:15},'Đệ tử phái Hoa Sơn','Kiếm thế hiểm hóc, nhắm vào chỗ sơ hở.'),
- C('ngocphong','Ngọc Phong Châm','como',0,['cham'],25,'rand',{ng:.6,tp:.6},'ng',{hits:2,poi:40},'Tiểu Long Nữ','Kim châm tẩm mật ong độc của đàn ong Cổ Mộ.'),
- C('nhatduong','Nhất Dương Chỉ','daily',1,['y','quyen','cham'],30,'ally',{nc:2},'heal',{cleanse:1},'Nhất Đăng đại sư, Đoàn thị Đại Lý','Dồn nội lực vào đầu ngón tay để trị thương, giải huyệt, giải độc cho đồng đội yếu nhất.'),
+ C('ngocphong','Ngọc Phong Châm','como',0,['cham'],25,'rand',{ng:.45,tp:.45},'ng',{hits:2,poi:25},'Tiểu Long Nữ','Kim châm tẩm mật ong độc của đàn ong Cổ Mộ.'),
+ C('nhatduong','Nhất Dương Chỉ','daily',1,['y','quyen','cham'],35,'ally',{nc:2},'heal',{cleanse:1},'Nhất Đăng đại sư, Đoàn thị Đại Lý','Dồn nội lực vào đầu ngón tay để trị thương, giải huyệt, giải độc cho đồng đội yếu nhất.'),
  C('hanbang','Hàn Băng Miên Chưởng','minhgiao',1,['quyen','y'],35,'one',{nc:1.4},'nc',{frz:35},'Vi Nhất Tiếu','Chưởng lực âm hàn thấu xương, có thể làm đối thủ cóng cứng mất lượt.'),
  C('lanhoa','Lan Hoa Phất Huyệt Thủ','daohoa',1,['cham','y','quyen'],30,'one',{ng:.5,tp:.8},'ng',{stun:50},'Hoàng Dược Sư','Thủ pháp điểm huyệt thanh nhã như phẩy hoa lan.'),
- C('danchi','Đạn Chỉ Thần Thông','daohoa',1,['cham'],40,'all',{nc:.5,tp:.6},'nc',{},'Hoàng Dược Sư','Búng ngón tay bắn đá vụn như ám khí, trúng toàn bộ kẻ địch.'),
+ C('danchi','Đạn Chỉ Thần Thông','daohoa',1,['cham'],40,'all',{nc:.4,tp:.45},'nc',{},'Hoàng Dược Sư','Búng ngón tay bắn đá vụn như ám khí, trúng toàn bộ kẻ địch.'),
  C('thaicuckiem','Thái Cực Kiếm','vodang',1,['kiem'],35,'one',{ng:.8,nc:.8},'nc',{shield:40},'Trương Tam Phong, Trương Vô Kỵ','Lấy nhu khắc cương, kiếm ý liên miên như vòng tròn.'),
  C('dacau','Đả Cẩu Bổng Pháp','caibang',1,['quyen'],35,'one',{ng:1.1,tp:.5},'ng',{stun:40,kb:30},'Hồng Thất Công, Hoàng Dung','Bổng pháp trấn bang của Cái Bang: vướng, phách, triền, chọc, khiến đối thủ chao đảo.'),
  C('bachcot','Cửu Âm Bạch Cốt Trảo','tapha',1,['quyen'],40,'one',{ng:1.6},'ng',{poi:50,ls:20},'Mai Siêu Phong','Trảo pháp tàn độc luyện sai từ Cửu Âm Chân Kinh.'),
  C('sinhtu','Sinh Tử Phù','tieudao',1,['cham','y'],45,'one',{nc:1},'nc',{poi:100,dot:2},'Thiên Sơn Đồng Mỗ, Hư Trúc','Gieo phiến băng mỏng chứa hàn khí vào huyệt đạo, đau đớn khôn cùng.'),
- C('chietmai','Thiên Sơn Chiết Mai Thủ','tieudao',1,['quyen','y'],30,'one',{ng:.7,nc:.7},'ng',{drain:25},'Hư Trúc','Thủ pháp bao hàm mọi võ học thiên hạ, bẻ gãy thế công của đối thủ.'),
+ C('chietmai','Thiên Sơn Chiết Mai Thủ','tieudao',1,['quyen','y'],30,'one',{ng:1,nc:1},'ng',{drain:25},'Hư Trúc','Thủ pháp bao hàm mọi võ học thiên hạ, bẻ gãy thế công của đối thủ.'),
  C('ngocnukiem','Ngọc Nữ Tố Tâm Kiếm','como',1,['kiem'],35,'one',{tp:1,ng:.5},'ng',{hits:2},'Tiểu Long Nữ, Dương Quá','Song kiếm hợp bích, một chiêu hai nhát.'),
- C('thatthuong','Thất Thương Quyền','khongdong',1,['quyen'],35,'one',{nc:1.9},'nc',{self:8},'Tạ Tốn','Mỗi quyền ẩn bảy loại kình lực; luyện chưa tới thì tự hại mình trước.'),
+ C('thatthuong','Thất Thương Quyền','khongdong',1,['quyen'],35,'one',{nc:2.5},'nc',{self:5},'Tạ Tốn','Mỗi quyền ẩn bảy loại kình lực; luyện chưa tới thì tự hại mình trước.'),
  C('hanglong','Hàng Long Thập Bát Chưởng','caibang',2,['quyen'],60,'row',{ng:1.5,nc:.8},'ng',{kb:30},'Kiều Phong, Hồng Thất Công, Quách Tĩnh','Chưởng pháp chí cương chí dương, Kháng Long Hữu Hối quét cả hàng trước.'),
- C('docco','Độc Cô Cửu Kiếm','hoason',2,['kiem'],55,'one',{ng:1.2,tp:1},'ng',{sure:1,crit:20,breakS:1},'Phong Thanh Dương, Lệnh Hồ Xung','Vô chiêu thắng hữu chiêu, nhìn ra sơ hở trong mọi chiêu thức.'),
- C('lucmach','Lục Mạch Thần Kiếm','daily',2,['y','cham','quyen'],70,'rand',{nc:.5},'nc',{hits:6},'Đoàn Dự','Sáu đạo kiếm khí vô hình phóng ra từ sáu ngón tay.'),
+ C('docco','Độc Cô Cửu Kiếm','hoason',2,['kiem'],55,'one',{ng:1.7,tp:1.1},'ng',{sure:1,crit:20,breakS:1},'Phong Thanh Dương, Lệnh Hồ Xung','Vô chiêu thắng hữu chiêu, nhìn ra sơ hở trong mọi chiêu thức.'),
+ C('lucmach','Lục Mạch Thần Kiếm','daily',2,['y','cham','quyen'],70,'rand',{nc:.6},'nc',{hits:6},'Đoàn Dự','Sáu đạo kiếm khí vô hình phóng ra từ sáu ngón tay.'),
  C('thaicucquyen','Thái Cực Quyền','vodang',2,['quyen','y'],50,'one',{nc:1.3},'nc',{shield:60,ctr:2},'Trương Tam Phong','Dĩ tĩnh chế động, mượn lực đánh lực.'),
- C('amnhien','Ám Nhiên Tiêu Hồn Chưởng','como',2,['quyen','kiem'],55,'one',{ng:1,nc:1},'ng',{lowHp:60},'Dương Quá','Chưởng pháp sinh ra từ nỗi nhớ; càng thương tích càng mạnh.'),
+ C('amnhien','Ám Nhiên Tiêu Hồn Chưởng','como',2,['quyen','kiem'],55,'one',{ng:1.4,nc:1.3},'ng',{lowHp:80},'Dương Quá','Chưởng pháp sinh ra từ nỗi nhớ; càng thương tích càng mạnh.'),
  C('tichta','Tịch Tà Kiếm Pháp','nhatnguyet',2,['kiem','cham'],55,'one',{tp:.9},'ng',{hits:3,first:40},'Đông Phương Bất Bại, Lâm Bình Chi','Nhanh như quỷ mị, kiếm ra không thấy bóng.'),
- /* ---- nội công (bị động) ---- */
+ /* ---- các phái bổ sung ---- */
+ C('kimdinh','Kim Đỉnh Miên Chưởng','ngami',0,['quyen','y'],25,'one',{ng:.8,nc:.9},'nc',{stun:20},'Phái Nga Mi','Chưởng pháp nhập môn của Nga Mi, mềm như bông mà kình lực ngấm sâu.'),
+ C('phieutuyet','Phiêu Tuyết Xuyên Vân Chưởng','ngami',1,['quyen','y'],40,'row',{nc:1},'nc',{frz:20},'Diệt Tuyệt sư thái','Chưởng phong lạnh như tuyết bay, quét cả hàng trước.'),
+ C('diettuyet','Diệt Tuyệt Kiếm Pháp','ngami',1,['kiem'],40,'one',{ng:1.5,tp:.3},'ng',{crit:25,breakS:1},'Diệt Tuyệt sư thái','Kiếm pháp không chừa đường lui, phá cả khiên hộ thể.'),
+ C('luongnghikiem','Chính Lưỡng Nghi Kiếm Pháp','conlon',1,['kiem'],35,'rand',{ng:.7,tp:.5},'ng',{hits:3},'Hà Thái Xung, Ban Thục Nhàn','Kiếm pháp trấn phái Côn Lôn, biến hóa theo âm dương, ba nhát rơi vào ba kẻ địch.'),
+ C('conlontam','Côn Lôn Tam Thánh Kiếm','conlon',2,['kiem','cham'],55,'one',{ng:1,tp:.8,nc:.4},'ng',{hits:3,crit:10,first:20},'Côn Lôn Tam Thánh Hà Túc Đạo','Kiếm, cầm, kỳ đều tuyệt — ba nhát kiếm nhanh như nước chảy, xong lại ra đòn sớm.'),
+ C('huthi','Hủ Thi Độc Chưởng','tinhtuc',0,['quyen'],25,'one',{ng:1.25},'ng',{poi:70},'Phái Tinh Túc','Chưởng tẩm thi độc, trúng phải thịt da thối rữa.'),
+ C('tamtieu','Tam Tiếu Tiêu Dao Tán','tinhtuc',2,['cham','y'],65,'all',{nc:.4,tp:.35},'nc',{poi:80,dot:2},'Đinh Xuân Thu','Độc phấn vô hình, người trúng cười ba tiếng rồi gục — độc trên cả đội địch.'),
+ C('linhxa','Linh Xà Quyền','bachda',1,['quyen'],35,'one',{ng:1.2,tp:.4},'ng',{sure:1,poi:30},'Âu Dương Phong','Cánh tay uốn như rắn, đòn đánh vòng qua thế đỡ.'),
+ C('capmo','Cáp Mô Công','bachda',2,['quyen','y'],65,'one',{nc:2.6},'nc',{kb:40,self:5},'Tây Độc Âu Dương Phong','Ngồi xổm như cóc, dồn toàn thân kình lực vào một chưởng; tự tổn 5% sinh lực.'),
+ C('huyetdaodp','Huyết Đao Đao Pháp','huyetdao',1,['kiem'],40,'row',{ng:1.1},'ng',{ls:25},'Huyết Đao lão tổ','Đao pháp tà dị, uống máu hàng trước để nuôi thân.'),
+ C('bichhai','Bích Hải Triều Sinh Khúc','daohoa',2,['y','cham'],55,'all',{nc:.65},'nc',{stun:15,drain:10},'Hoàng Dược Sư','Tiếng tiêu như sóng biển dâng, nhiễu loạn nội lực cả đội địch.'),
+ C('lucduong','Thiên Sơn Lục Dương Chưởng','tieudao',2,['quyen','y'],55,'one',{ng:.7,nc:1.5},'nc',{sure:1,dot:2,poi:60},'Thiên Sơn Đồng Mỗ, Hư Trúc','Dương cương trong âm nhu; chưởng lực không thể né, gieo nội thương kéo dài.'),
+
  P('toanchantam','Toàn Chân Tâm Pháp','noi','toanchan',0,t=>({ncP:3*t,mpR:.6*t}),'Toàn Chân giáo','Nội công nhập môn chính tông Đạo gia.'),
  P('kimchung','Kim Chung Tráo','noi','thieulam',0,t=>({dbP:4*t,block:t}),'Thiếu Lâm','Ngạnh công hộ thể, thân như chuông vàng.'),
  P('tuha','Tử Hà Thần Công','noi','hoason',1,t=>({ncP:3*t,ngP:2*t}),'Nhạc Bất Quần','Khi vận công, tử khí hiện lên mặt.'),
@@ -188,6 +201,10 @@ const ARTS=[
  P('haptinh','Hấp Tinh Đại Pháp','noi','nhatnguyet',2,t=>({ngP:2*t,ls:1.5*t}),'Nhậm Ngã Hành','Hút tinh lực đối thủ bồi bổ bản thân.'),
  P('cankhon','Càn Khôn Đại Na Di','noi','minhgiao',2,t=>({tpP:2*t,refl:2.5*t}),'Trương Vô Kỵ','Trấn giáo thần công Minh giáo, dời lực đánh ngược lại kẻ địch.'),
  P('cuuamkinh','Cửu Âm Chân Kinh','noi','toanchan',2,t=>({slP:1.5*t,ngP:1.5*t,ncP:1.5*t,tpP:1.5*t,dbP:1.5*t}),'Hoàng Thường, Quách Tĩnh, Hoàng Dung','Kinh thư võ học tối thượng, tăng toàn diện mọi thuộc tính.'),
+ P('ngamicd','Nga Mi Cửu Dương Công','noi','ngami',1,t=>({ncP:2*t,regen:.3*t,res:t}),'Quách Tương','Một phần Cửu Dương truyền lại cho Nga Mi: hồi máu và kháng hiệu ứng.'),
+ P('hoacong','Hóa Công Đại Pháp','noi','tinhtuc',1,t=>({ncP:2*t,mpHit:t,poiImm:t>=5?1:0}),'Đinh Xuân Thu','Hóa tan nội lực đối thủ qua mỗi đòn đánh; tầng 5 bách độc bất xâm.'),
+ P('thanchieu','Thần Chiếu Kinh','noi','gh',2,t=>({slP:2*t,regen:.6*t,res:1.5*t}),'Đinh Điển','Kỳ kinh có thể cải tử hồi sinh; hồi máu mạnh mỗi lượt.'),
+ P('longtuong','Long Tượng Bát Nhã Công','noi','mattong',2,t=>({ngP:3.5*t,dbP:1.5*t}),'Kim Luân Pháp Vương','Mười ba tầng lực rồng voi của Mật tông; ngoại công tăng rất mạnh.'),
  /* ---- khinh công (bị động) ---- */
  P('thaothuong','Thảo Thượng Phi','khinh','gh',0,t=>({tpP:3*t}),'Giang hồ','Lướt trên ngọn cỏ mà đi.'),
  P('kimnhan','Kim Nhạn Công','khinh','toanchan',0,t=>({tpP:2*t,first:4*t}),'Toàn Chân giáo','Thân pháp như nhạn bay, ra đòn trước.'),
@@ -196,6 +213,19 @@ const ARTS=[
  P('langba','Lăng Ba Vi Bộ','khinh','tieudao',2,t=>({tpP:4*t,dodge:t,mpDodge:2*t}),'Đoàn Dự','Bộ pháp theo 64 quẻ Dịch; mỗi lần né được còn hồi nội lực.'),
  P('thanhanh','Thần Hành Bách Biến','khinh','gh',2,t=>({tpP:3*t,dodge:.6*t,first:6*t}),'Vi Tiểu Bảo','Chạy trốn thiên hạ vô địch.')];
 const AD=Object.fromEntries(ARTS.map(a=>[a.id,a]));
+/* ---- MỐC TẦNG 5 VÀ 10 ----
+   chiêu thức: {mp,m,x} cộng vào chiêu (m = nhân uy lực); nội/khinh công: thêm hiệu ứng bị động cố định.
+   Môn không khai báo riêng dùng mốc mặc định theo loại. */
+const MS_DEF={ng:[{x:{crit:10}},{m:1.15,x:{breakS:1}}],nc:[{mp:-5},{m:1.15,x:{sure:1}}],heal:[{mp:-5},{m:1.2,x:{cleanse:1}}],
+ noi:[{mpR:1},{res:8}],khinh:[{dodge:2},{first:8}]};
+const MS={
+ docco:[{x:{crit:10}},{m:1.2,x:{hits:1}}],lucmach:[{x:{hits:1}},{x:{hits:2,sure:1}}],hanglong:[{x:{kb:10}},{m:1.25,x:{stun:20}}],
+ thaicucquyen:[{x:{ctr:1}},{x:{shield:40,teamShield:15}}],nhatduong:[{mp:-5},{x:{heal:5,teamShield:10}}],tichta:[{x:{first:20}},{x:{hits:1,crit:15}}],
+ sinhtu:[{x:{dot:1}},{x:{stun:30}}],capmo:[{x:{self:-5}},{m:1.25,x:{stun:25}}],tamtieu:[{x:{dot:1}},{m:1.2,x:{stun:15}}],
+ cuuduong:[{regen:1},{poiImm:1,res:10}],bacminh:[{mpHit:2},{ls:5}],dichcan:[{block:4},{res:15}],cankhon:[{dodge:3},{refl:10}],
+ langba:[{mpDodge:4},{dodge:6}],thanchieu:[{regen:1},{slP:10}],longtuong:[{crit:5},{ngP:15}]};
+const msOf=a=>MS[a.id]||(a.k==='chieu'?MS_DEF[a.ty]||MS_DEF.ng:MS_DEF[a.k]);
+function msText(a,i){const m=msOf(a)[i];if(a.k!=='chieu')return fxText(m);const o=[];if(m.mp)o.push(`${m.mp>0?'+':''}${m.mp} nội lực`);if(m.m)o.push(`+${Math.round((m.m-1)*100)}% uy lực`);if(m.x)o.push(m.x.self<0?'không còn tự tổn':m.x.dot&&!m.x.poi?`độc nặng thêm ×${m.x.dot}`:xText(m.x));return o.join(', ')}
 /* ---- HỢP KÍCH ----
    pair: hai hiệp khách cùng đội, người thứ nhất mang chiêu a[0], người thứ hai mang chiêu a[1] → người thứ nhất có thêm chiêu hợp kích
    (uy lực = tổng uy lực hai chiêu × m). self: một người mang nội công a[0] và chiêu a[1] → chiêu a[1] được tăng cường (mod). */
@@ -219,6 +249,9 @@ const VFXM={thaito:['fist','#ffb04a','#fff3a0'],toanchan:['arc','#8ad8ff','#ffff
  thaicuckiem:['taiji','#ffffff','#1a1a2a'],dacau:['staff','#6ad06a','#2a8a3a'],bachcot:['claw','#e8e8d8','#c02a2a'],sinhtu:['seal','#cfe9ff','#8a5ad0'],
  chietmai:['plum','#ff7a9a','#ffffff'],ngocnukiem:['twin','#ffffff','#ff9ad0'],thatthuong:['seven','#ff5a4a','#ffd84a'],hanglong:['dragon','#ffd84a','#ff8a2a'],
  docco:['slash9','#e8f4ff','#8ac0e8'],lucmach:['beams6','#b8f0ff','#ffffff'],thaicucquyen:['taiji','#e8e8e8','#202030'],amnhien:['sorrow','#4a6ad0','#b8c8ff'],tichta:['ghost','#d02a4a','#1a0a14'],
+ kimdinh:['fist','#f0d0e8','#ffffff'],phieutuyet:['ice','#e8f4ff','#a8d0ff'],diettuyet:['stab','#f0d0e8','#c04060'],luongnghikiem:['arc','#a8d8c8','#ffffff'],conlontam:['slash9','#a8d8c8','#ffe8a0'],
+ huthi:['claw','#90c050','#3a4a20'],tamtieu:['petals','#90c050','#d0f080'],linhxa:['claw','#e0e0b0','#60a040'],capmo:['dragon','#e0e0b0','#a0a060'],huyetdaodp:['slash9','#c04040','#ff8080'],
+ bichhai:['seal','#4ab0e0','#c8f0ff'],lucduong:['finger','#ffd84a','#ff8a2a'],
  songkiem:['twin','#ffffff','#8ad8ff'],kiemkhi:['beams6','#e8f4ff','#ffd84a'],caibang:['dragon','#6ad06a','#ffd84a'],daohoa:['petals','#f49ac0','#d8c8a8'],luongnghi:['taiji','#ffffff','#202030'],tieudao:['seal','#8ae0d0','#8a5ad0'],banghoa:['seven','#a8e0ff','#ff5a4a'],hacbach:['ghost','#e8e8d8','#c02a2a']};
 const KIND={chieu:'Chiêu thức',noi:'Nội công',khinh:'Khinh công'},RARV=['Phàm phẩm','Thượng phẩm','Tuyệt thế'];
 const SLOTS=[['c1','Chiêu thức 1','chieu',0],['noi','Nội công','noi',0],['c2','Chiêu thức 2','chieu',1],['khinh','Khinh công','khinh',2]];
@@ -314,11 +347,13 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function apt(id){const a=HD[id].apt,s=S.owned[id].st-1;return{cc:a[0]+s,ld:a[1]+s,lm:a[2]+s,nt:a[3]+s}}
 const sect=(aid,hid)=>AD[aid].ph===HD[hid].ph;
 function artMult(aid,hid){return(sect(aid,hid)?1.3:1)*(1+apt(hid).nt*.02)}
-function pasFx(aid,hid,t){const a=AD[aid];t=t||(S.arts[aid]?S.arts[aid].t:0);if(!t)return{};const m=hid?artMult(aid,hid):1,f=a.fx(t),o={};for(const k in f)o[k]=k==='poiImm'?f[k]:f[k]*m;return o}
+function pasFx(aid,hid,t){const a=AD[aid];t=t||(S.arts[aid]?S.arts[aid].t:0);if(!t)return{};const m=hid?artMult(aid,hid):1,f=a.fx(t),o={};for(const k in f)o[k]=k==='poiImm'?f[k]:f[k]*m;
+ const ms=msOf(a);[5,10].forEach((L,i)=>{if(t>=L)for(const k in ms[i])o[k]=k==='poiImm'?1:(o[k]||0)+ms[i][k]});return o}
 function merB(){const o={};for(let k=0;k<S.mer;k++){const m=MER[Math.floor(k/8)];o[m.k]=(o[m.k]||0)+m.v}const c=Math.floor(S.mer/8)*2;if(c)['slP','ngP','ncP','tpP','dbP'].forEach(k=>o[k]=(o[k]||0)+c);return o}
 const addFx=(o,f)=>{for(const k in f)o[k]=(o[k]||0)+f[k];return o};
 const GROW={sl:'cc',db:'cc',ng:'ld',tp:'lm',nc:'nt'},GR0={sl:.06,db:.05,ng:.06,tp:.05,nc:.06};
-function skillOf(aid,t,m,st,cls){const a=AD[aid];return{a:aid,n:a.n,t,mp:a.mp,tg:a.tg,ty:a.ty,x:a.x,pw:Object.entries(a.f).reduce((s,[k,v])=>s+v*st[k],0)*(1+.12*(t-1))*m,pj:a.ty!=='ng'||cls==='cham'||a.tg==='all'||a.tg==='rand'}}
+function skillOf(aid,t,m,st,cls){const a=AD[aid],sk=skill0(a,t,m,st,cls),ms=msOf(a);if(t>=5)applyMod(sk,ms[0]);if(t>=10)applyMod(sk,ms[1]);return sk}
+function skill0(a,t,m,st,cls){const aid=a.id;return{a:aid,n:a.n,t,mp:a.mp,tg:a.tg,ty:a.ty,x:a.x,pw:Object.entries(a.f).reduce((s,[k,v])=>s+v*st[k],0)*(1+.12*(t-1))*m,pj:a.ty!=='ng'||cls==='cham'||a.tg==='all'||a.tg==='rand'}}
 function full(id){const h=HD[id],o=S.owned[id],ap=apt(id),R=REALMS[o.rl],rm=RAR[h.r].m,L=o.lv-1,b=CLS[h.c].b;
  const pas={},M=merB(),G=gearOf(id);['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});
  const nP=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!k.endsWith('P'))),st={cls:h.c,fx:addFx(addFx(nP(pas),nP(M)),G.fx),parts:{},sets:G.sets};
@@ -776,7 +811,7 @@ function heroBtn(id,attr,extra=''){const h=HD[id],o=S.owned[id];
 const owner=aid=>Object.keys(S.owned).find(id=>Object.values(S.owned[id].eq).includes(aid));
 function artLine(a,hid){const s=S.arts[a.id]||{t:0},t=s.t||1;
  if(a.k==='chieu'){const st=hid?full(hid):null,sk=st?skillOf(a.id,t,artMult(a.id,hid),st,st.cls):null;
-  return`Tốn <b>${a.mp}</b> nội lực · Mục tiêu: ${TGN[a.tg]} · ${a.ty==='heal'?'Hồi máu':a.ty==='ng'?'Ngoại gia':'Nội gia'}: ${fText(a.f)}${t>1?` (+${12*(t-1)}% theo tầng)`:''}${sk?` = <b>${fmt(sk.pw)}</b> uy lực`:''}${xText(a.x)?'<br>Hiệu ứng: '+xText(a.x):''}`}
+  return`Tốn <b>${a.mp}</b> nội lực · Mục tiêu: ${TGN[a.tg]} · ${a.ty==='heal'?'Hồi máu':a.ty==='ng'?'Ngoại gia':'Nội gia'}: ${fText(a.f)}${t>1?` (+${12*(t-1)}% theo tầng)`:''}${sk?` = <b>${fmt(sk.pw)}</b> uy lực`:''}${(x=>xText(x)?'<br>Hiệu ứng: '+xText(x):'')(sk?sk.x:t>=5?skillOf(a.id,t,1,{sl:0,ng:0,nc:0,tp:0,db:0},'').x:a.x)}`}
  return fxText(hid?pasFx(a.id,hid):a.fx(t))}
 function mapView(){let h=`<h2>Giang hồ</h2><p class="mut">Chọn một ải để xem kẻ địch. Ải cuối mỗi chương là trận đánh trùm.</p>`+CH.map((c,ci)=>`<h3>Chương ${ci+1} · ${c.n}</h3><div class="stages">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,lock=si>S.cleared+1;
   return`<button data-st="${si}" ${lock?'disabled':''} class="${si<=S.cleared?'done':si===S.cleared+1?'cur':''} ${si===selSt?'sel':''}">${n===5?'Trùm':`${ci+1}-${n+1}`}</button>`}).join('')}</div>`).join('');
@@ -841,7 +876,8 @@ function artsView(){const sh=shopGet(),left=Math.max(0,3*36e5-(Date.now()-sh.t))
   return`<div class="art ${s.t?'':'none'}"><h4 class="r${a.r}">${a.n}</h4><p>${RARV[a.r]} · ${phc(a.ph)}${a.cls?' · '+a.cls.map(c=>CLS[c].n).join(', '):''}</p>
   <p class="by">Truyền thừa: ${a.by}</p><p>${a.d}</p>
   <p>${s.t?`Tầng <b>${s.t}</b>/10`:'Chưa lĩnh ngộ'} · Tàn quyển ${s.pg}${mx?'':'/'+cs.pg}</p>
-  <p class="mut">${artLine(a)}${a.k!=='chieu'&&!mx?'<br>Tầng '+(s.t+1)+': '+fxText(a.fx(s.t+1)):''}</p>${ow?`<p class="mut">Đang dùng: ${HD[ow].n}</p>`:''}
+  <p class="mut">${artLine(a)}${a.k!=='chieu'&&!mx?'<br>Tầng '+(s.t+1)+': '+fxText(a.fx(s.t+1)):''}</p>
+  <p class="mut">${[5,10].map((L,i)=>`<span style="${s.t>=L?'color:#2a7a2a;font-weight:600':''}">Mốc tầng ${L}: ${msText(a,i)}</span>`).join('<br>')}</p>${ow?`<p class="mut">Đang dùng: ${HD[ow].n}</p>`:''}
   ${mx?'<p><b>Đã viên mãn</b></p>':`<button class="${s.t?'':'pri'}" data-art="${a.id}" ${s.pg<cs.pg||S.gold<cs.g?'disabled':''}>${s.t?`Tăng tầng · ${fmt(cs.g)} vàng`:'Lĩnh ngộ'}</button>`}</div>`}).join('')}</div>
  ${comboView()}
  <h3>Tàng Kinh Các · hàng mới sau ${hh} giờ ${mm} phút</h3><div class="arts">${sh.items.map((it,i)=>{const a=AD[it.a];return`<div class="art"><h4 class="r${a.r}">${a.n}</h4><p>${KIND[a.k]} · ${phc(a.ph)} · ${it.q} tàn quyển</p>

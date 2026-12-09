@@ -41,7 +41,7 @@ function heroBtn(id,attr,extra=''){const h=HD[id],o=S.owned[id];
 const owner=aid=>Object.keys(S.owned).find(id=>Object.values(S.owned[id].eq).includes(aid));
 function artLine(a,hid){const s=S.arts[a.id]||{t:0},t=s.t||1;
  if(a.k==='chieu'){const st=hid?full(hid):null,sk=st?skillOf(a.id,t,artMult(a.id,hid),st,st.cls):null;
-  return`Tốn <b>${a.mp}</b> nội lực · Mục tiêu: ${TGN[a.tg]} · ${a.ty==='heal'?'Hồi máu':a.ty==='ng'?'Ngoại gia':'Nội gia'}: ${fText(a.f)}${t>1?` (+${12*(t-1)}% theo tầng)`:''}${sk?` = <b>${fmt(sk.pw)}</b> uy lực`:''}${xText(a.x)?'<br>Hiệu ứng: '+xText(a.x):''}`}
+  return`Tốn <b>${a.mp}</b> nội lực · Mục tiêu: ${TGN[a.tg]} · ${a.ty==='heal'?'Hồi máu':a.ty==='ng'?'Ngoại gia':'Nội gia'}: ${fText(a.f)}${t>1?` (+${12*(t-1)}% theo tầng)`:''}${sk?` = <b>${fmt(sk.pw)}</b> uy lực`:''}${(x=>xText(x)?'<br>Hiệu ứng: '+xText(x):'')(sk?sk.x:t>=5?skillOf(a.id,t,1,{sl:0,ng:0,nc:0,tp:0,db:0},'').x:a.x)}`}
  return fxText(hid?pasFx(a.id,hid):a.fx(t))}
 function mapView(){let h=`<h2>Giang hồ</h2><p class="mut">Chọn một ải để xem kẻ địch. Ải cuối mỗi chương là trận đánh trùm.</p>`+CH.map((c,ci)=>`<h3>Chương ${ci+1} · ${c.n}</h3><div class="stages">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,lock=si>S.cleared+1;
   return`<button data-st="${si}" ${lock?'disabled':''} class="${si<=S.cleared?'done':si===S.cleared+1?'cur':''} ${si===selSt?'sel':''}">${n===5?'Trùm':`${ci+1}-${n+1}`}</button>`}).join('')}</div>`).join('');
@@ -106,7 +106,8 @@ function artsView(){const sh=shopGet(),left=Math.max(0,3*36e5-(Date.now()-sh.t))
   return`<div class="art ${s.t?'':'none'}"><h4 class="r${a.r}">${a.n}</h4><p>${RARV[a.r]} · ${phc(a.ph)}${a.cls?' · '+a.cls.map(c=>CLS[c].n).join(', '):''}</p>
   <p class="by">Truyền thừa: ${a.by}</p><p>${a.d}</p>
   <p>${s.t?`Tầng <b>${s.t}</b>/10`:'Chưa lĩnh ngộ'} · Tàn quyển ${s.pg}${mx?'':'/'+cs.pg}</p>
-  <p class="mut">${artLine(a)}${a.k!=='chieu'&&!mx?'<br>Tầng '+(s.t+1)+': '+fxText(a.fx(s.t+1)):''}</p>${ow?`<p class="mut">Đang dùng: ${HD[ow].n}</p>`:''}
+  <p class="mut">${artLine(a)}${a.k!=='chieu'&&!mx?'<br>Tầng '+(s.t+1)+': '+fxText(a.fx(s.t+1)):''}</p>
+  <p class="mut">${[5,10].map((L,i)=>`<span style="${s.t>=L?'color:#2a7a2a;font-weight:600':''}">Mốc tầng ${L}: ${msText(a,i)}</span>`).join('<br>')}</p>${ow?`<p class="mut">Đang dùng: ${HD[ow].n}</p>`:''}
   ${mx?'<p><b>Đã viên mãn</b></p>':`<button class="${s.t?'':'pri'}" data-art="${a.id}" ${s.pg<cs.pg||S.gold<cs.g?'disabled':''}>${s.t?`Tăng tầng · ${fmt(cs.g)} vàng`:'Lĩnh ngộ'}</button>`}</div>`}).join('')}</div>
  ${comboView()}
  <h3>Tàng Kinh Các · hàng mới sau ${hh} giờ ${mm} phút</h3><div class="arts">${sh.items.map((it,i)=>{const a=AD[it.a];return`<div class="art"><h4 class="r${a.r}">${a.n}</h4><p>${KIND[a.k]} · ${phc(a.ph)} · ${it.q} tàn quyển</p>

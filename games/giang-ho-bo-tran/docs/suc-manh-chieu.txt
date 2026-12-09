@@ -1,0 +1,35 @@
+Ải 7, tầng 5, 80 trận. Gốc (đánh thường): kiem thắng 16%, quyen thắng 18%, cham thắng 18%, y thắng 13%
+bậc  lớp    thắng  xuất lực  chiêu
+Lam  cham    100%  × 2.91   Ngọc Phong Châm
+Lam  kiem     86%  × 5.35   Toàn Chân Kiếm Pháp
+Lam  quyen    84%  × 3.46   Kim Đỉnh Miên Chưởng
+Lam  quyen    76%  × 3.35   Thái Tổ Trường Quyền
+Lam  kiem     73%  × 3.74   Hoa Sơn Kiếm Pháp
+Lam  quyen    71%  × 2.95   Hủ Thi Độc Chưởng
+Tím  y       100%  × 3.36   Phiêu Tuyết Xuyên Vân Chưởng
+Tím  cham    100%  × 2.72   Đạn Chỉ Thần Thông
+Tím  y        99%  × 3.77   Hàn Băng Miên Chưởng
+Tím  y        98%  × 9.66   Nhất Dương Chỉ
+Tím  quyen    98%  × 3.88   Linh Xà Quyền
+Tím  kiem     94%  × 5.06   Chính Lưỡng Nghi Kiếm Pháp
+Tím  y        94%  × 2.95   Sinh Tử Phù
+Tím  cham     94%  × 2.46   Lan Hoa Phất Huyệt Thủ
+Tím  quyen    93%  × 4.83   Cửu Âm Bạch Cốt Trảo
+Tím  kiem     91%  × 4.19   Thái Cực Kiếm
+Tím  kiem     90%  × 5.92   Huyết Đao Đao Pháp
+Tím  quyen    86%  × 3.63   Thiên Sơn Chiết Mai Thủ
+Tím  quyen    85%  × 3.53   Đả Cẩu Bổng Pháp
+Tím  kiem     84%  × 4.84   Ngọc Nữ Tố Tâm Kiếm
+Tím  quyen    78%  × 3.18   Thất Thương Quyền
+Tím  kiem     70%  × 4.39   Diệt Tuyệt Kiếm Pháp
+Vàng y       100%  × 3.24   Bích Hải Triều Sinh Khúc
+Vàng y       100%  × 3.11   Thái Cực Quyền
+Vàng cham    100%  × 2.83   Tịch Tà Kiếm Pháp
+Vàng cham    100%  × 2.43   Tam Tiếu Tiêu Dao Tán
+Vàng y        99%  × 3.74   Thiên Sơn Lục Dương Chưởng
+Vàng y        98%  × 3.25   Lục Mạch Thần Kiếm
+Vàng quyen    96%  × 5.21   Hàng Long Thập Bát Chưởng
+Vàng cham     96%  × 3.33   Côn Lôn Tam Thánh Kiếm
+Vàng y        94%  × 4.00   Cáp Mô Công
+Vàng kiem     85%  × 5.78   Độc Cô Cửu Kiếm
+Vàng quyen    76%  × 5.16   Ám Nhiên Tiêu Hồn Chưởng

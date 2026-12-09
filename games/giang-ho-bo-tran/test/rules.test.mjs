@@ -188,3 +188,13 @@ test('hợp kích: đôi chiêu tương hợp sinh chiêu mới, nội công tă
  const boosted=g.full('atu');assert.deepEqual([...boosted.selfCombo],['tuhahoason']);assert.ok(boosted.sk[0].x.crit>=plain.x.crit+20);
  assert.equal(g.COMBO.length>=8,true);for(const c of g.COMBO)for(const a of c.a)assert.ok(g.AD[a],c.id+' '+a);
 });
+
+test('mốc tầng 5 và 10: chiêu và nội công có thêm hiệu ứng', ()=>{
+ const g=loadGame(),S=g.getS();S.owned.luckiem.eq.c1='hoason';
+ const at=t=>{S.arts.hoason={t,pg:0};return g.full('luckiem').sk[0]};
+ const s4=at(4),s5=at(5),s10=at(10);
+ assert.equal((s5.x.crit||0)-(s4.x.crit||0),10,'tầng 5 thêm bạo kích');assert.ok(s10.x.breakS,'tầng 10 phá khiên');
+ assert.ok(s10.pw/s5.pw>1.55,'tầng 10 mạnh hơn hẳn (+12%/tầng và +15% viên mãn)');
+ assert.equal(g.pasFx('cuuduong',null,4).res||0,0);assert.ok(g.pasFx('cuuduong',null,10).res>=10);
+ assert.equal(g.ARTS.length,54);for(const a of g.ARTS)assert.equal(g.msOf(a).length,2,a.id);
+});

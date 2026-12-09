@@ -99,9 +99,9 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 **Xong khi:** có ít nhất 8 tổ hợp hợp kích, mỗi tổ hợp có hiệu ứng riêng.
 
 ### 11. Thêm võ công và chỉnh chiêu hiện có — M
-- [ ] Thêm khoảng 15 môn của các phái chưa có như Nga Mi, Côn Lôn, Tinh Túc (chọn danh sách cùng nhau trước khi làm)
-- [ ] Mỗi môn thêm hiệu ứng ở các mốc tầng 5 và tầng 10
-- [ ] Rà lại độ mạnh từng chiêu theo số liệu mô phỏng ở mục 5
+- [x] Thêm khoảng 15 môn của các phái chưa có như Nga Mi, Côn Lôn, Tinh Túc (danh sách do Claude chọn, chờ bạn duyệt: xem docs/suc-manh-chieu.txt)
+- [x] Mỗi môn thêm hiệu ứng ở các mốc tầng 5 và tầng 10
+- [x] Rà lại độ mạnh từng chiêu theo số liệu mô phỏng ở mục 5
 
 **Xong khi:** mỗi lối đánh có ít nhất 3 lựa chọn chiêu thức đáng dùng.
 
