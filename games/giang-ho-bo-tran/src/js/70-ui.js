@@ -6,7 +6,7 @@ function startBattle(si){const b=newBattle(si,S.team,S.auto);
  document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
 function battleEnd(){const si=B.si,o=B.over;let msg;const nc=Object.keys(B.combos||{}).filter(c=>!S.combos[c]);nc.forEach(c=>S.combos[c]=1);if(nc.length)setTimeout(()=>toast('Lĩnh hội hợp kích: '+nc.map(c=>CD[c].n).join(', ')),1200);
  if(o.win){const r=grantWin(si);if(r.first)backupNow(S);
-  msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>${r.gear.length?`<p>Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>${it.set?` (bộ ${GSET[it.set].n})`:''}`).join(', ')}</p>`:''}`;
+  msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>${r.gear.length?`<p>Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>${it.set?` (bộ ${GSET[it.set].n})`:''}`).join(', ')}</p>`:''}<p>Dược liệu: ${Object.entries(r.herb).map(([k,c])=>`${HERB[k].n} ×${c}`).join(', ')}</p>`;
   tone(523,.1);setTimeout(()=>tone(659,.1),110);setTimeout(()=>tone(784,.25),220)}
  else{msg=`<h2>${o.timeout?'Hết giờ':o.quit?'Rút lui':'Thất bại'}</h2><p>${o.timeout?`Trận đấu kéo dài quá ${BATTLE_LIMIT} giây.`:o.quit?'Đội đã rút khỏi trận.':'Cả đội đã gục ngã.'} Hãy thăng cấp, học chiêu thức mới, đả thông kinh mạch, hoặc xem tab Hiệp khách để biết thuộc tính nào đang thua kém kẻ địch.</p>`;tone(220,.3,'triangle')}
  save();const nx=o.win&&si+1<NST;
@@ -22,11 +22,12 @@ function battleReport(b){const r=analyze(b),mx=Math.max(1,...r.units.map(u=>Math
  <details><summary>Thống kê từng người</summary>${tb('a','Đội bạn')}${tb('e','Kẻ địch')}</details>
  <details><summary>Nhật ký trận đấu (${b.log.length} dòng)</summary><div class="log">${lg}</div></details>`}
 function skillBar(){document.getElementById('skills').innerHTML=B.units.filter(u=>u.side==='a').map((u,i)=>`<button class="sk" data-sk="${i}"><span>${u.name}</span><span>${u.sk.length?u.sk.map(s=>s.n).join(' / '):'Chưa có chiêu thức'}</span><span class="en"><i></i></span></button>`).join('')}
-function renderBar(){document.getElementById('bAuto').textContent='Chiêu thức tự động: '+(S.auto?'Bật':'Tắt');document.getElementById('bSpd').textContent='Tốc độ ×'+S.spd}
+function renderBar(){document.getElementById('bAuto').textContent='Chiêu thức tự động: '+(S.auto?'Bật':'Tắt');document.getElementById('bSpd').textContent='Tốc độ ×'+S.spd;const bp=document.getElementById('bPill'),n=S.pill.hotam||0;bp.textContent=`Hộ Tâm Đan (${n})`;bp.disabled=!n||(B&&(B.pills||0)>=2)}
 function updBar(){if(!B)return;const al=B.units.filter(u=>u.side==='a');document.querySelectorAll('.sk').forEach((b,i)=>{const u=al[i];b.querySelector('i').style.width=u.mp+'%';b.classList.toggle('ready',!u.dead&&!S.auto&&u.sk.some(s=>u.mp>=s.mp));b.classList.toggle('dead',u.dead)})}
 bbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!B)return;
  if(b.id==='bAuto'){S.auto=!S.auto;B.auto=S.auto;save();renderBar()}
  else if(b.id==='bSpd'){S.spd=S.spd===1?2:S.spd===2?3:1;save();renderBar()}
+ else if(b.id==='bPill'){if(useHotam(B)){tone(660,.15,'triangle');save()}renderBar()}
  else if(b.id==='bQuit'){if(!B.over){B.over={win:false,quit:true};battleEnd()}}
  else if(b.dataset.sk){const u=B.units.filter(v=>v.side==='a')[+b.dataset.sk];if(u&&!u.dead&&u.sk.some(s=>u.mp>=s.mp)){u.q=true;u.atb=Math.max(u.atb,100)}}});
 /* ---- UI ---- */
@@ -96,9 +97,18 @@ function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
  ${NR?`<div class="card"><b>Đột phá cảnh giới: ${R.n} → ${NR.n}</b><p class="mut" style="margin:4px 0">${['Cấp '+cap,'★'+STAR_NEED[o.rl+1],fmt(NR.qi)+' chân khí',fmt(NR.g)+' vàng'].map((t,i)=>`<span style="color:${rReq[i]?'#2a7a2a':'#b02a1a'}">${rReq[i]?'✓':'✗'} ${t}</span>`).join(' · ')}</p>
  <p class="mut" style="margin:4px 0">Thuộc tính ×${NR.m} (hiện ×${R.m}), giới hạn cấp ${NR.cap}${SLOTS.filter(x=>x[3]===o.rl+1).map(x=>`, mở ô ${x[1].toLowerCase()}`).join('')}${o.rl+1>=3?', chiêu thức +10%':''}.</p>
  <button class="pri" data-realm ${rReq.every(Boolean)?'':'disabled'}>Đột phá</button></div>`:'<p class="mut">Đã đạt cảnh giới tối cao.</p>'}</div>
- ${awView(id)}${tcView(id)}
+ ${pillView(id)}${awView(id)}${tcView(id)}
  <h3>Danh sách</h3><div class="grid">${ids.map(i=>heroBtn(i,S.owned[i]?`data-hero="${i}"`:'disabled',(S.owned[i]?'':'off')+(i===id?' on':''))).join('')}</div>`}
  /* Thức tỉnh và truyền công */
+/* Lò luyện đan (tab Tu luyện) và dùng đan (trang Hiệp khách) */
+function alchemyView(){const left=loLeft(),lo=S.lo;
+ return`<h3>Lò luyện đan</h3><p class="mut">Dược liệu rơi khi thắng ải. Mỗi lần luyện một mẻ, cần thời gian thực và có tỉ lệ thành công.</p>
+ <p>Dược liệu: ${Object.entries(HERB).map(([k,h])=>`<b style="color:${h.c};text-shadow:0 0 1px #000">${h.n}</b> ${S.herb[k]||0}`).join(' · ')}</p>
+ ${lo?`<div class="card"><b>Đang luyện: ${PILL[lo.p].n}</b> ${left?`· còn ${Math.ceil(left/6e4)} phút`:'· <b>đã xong</b>'} <button class="pri" data-collect ${left?'disabled':''}>Mở lò</button></div>`:''}
+ <div class="arts">${Object.entries(PILL).map(([k,p])=>`<div class="art"><h4>${p.n} <span class="mut">· có ${S.pill[k]||0}</span></h4><p>${p.d}</p><p class="mut">${Object.entries(p.r).map(([h,v])=>`${HERB[h].n} ×${v}`).join(', ')} · ${p.min} phút · thành công ${p.ok}%</p>
+  <div class="row"><button data-brew="${k}" ${canBrew(k)?'':'disabled'}>Luyện</button>${k==='phachuong'?`<button class="gold" data-take="phachuong" ${S.pill.phachuong>0&&!S.pillB?'':'disabled'}>${S.pillB?'Đã uống':'Uống'}</button>`:k==='thanhtam'?`<button class="gold" data-take="thanhtam" ${S.pill.thanhtam>0&&(!S.pillG||thnLeft())?'':'disabled'}>${thnLeft()?'Giải tẩu hỏa':S.pillG?'Đã uống':'Uống'}</button>`:''}</div></div>`).join('')}</div>`}
+function pillView(id){const o=S.owned[id],pl=o.pl||{};
+ return`<div class="card"><b>Đan dược</b> <span class="mut">· nội công +${pillStat(o).ncP}%${pillStat(o).slP?`, sinh lực +${pillStat(o).slP}%`:''} từ đan</span><div class="row" style="margin-top:6px">${Object.keys(PMAX).map(k=>`<button data-take="${k}" ${S.pill[k]>0&&(pl[k]||0)<PMAX[k]?'':'disabled'}>${PILL[k].n} · ${pl[k]||0}/${PMAX[k]} · còn ${S.pill[k]||0}</button>`).join('')}</div></div>`}
 function awView(id){const o=S.owned[id];if(o.aw)return'';const rq=awReq(o);
  return`<div class="card"><b>Thức tỉnh</b><p class="mut" style="margin:4px 0">Mở khi đạt 5 sao. Thiên phú mạnh gấp đôi, mọi thuộc tính +10%, đổi màu áo.</p><p class="mut" style="margin:4px 0">${['★★★★★',AW_COST.sh+' mảnh hồn',fmt(AW_COST.g)+' vàng'].map((t,i)=>`<span style="color:${rq[i]?'#2a7a2a':'#b02a1a'}">${rq[i]?'✓':'✗'} ${t}</span>`).join(' · ')}</p><button class="gold" data-aw ${rq.every(Boolean)?'':'disabled'}>Thức tỉnh</button></div>`}
 function tcView(id){const o=S.owned[id],cap=REALMS[o.rl].cap,don=Object.keys(S.owned).filter(i=>i!==id&&S.owned[i].lv>1&&!S.team.includes(i));
@@ -143,6 +153,7 @@ function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleR
  <p>Chấm đỏ chạy quanh vòng. Chạm vào vòng (hoặc nút bên dưới) đúng lúc chấm nằm trong cung vàng để thu chân khí. Trúng liên tiếp tăng 25% mỗi nhịp, nhưng cung hẹp lại và chấm chạy nhanh hơn. Mỗi lượt 8 nhịp.</p>
  <p>Tâm cảnh: <b>${n}/5</b>${n<5?` · hồi 1 lượt sau ${wait} phút`:''} · Mỗi nhịp gốc ${dzBase()} chân khí</p>
  <div class="row">${DZ.on?'<button class="pri" data-dztap>Vận khí!</button>':`<button class="pri" data-dz ${n<1?'disabled':''}>Đả tọa</button>`}</div></div></div>
+ ${alchemyView()}
  <h3>Bế quan</h3><p>Khi bạn rời game, đội vẫn tích lũy: <b>${fmt(ir.g)} vàng</b> và <b>${fmt(ir.q)} chân khí</b> mỗi giờ, tối đa 8 giờ.</p>
  <button class="gold" data-idle ${ia.g<1?'disabled':''}>Thu hoạch ${fmt(ia.g)} vàng, ${fmt(ia.q)} chân khí</button>
  <h3>Cài đặt</h3><div class="row"><button data-snd>Âm thanh: ${S.snd?'Bật':'Tắt'}</button><button data-reset>${resetArm?'Chạm lần nữa để xóa hết':'Chơi lại từ đầu'}</button></div>
@@ -183,6 +194,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(cur>=0)S.team[cur]=S.team[tgt];S.team[tgt]=id;selSlot=-1;save()}
  else if(d.hero){selHero=d.hero;tab='heroes';eqPick=null;gearPick=null}
  else if(d.lv){const o=S.owned[selHero];for(let i=0;i<+d.lv&&o.lv<REALMS[o.rl].cap&&S.gold>=lvCost(o.lv);i++){S.gold-=lvCost(o.lv);o.lv++}tone(700,.08);save()}
+ else if(d.brew){if(brew(d.brew)){toast(`Đã nhóm lò luyện ${PILL[d.brew].n}.`);tone(330,.15,'triangle');save();render()}}
+ else if(d.collect!==undefined){const r=collect();if(r){toast(r.ok?`Luyện thành ${PILL[r.p].n}!`:`Mẻ ${PILL[r.p].n} bị cháy lò, thất bại.`);tone(r.ok?784:150,.25,r.ok?'triangle':'sawtooth');save();render()}}
+ else if(d.take){if(takePill(d.take,selHero)){toast(`Đã dùng ${PILL[d.take].n}.`);tone(600,.12,'triangle');save();render()}}
  else if(d.aw!==undefined){if(awaken(selHero)){tone(392,.1);setTimeout(()=>tone(784,.3,'triangle'),120);toast(`${HD[selHero].n} thức tỉnh! Thiên phú ${TAL[selHero].n} mạnh gấp đôi.`);save();render()}}
  else if(d.tc){if(confirm(`${HD[d.tc].n} sẽ về cấp 1 để truyền công cho ${HD[selHero].n}. Tiếp tục?`)){const r=transfer(d.tc,selHero);if(r){toast(`${HD[selHero].n} +${r.lv} cấp${r.refund?`, hoàn ${fmt(r.refund)} vàng`:''}.`);save();render()}}}
  else if(d.star!==undefined){const o=S.owned[selHero];if(o.sh>=starCost(o.st)&&o.st<5){o.sh-=starCost(o.st);o.st++;tone(523,.1);setTimeout(()=>tone(1046,.25,'triangle'),100);toast(`${HD[selHero].n} đạt ${o.st} sao! Tư chất +1`);save()}}

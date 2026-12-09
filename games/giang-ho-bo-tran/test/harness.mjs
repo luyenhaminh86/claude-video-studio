@@ -2,8 +2,8 @@
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {jsFiles} from '../build.mjs';
-const PURE=['00-data','20-state','30-rules','32-gear','40-combat','45-report'];
-const EXPORTS='MER,MERN,MER12,CHU,merB,breakMer,thnLeft,merChance,BIO,HEROES,TAL,talFx,awaken,transfer,tcValue,lookOf,msOf,pasFx,COMBO,CD,teamCombos,HD,CLS,ARTS,AD,CH,FOES,REALMS,MER,NST,fresh,migrate,load,setS,getS:()=>S,full,foeFull,pow,teamPow,R_,stageFoes,avgFoe,stageGold,stageQi,grantWin,newBattle,step,runBattle,lvCost,artCost,merCost,starCost,realmReq,idleRate,stageTarget,STAR_NEED,analyze,GSLOT,GSET,QUAL,rollItem,gearOf,ipow,enhance,enhCost,dismantle,equipItem,autoGear,reroll,gearDrop,mainVal,TAC,tacOf,formation,atkMul,defMul,merChance,pickArt,addPg,newHero,clamp,HOOK,BATTLE_LIMIT,KEY,exportCode,importCode,backups,backupNow';
+const PURE=['00-data','20-state','30-rules','32-gear','34-alchemy','40-combat','45-report'];
+const EXPORTS='HERB,PILL,herbDrop,brew,collect,takePill,useHotam,canBrew,loLeft,MER,MERN,MER12,CHU,merB,breakMer,thnLeft,merChance,BIO,HEROES,TAL,talFx,awaken,transfer,tcValue,lookOf,msOf,pasFx,COMBO,CD,teamCombos,HD,CLS,ARTS,AD,CH,FOES,REALMS,MER,NST,fresh,migrate,load,setS,getS:()=>S,full,foeFull,pow,teamPow,R_,stageFoes,avgFoe,stageGold,stageQi,grantWin,newBattle,step,runBattle,lvCost,artCost,merCost,starCost,realmReq,idleRate,stageTarget,STAR_NEED,analyze,GSLOT,GSET,QUAL,rollItem,gearOf,ipow,enhance,enhCost,dismantle,equipItem,autoGear,reroll,gearDrop,mainVal,TAC,tacOf,formation,atkMul,defMul,merChance,pickArt,addPg,newHero,clamp,HOOK,BATTLE_LIMIT,KEY,exportCode,importCode,backups,backupNow';
 export function loadGame(store={}){
  const localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
  const code=jsFiles().filter(f=>PURE.some(p=>f.includes(p))).map(f=>readFileSync(f,'utf8')).join('\n')+`\n;({${EXPORTS}})`;

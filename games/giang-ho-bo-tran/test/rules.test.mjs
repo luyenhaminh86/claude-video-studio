@@ -225,3 +225,16 @@ test('kỳ kinh bát mạch, chu thiên và tẩu hỏa nhập ma', ()=>{
  assert.ok(thn>100&&thn<220,'nguy cơ tẩu hỏa ~40% ở kỳ kinh: '+thn);
  S.thn=Date.now()+1e6;S.mer=0;assert.equal(g.merB().ngP,-15);assert.ok(g.full('tieuho').ng<(S.thn=0,g.full('tieuho').ng));
 });
+
+test('đan dược: rơi dược liệu, luyện, dùng, Hộ Tâm Đan trong trận', ()=>{
+ const g=loadGame(),S=g.getS();const r=g.grantWin(5);assert.ok(Object.values(r.herb).reduce((a,b)=>a+b,0)>=3,'ải trùm rơi ≥3 dược liệu');
+ S.herb={lc:10,ns:10,tl:10};assert.ok(g.brew('tieuhoan'));assert.equal(S.herb.ns,8);assert.equal(g.brew('hotam'),false,'một mẻ một lúc');
+ assert.equal(g.collect(),null,'chưa xong');S.lo.end=Date.now()-1;S.pill.tieuhoan=0;const c=g.collect();assert.equal(c.p,'tieuhoan');
+ S.pill.tieuhoan=9;const nc0=g.full('tieuho').nc;for(let i=0;i<6;i++)g.takePill('tieuhoan','tieuho');assert.equal(S.owned.tieuho.pl.tieuhoan,5,'tối đa 5 viên');
+ assert.ok(g.full('tieuho').nc>nc0*1.12);
+ S.pill.phachuong=1;S.mfail=0;S.mer=7;const ch=g.merChance();assert.ok(g.takePill('phachuong'));assert.equal(g.merChance(),ch+20);
+ S.thn=Date.now()+1e6;S.pill.thanhtam=1;assert.ok(g.takePill('thanhtam'));assert.equal(g.thnLeft(),0,'giải tẩu hỏa');
+ const b=g.newBattle(0,S.team,true);const u=b.units.find(u=>u.side==='a');u.hp=1;S.pill.hotam=5;
+ assert.ok(g.useHotam(b));assert.ok(u.hp>1);assert.ok(g.useHotam(b));assert.equal(g.useHotam(b),false,'tối đa 2 viên mỗi trận');assert.equal(S.pill.hotam,3);
+ const r2=g.importCode(g.exportCode(S));assert.ok(r2.ok);assert.equal(r2.state.pill.hotam,3);assert.equal(r2.state.owned.tieuho.pl.tieuhoan,5);
+});

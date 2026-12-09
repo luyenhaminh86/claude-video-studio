@@ -131,9 +131,9 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 **Xong khi:** tu luyện có mục tiêu dài hạn sau khi xong 96 huyệt.
 
 ### 15. Đan dược và luyện đan — M
-- [ ] Các loại đan: Đại Hoàn Đan (tăng nội công), Tiểu Hoàn Đan, Hộ Tâm Đan (dùng trong trận)
-- [ ] Lò luyện đan: dùng dược liệu rơi từ ải, thời gian luyện, tỉ lệ thành công
-- [ ] Đan dược hỗ trợ xung quan, giảm nguy cơ tẩu hỏa
+- [x] Các loại đan: Đại Hoàn Đan (tăng nội công), Tiểu Hoàn Đan, Hộ Tâm Đan (dùng trong trận)
+- [x] Lò luyện đan: dùng dược liệu rơi từ ải, thời gian luyện, tỉ lệ thành công
+- [x] Đan dược hỗ trợ xung quan, giảm nguy cơ tẩu hỏa
 
 **Xong khi:** có vòng lặp thu thập dược liệu → luyện đan → tu luyện.
 
