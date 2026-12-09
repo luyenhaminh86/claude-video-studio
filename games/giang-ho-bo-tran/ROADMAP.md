@@ -106,9 +106,9 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 **Xong khi:** mỗi lối đánh có ít nhất 3 lựa chọn chiêu thức đáng dùng.
 
 ### 12. Truyền công và thức tỉnh — M
-- [ ] Truyền công: đem hiệp khách thừa nạp vào người chính để lấy kinh nghiệm
-- [ ] Thức tỉnh khi đạt 5 sao: đổi màu áo, mở thiên phú riêng của từng hiệp khách
-- [ ] Mỗi hiệp khách có thiên phú riêng, ví dụ Cao Tiểu Hổ đánh thường +20% khi máu thấp
+- [x] Truyền công: đem hiệp khách thừa nạp vào người chính để lấy kinh nghiệm
+- [x] Thức tỉnh khi đạt 5 sao: đổi màu áo, mở thiên phú riêng của từng hiệp khách
+- [x] Mỗi hiệp khách có thiên phú riêng, ví dụ Cao Tiểu Hổ đánh thường +20% khi máu thấp
 
 **Xong khi:** mỗi hiệp khách có cá tính chiến đấu riêng.
 

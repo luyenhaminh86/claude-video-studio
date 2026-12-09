@@ -80,7 +80,8 @@ function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
  const ids=HEROES.map(x=>x.id).sort((a,b)=>(!!S.owned[b]-!!S.owned[a]));
  return`<h2>Hiệp khách</h2><div class="card big"><div class="row"><img class="pt" alt="" src="${portrait(id)}"><div><h3 style="margin:0" class="r${h.r}">${h.n}</h3>
  <div>${RAR[h.r].n} · ${CLS[h.c].n} · ${phc(h.ph)} · <span class="stars">${'★'.repeat(o.st)}${'☆'.repeat(5-o.st)}</span></div>
- <div class="mut">Cảnh giới <b>${R.n}</b> · Cấp ${o.lv}/${cap} · Mảnh hồn ${o.sh}/${o.st<5?need:'—'} · Lực chiến ${fmt(pow(st))}</div></div></div>
+ <div class="mut">Cảnh giới <b>${R.n}</b> · Cấp ${o.lv}/${cap} · Mảnh hồn ${o.sh}/${o.st<5?need:o.aw?'—':AW_COST.sh} · Lực chiến ${fmt(pow(st))}${o.aw?' · <b style="color:#b8860b">Đã thức tỉnh</b>':''}</div></div></div>
+ <p class="tal"><b>Thiên phú · ${TAL[id].n}</b>${o.aw?' (thức tỉnh ×2)':''}: ${fxText(talFx(id,o.aw))}</p>
  <h3>Thuộc tính</h3><div class="attr">${ATTR.map(([k,n])=>`<div>${n}<b>${fmt(st[k])}</b></div>`).join('')}</div>
  <details><summary>Mỗi thuộc tính làm gì</summary><div class="scroll"><table>${ATTR.map(([k,n,d])=>`<tr><td><b>${n}</b></td><td class="w">${d}</td></tr>`).join('')}<tr><td><b>Nội lực</b></td><td class="w">Thanh 0–100 trong trận. Hồi mỗi lượt theo nội công (so với cả trận), +8 khi đánh thường, +5 khi trúng đòn. Chiêu thức tiêu hao nội lực.</td></tr></table></div></details>
  <h3>Tương quan với ${stName(selSt)}</h3><p class="mut" style="margin:0">So với thuộc tính trung bình của kẻ địch ở ải đang chọn trong tab Giang hồ.</p>
@@ -94,7 +95,14 @@ function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
  ${NR?`<div class="card"><b>Đột phá cảnh giới: ${R.n} → ${NR.n}</b><p class="mut" style="margin:4px 0">${['Cấp '+cap,'★'+STAR_NEED[o.rl+1],fmt(NR.qi)+' chân khí',fmt(NR.g)+' vàng'].map((t,i)=>`<span style="color:${rReq[i]?'#2a7a2a':'#b02a1a'}">${rReq[i]?'✓':'✗'} ${t}</span>`).join(' · ')}</p>
  <p class="mut" style="margin:4px 0">Thuộc tính ×${NR.m} (hiện ×${R.m}), giới hạn cấp ${NR.cap}${SLOTS.filter(x=>x[3]===o.rl+1).map(x=>`, mở ô ${x[1].toLowerCase()}`).join('')}${o.rl+1>=3?', chiêu thức +10%':''}.</p>
  <button class="pri" data-realm ${rReq.every(Boolean)?'':'disabled'}>Đột phá</button></div>`:'<p class="mut">Đã đạt cảnh giới tối cao.</p>'}</div>
+ ${awView(id)}${tcView(id)}
  <h3>Danh sách</h3><div class="grid">${ids.map(i=>heroBtn(i,S.owned[i]?`data-hero="${i}"`:'disabled',(S.owned[i]?'':'off')+(i===id?' on':''))).join('')}</div>`}
+ /* Thức tỉnh và truyền công */
+function awView(id){const o=S.owned[id];if(o.aw)return'';const rq=awReq(o);
+ return`<div class="card"><b>Thức tỉnh</b><p class="mut" style="margin:4px 0">Mở khi đạt 5 sao. Thiên phú mạnh gấp đôi, mọi thuộc tính +10%, đổi màu áo.</p><p class="mut" style="margin:4px 0">${['★★★★★',AW_COST.sh+' mảnh hồn',fmt(AW_COST.g)+' vàng'].map((t,i)=>`<span style="color:${rq[i]?'#2a7a2a':'#b02a1a'}">${rq[i]?'✓':'✗'} ${t}</span>`).join(' · ')}</p><button class="gold" data-aw ${rq.every(Boolean)?'':'disabled'}>Thức tỉnh</button></div>`}
+function tcView(id){const o=S.owned[id],cap=REALMS[o.rl].cap,don=Object.keys(S.owned).filter(i=>i!==id&&S.owned[i].lv>1&&!S.team.includes(i));
+ return`<div class="card"><b>Truyền công</b><p class="mut" style="margin:4px 0">Một hiệp khách không ra trận truyền toàn bộ công lực cho ${HD[id].n}: người truyền về cấp 1, 80% số vàng đã dùng để thăng cấp người đó biến thành cấp cho người nhận (tối đa cấp ${cap}); phần dư hoàn lại thành vàng.</p>
+ ${don.length?`<div class="row">${don.map(i=>`<button data-tc="${i}" ${o.lv>=cap?'disabled':''}>${HD[i].n} · cấp ${S.owned[i].lv} → ${fmt(tcValue(i))} vàng</button>`).join('')}</div>`:'<p class="mut" style="margin:0">Chưa có hiệp khách ngoài đội nào trên cấp 1.</p>'}</div>`}
 function shopGet(){if(!S.shop||Date.now()-S.shop.t>3*36e5||S.shop.items.some(it=>!AD[it.a]))shopRoll();return S.shop}
 function shopRoll(){const items=[];for(let i=0;i<4;i++){const a=pickArt(i===3?.5:.06),q=1+Math.floor(Math.random()*3),gem=a.r===2;
  items.push({a:a.id,q,gem,p:gem?q*30:Math.round(q*(80+120*a.r)*(1+Math.max(0,S.cleared)*.08)),b:false})}S.shop={t:Date.now(),items};save()}
@@ -171,6 +179,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(cur>=0)S.team[cur]=S.team[tgt];S.team[tgt]=id;selSlot=-1;save()}
  else if(d.hero){selHero=d.hero;tab='heroes';eqPick=null;gearPick=null}
  else if(d.lv){const o=S.owned[selHero];for(let i=0;i<+d.lv&&o.lv<REALMS[o.rl].cap&&S.gold>=lvCost(o.lv);i++){S.gold-=lvCost(o.lv);o.lv++}tone(700,.08);save()}
+ else if(d.aw!==undefined){if(awaken(selHero)){tone(392,.1);setTimeout(()=>tone(784,.3,'triangle'),120);toast(`${HD[selHero].n} thức tỉnh! Thiên phú ${TAL[selHero].n} mạnh gấp đôi.`);save();render()}}
+ else if(d.tc){if(confirm(`${HD[d.tc].n} sẽ về cấp 1 để truyền công cho ${HD[selHero].n}. Tiếp tục?`)){const r=transfer(d.tc,selHero);if(r){toast(`${HD[selHero].n} +${r.lv} cấp${r.refund?`, hoàn ${fmt(r.refund)} vàng`:''}.`);save();render()}}}
  else if(d.star!==undefined){const o=S.owned[selHero];if(o.sh>=starCost(o.st)&&o.st<5){o.sh-=starCost(o.st);o.st++;tone(523,.1);setTimeout(()=>tone(1046,.25,'triangle'),100);toast(`${HD[selHero].n} đạt ${o.st} sao! Tư chất +1`);save()}}
  else if(d.realm!==undefined){const o=S.owned[selHero],NR=REALMS[o.rl+1];if(NR&&realmReq(o).every(Boolean)){S.qi-=NR.qi;S.gold-=NR.g;o.rl++;tone(392,.15,'triangle');setTimeout(()=>tone(784,.3,'triangle'),150);toast(`${HD[selHero].n} đột phá ${NR.n}!`);save()}}
  else if(d.eq){eqPick=eqPick===d.eq?null:d.eq}

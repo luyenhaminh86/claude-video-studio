@@ -103,3 +103,5 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 
 /* trang bị */
 .item{border:3px solid #888;border-left-width:6px;background:#fffdf4;padding:6px 8px;margin:6px 0;font-size:14px}.item .row{margin-top:4px;gap:6px}.item button{min-height:38px;padding:3px 8px;font-size:13px}
+
+.tal{margin:6px 0 0;padding:6px 8px;background:#fff6dc;border-left:4px solid #d8a030}

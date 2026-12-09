@@ -15,5 +15,5 @@ function spr(p,mask){const key=p.n+(mask?1:0);if(SPC[key])return SPC[key];
   g.forEach((row,y)=>row.forEach((ch,i)=>{if(ch!=='.'){x.fillStyle=white?'#fff':PL[ch];x.fillRect(i,y,1,1)}}));return c};
  return SPC[key]={c:mk(0),w:mk(1)}}
 const PTC={};
-function portrait(id){if(PTC[id])return PTC[id];const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(spr(HD[id]).c,0,0,32,32);return PTC[id]=c.toDataURL()}
+function portrait(id){const L=lookOf(id);if(PTC[L.n])return PTC[L.n];const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(spr(L).c,0,0,32,32);return PTC[L.n]=c.toDataURL()}
 

@@ -48,7 +48,7 @@ function camp(){const x=184,y=150;ctx.fillStyle='#5a3a20';ctx.fillRect(x-8,y,16,
  ctx.fillStyle='#e8452c';ctx.fillRect(x-4,y-8+f%2,8,8-f%2);ctx.fillStyle='#ffb04a';ctx.fillRect(x-2,y-11+f,4,10-f);ctx.fillStyle='#fff3a0';ctx.fillRect(x-1,y-5,2,4);
  ctx.fillStyle='#c8402e';for(let s=0;s<30;s+=3){const w=2+s*1.4;ctx.fillRect(Math.round(272-w/2),88+s,Math.round(w),3)}ctx.fillStyle='#2a1a14';ctx.fillRect(268,108,8,10);
  ctx.fillStyle='#6e4a2a';ctx.fillRect(214,112,2,12);ctx.fillStyle='#e8d6a8';ctx.fillRect(206,106,18,7);ctx.fillStyle='#3a2414';ctx.fillRect(208,108,14,1);ctx.fillRect(208,110,10,1)}
-function campUnits(){CAMP=S.team.map((id,slot)=>id?unit('a',slot,full(id),HD[id],false,HD[id].n,HD[id].c,false,id):null).filter(Boolean)}
+function campUnits(){CAMP=S.team.map((id,slot)=>id?unit('a',slot,full(id),lookOf(id),false,HD[id].n,HD[id].c,false,id):null).filter(Boolean)}
 function text(s,x,y,size,col,al='center'){size=Math.round(size*TXS);ctx.font=`bold ${size}px system-ui,sans-serif`;ctx.textAlign=al;ctx.lineWidth=Math.max(2,size/4);ctx.lineJoin='round';ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
 function draw(){ctx.save();if(shake>0)ctx.translate(Math.round((Math.random()-.5)*shake*4),0);
  const ci=B?B.ci:Math.min(CH.length-1,Math.floor(Math.max(0,S.cleared+1)/6));bg(ci);if(!B)camp();

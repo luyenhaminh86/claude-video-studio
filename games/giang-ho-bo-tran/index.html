@@ -111,6 +111,8 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 
 /* trang bị */
 .item{border:3px solid #888;border-left-width:6px;background:#fffdf4;padding:6px 8px;margin:6px 0;font-size:14px}.item .row{margin-top:4px;gap:6px}.item button{min-height:38px;padding:3px 8px;font-size:13px}
+
+.tal{margin:6px 0 0;padding:6px 8px;background:#fff6dc;border-left:4px solid #d8a030}
 </style>
 </head>
 <body>
@@ -151,6 +153,14 @@ const HEROES=[
  {id:'atu',n:'Vũ A Tứ',c:'kiem',r:0,ph:'hoason',apt:[5,6,5,4],h:'#302018',rb:'#8a6a4a',a:'#4a3a2a',w:'#a0a8b0',g:'m'},
  {id:'dinhthao',n:'Đinh Thảo',c:'y',r:0,ph:'minhgiao',apt:[5,4,4,7],h:'#3a2a1a',rb:'#b0c890',a:'#6a8a4a',w:'#8a5a2a',g:'f'}];
 const HD=Object.fromEntries(HEROES.map(h=>[h.id,h]));
+/* ---- THIÊN PHÚ riêng (fx ở mức thường; thức tỉnh nhân đôi) ---- */
+const TAL={
+ thanhphong:{n:'Kiếm Tâm Thông Minh',fx:{crit:8}},thienhung:{n:'Thiết Bố Sam',fx:{dbP:12,block:4}},vanyen:{n:'Diệu Thủ Hồi Xuân',fx:{healP:15}},
+ phiyen:{n:'Yến Tử Xuyên Liêm',fx:{first:6,dodge:3}},doankhac:{n:'Dĩ Nhu Chế Cương',fx:{refl:6}},bachtruc:{n:'Tiêu Dao Du',fx:{mpR:2}},
+ thietthu:{n:'Kim Cương Bất Hoại',fx:{res:10,slP:8}},tieuho:{n:'Hổ Khẩu Dư Sinh',fx:{lowAtk:20}},luckiem:{n:'Kiếm Ý Như Nhất',fx:{skillP:10}},
+ tieulinh:{n:'Ong Ngọc Bầu Bạn',fx:{bpoi:20}},atu:{n:'Nhẫn Nại Luyện Kiếm',fx:{ngP:8}},dinhthao:{n:'Thánh Hỏa Hộ Thân',fx:{regen:.8}}};
+const talFx=(id,aw)=>{const t=TAL[id];if(!t)return{};const o={};for(const k in t.fx)o[k]=t.fx[k]*(aw?2:1);return o};
+const AW_COST={sh:30,g:20000};
 /* ---- chiêu thức (dùng trong trận, tốn nội lực) ---- */
 const C=(id,n,ph,r,cls,mp,tg,f,ty,x,by,d)=>({id,n,k:'chieu',ph,r,cls,mp,tg,f,ty,x,by,d});
 const P=(id,n,k,ph,r,fx,by,d)=>({id,n,k,ph,r,fx,by,d});
@@ -256,7 +266,7 @@ const VFXM={thaito:['fist','#ffb04a','#fff3a0'],toanchan:['arc','#8ad8ff','#ffff
 const KIND={chieu:'Chiêu thức',noi:'Nội công',khinh:'Khinh công'},RARV=['Phàm phẩm','Thượng phẩm','Tuyệt thế'];
 const SLOTS=[['c1','Chiêu thức 1','chieu',0],['noi','Nội công','noi',0],['c2','Chiêu thức 2','chieu',1],['khinh','Khinh công','khinh',2]];
 const TGN={one:'một kẻ địch',row:'cả hàng trước',all:'mọi kẻ địch',rand:'kẻ địch ngẫu nhiên',ally:'đồng đội yếu nhất'};
-const FXL={slP:['Sinh lực','%'],ngP:['Ngoại công','%'],ncP:['Nội công','%'],tpP:['Thân pháp','%'],dbP:['Độ bền','%'],mpR:['Hồi nội lực mỗi lượt',''],regen:['Hồi máu mỗi lượt','%'],ls:['Hút máu','%'],refl:['Phản đòn','%'],res:['Kháng hiệu ứng','%'],iblock:['Hóa giải nội công','%'],dodge:['Né tránh','%'],crit:['Bạo kích','%'],block:['Đỡ đòn','%'],first:['Ra đòn sớm',''],mpHit:['Hút nội lực mỗi đòn',''],mpDodge:['Hồi nội lực khi né',''],poiImm:['Miễn nhiễm độc','']};
+const FXL={slP:['Sinh lực','%'],ngP:['Ngoại công','%'],ncP:['Nội công','%'],tpP:['Thân pháp','%'],dbP:['Độ bền','%'],mpR:['Hồi nội lực mỗi lượt',''],regen:['Hồi máu mỗi lượt','%'],ls:['Hút máu','%'],refl:['Phản đòn','%'],res:['Kháng hiệu ứng','%'],iblock:['Hóa giải nội công','%'],dodge:['Né tránh','%'],crit:['Bạo kích','%'],block:['Đỡ đòn','%'],first:['Ra đòn sớm',''],mpHit:['Hút nội lực mỗi đòn',''],mpDodge:['Hồi nội lực khi né',''],poiImm:['Miễn nhiễm độc',''],lowAtk:['Sát thương khi máu dưới 50%','%'],healP:['Lượng hồi máu','%'],skillP:['Uy lực chiêu thức','%'],bpoi:['Đánh thường gây độc','%']};
 const fxText=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>k==='poiImm'?'Miễn nhiễm độc':`${FXL[k][0]} +${+v.toFixed(1)}${FXL[k][1]}`).join(', ')||'Chưa có';
 function xText(x){const o=[];if(x.teamShield)o.push(`khiên ${x.teamShield}% cho đồng đội`);if(x.heal)o.push(`hồi ${x.heal}% sinh lực`);if(x.hits)o.push(`${x.hits} đòn`);if(x.sure)o.push('không thể né hay đỡ');if(x.crit)o.push(`+${x.crit}% bạo kích`);if(x.breakS)o.push('phá khiên');if(x.stun)o.push(`${x.stun}% điểm huyệt (bất động 1 lượt)`);if(x.frz)o.push(`${x.frz}% đóng băng (mất 1 lượt)`);
  if(x.poi)o.push(`${x.poi}% gây độc 3 lượt${x.dot?' (độc nặng ×'+x.dot+')':''}`);if(x.ls)o.push(`hút máu ${x.ls}%`);if(x.shield)o.push(`tạo khiên ${x.shield}% sát thương gây ra`);if(x.ctr)o.push(`phản kích mọi đòn trong ${x.ctr} lượt`);if(x.self)o.push(`tự tổn ${x.self}% sinh lực`);
@@ -294,10 +304,10 @@ function spr(p,mask){const key=p.n+(mask?1:0);if(SPC[key])return SPC[key];
   g.forEach((row,y)=>row.forEach((ch,i)=>{if(ch!=='.'){x.fillStyle=white?'#fff':PL[ch];x.fillRect(i,y,1,1)}}));return c};
  return SPC[key]={c:mk(0),w:mk(1)}}
 const PTC={};
-function portrait(id){if(PTC[id])return PTC[id];const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(spr(HD[id]).c,0,0,32,32);return PTC[id]=c.toDataURL()}
+function portrait(id){const L=lookOf(id);if(PTC[L.n])return PTC[L.n];const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(spr(L).c,0,0,32,32);return PTC[L.n]=c.toDataURL()}
 /* ---- SAVE ---- */
 const KEY='ghbt-save-v3';
-const newHero=()=>({lv:1,st:1,sh:0,rl:0,eq:{c1:null,c2:null,noi:null,khinh:null}});
+const newHero=()=>({lv:1,st:1,sh:0,rl:0,aw:0,eq:{c1:null,c2:null,noi:null,khinh:null}});
 function pickArt(boost){const r=Math.random(),rr=r<boost?2:r<.38?1:0,pool=ARTS.filter(a=>a.r===rr);return pool[Math.floor(Math.random()*pool.length)]}
 function fresh(){const o={tieuho:newHero(),luckiem:newHero(),dinhthao:newHero()};o.tieuho.eq.c1='thaito';o.luckiem.eq.c1='toanchan';o.luckiem.eq.noi='toanchantam';o.dinhthao.eq.c1='nhatduong';
  return{gold:300,gems:300,qi:100,mer:0,mfail:0,cleared:-1,owned:o,team:['tieuho','luckiem',null,null,'dinhthao',null],
@@ -355,7 +365,7 @@ const GROW={sl:'cc',db:'cc',ng:'ld',tp:'lm',nc:'nt'},GR0={sl:.06,db:.05,ng:.06,t
 function skillOf(aid,t,m,st,cls){const a=AD[aid],sk=skill0(a,t,m,st,cls),ms=msOf(a);if(t>=5)applyMod(sk,ms[0]);if(t>=10)applyMod(sk,ms[1]);return sk}
 function skill0(a,t,m,st,cls){const aid=a.id;return{a:aid,n:a.n,t,mp:a.mp,tg:a.tg,ty:a.ty,x:a.x,pw:Object.entries(a.f).reduce((s,[k,v])=>s+v*st[k],0)*(1+.12*(t-1))*m,pj:a.ty!=='ng'||cls==='cham'||a.tg==='all'||a.tg==='rand'}}
 function full(id){const h=HD[id],o=S.owned[id],ap=apt(id),R=REALMS[o.rl],rm=RAR[h.r].m,L=o.lv-1,b=CLS[h.c].b;
- const pas={},M=merB(),G=gearOf(id);['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});
+ const pas={},M=merB(),G=gearOf(id);['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});addFx(pas,talFx(id,o.aw));if(o.aw)for(const k of['sl','ng','nc','tp','db'])pas[k+'P']=(pas[k+'P']||0)+10;
  const nP=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!k.endsWith('P'))),st={cls:h.c,fx:addFx(addFx(nP(pas),nP(M)),G.fx),parts:{},sets:G.sets};
  for(const k in b){const base=b[k]*rm,lv=base*(1+L*(GR0[k]+.012*ap[GROW[k]])),wP=pas[k+'P']||0,mP=M[k+'P']||0,gF=G.flat[k]||0,gP=G.P[k+'P']||0;st[k]=Math.round((lv*R.m+gF)*(1+(wP+mP+gP)/100));st.parts[k]=[base,lv,lv*R.m,wP,mP,gF,gP]}
  const rb=1+(o.rl>=3?.1:0)+(o.rl>=4?.1:0);
@@ -384,6 +394,16 @@ const artCost=(a,t)=>({pg:t?2*t:5,g:t?80*t*t*(a.r+1):0});
 const starCost=st=>5*st;
 /* Sao tối thiểu để đột phá lên cảnh giới k (1..4). */
 const STAR_NEED=[0,1,1,2,3];
+/* hiệp khách đã thức tỉnh: áo đổi sang màu điểm nhấn, viền vàng */
+const lookOf=id=>{const h=HD[id],o=S.owned[id];return o&&o.aw?{...h,n:h.n+'*',rb:h.a,a:'#ffd84a'}:h};
+/* Thức tỉnh: đủ 5 sao, 30 mảnh hồn, 20.000 vàng */
+const awReq=o=>[o.st>=5,o.sh>=AW_COST.sh,S.gold>=AW_COST.g];
+function awaken(id){const o=S.owned[id];if(o.aw||!awReq(o).every(Boolean))return false;o.sh-=AW_COST.sh;S.gold-=AW_COST.g;o.aw=1;return true}
+/* Truyền công: người cho về cấp 1, 80% số vàng đã dùng để thăng cấp người đó chuyển thành cấp cho người nhận (đến giới hạn cảnh giới), phần dư hoàn lại vàng. */
+function tcValue(id){const o=S.owned[id];let g=0;for(let l=1;l<o.lv;l++)g+=lvCost(l);return Math.floor(g*.8)}
+function transfer(from,to){const a=S.owned[from],o=S.owned[to];if(!a||!o||from===to||a.lv<2||S.team.includes(from))return null;
+ let pool=tcValue(from);const lv0=o.lv,cap=REALMS[o.rl].cap;while(o.lv<cap&&pool>=lvCost(o.lv)){pool-=lvCost(o.lv);o.lv++}
+ a.lv=1;S.gold+=pool;return{lv:o.lv-lv0,refund:pool}}
 /* Điều kiện đột phá cảnh giới kế tiếp: [đủ cấp, đủ sao, đủ chân khí, đủ vàng]; null nếu đã tối đa. */
 const realmReq=o=>{const NR=REALMS[o.rl+1];return NR?[o.lv>=REALMS[o.rl].cap,o.st>=STAR_NEED[o.rl+1],S.qi>=NR.qi,S.gold>=NR.g]:null};
 const merCost=k=>Math.floor(30+12*Math.pow(k,1.5));
@@ -502,7 +522,7 @@ function pickFoe(u,pool,foes){const rnd=a=>a[Math.floor(Math.random()*a.length)]
    spec (tùy chọn) cho các chế độ khác ải thường: {kind,title,ci,limit,foes:[{f,st}],mul}
    f: hình dáng/tên kẻ địch (có slot, boss); st: thuộc tính đã tính. */
 function newBattle(si,team,auto,spec){const us=[];spec=spec||{};
- team.forEach((id,slot)=>{if(id)us.push(unit('a',slot,full(id),HD[id],false,HD[id].n,HD[id].c,false,id))});
+ team.forEach((id,slot)=>{if(id)us.push(unit('a',slot,full(id),lookOf(id),false,HD[id].n,HD[id].c,false,id))});
  if(!us.length)return null;
  us.forEach(u=>{u.tac=tacOf(u.id);u.ph=HD[u.id].ph});
  const foes=spec.foes||stageFoes(si).map(f=>({f,st:foeFull(f,si)}));
@@ -527,7 +547,7 @@ function strike(b,u,v,pw,ty,x,noProc){if(v.dead||u.dead)return 0;
  if(!x.sure&&Math.random()*100<R_.dodge(v,u,ty)){HOOK.float(v,'Né','#cfe9ff');v.rec.dodge++;u.rec.miss++;blog(b,`${v.name} né được đòn của ${u.name}.`,v.side);
   if(v.fx.mpDodge)v.mp=Math.min(100,v.mp+v.fx.mpDodge);
   if(v.ctrN>0&&!noProc){HOOK.float(v,'Phản kích','#ffd84a');strike(b,v,u,v.ng,'ng',{},true)}return 0}
- let d=R_.dmg(pw,ty,v)*(.92+Math.random()*.16)*atkMul(u)*defMul(b,v);
+ let d=R_.dmg(pw,ty,v)*(.92+Math.random()*.16)*atkMul(u)*defMul(b,v);if(u.fx.lowAtk&&u.hp<u.mhp/2)d*=1+u.fx.lowAtk/100;
  const cr=Math.random()*100<R_.crit(u,v)+(x.crit||0);if(cr){d*=1.6;u.rec.crit++}
  const bl=ty==='ng'&&!x.sure&&Math.random()*100<R_.block(v,u);if(bl){d*=.5;v.rec.blk++;u.rec.blkd++}
  const ib=ty==='nc'&&!x.sure&&Math.random()*100<R_.iblock(v,u);if(ib){d*=.5;v.rec.iblk++;u.rec.iblkd++}
@@ -561,14 +581,14 @@ function act(b,u){
  const use=can.length&&(u.side==='e'||b.auto||u.q)?can[0]:null;
  let A;
  if(use){u.mp-=use.mp;u.q=false;u.rec.skill++;HOOK.say(u,use.n+'!');HOOK.sfx(use);if(use.combo){HOOK.float(use.combo,'Hợp kích!','#ff9ad0');use.combo.ox=0;(b.combos=b.combos||{})[use.a]=1;blog(b,`${u.name} cùng ${use.combo.name} thi triển hợp kích ${use.n}!`,u.side)}blog(b,`${u.name} thi triển ${use.n}.`,u.side);
-  const x=use.x;let pw=use.pw;if(x.lowHp&&u.hp<u.mhp/2)pw*=1+x.lowHp/100;
+  const x=use.x;let pw=use.pw*(1+(u.fx.skillP||0)/100);if(x.lowHp&&u.hp<u.mhp/2)pw*=1+x.lowHp/100;
   const tg=use.tg==='one'?[pickFoe(u,pool,foes)]:use.tg==='row'?pool:use.tg==='all'?foes:use.tg==='rand'?Array.from({length:x.hits||1},()=>rnd(foes)):[hurtAlly.sort((a,c)=>a.hp/a.mhp-c.hp/c.mhp)[0]];
   A={u,t:0,dur:.85,hit:false,tg,pw,ty:use.ty,x,sk:use,heal:use.ty==='heal',pj:use.pj&&!VFXM[use.a],kind:use.pj?'proj':'melee'};HOOK.vfx(u,tg,use)}
  else{const bs=CLS[u.cls].basic,pw=Object.entries(bs.f).reduce((s,[k,v])=>s+v*u[k],0);u.mp=Math.min(100,u.mp+8);
-  A={u,t:0,dur:.55,hit:false,tg:[pickFoe(u,pool,foes)],pw,ty:bs.ty,x:{},pj:bs.pj,kind:bs.pj?'proj':'melee'}}
+  A={u,t:0,dur:.55,hit:false,tg:[pickFoe(u,pool,foes)],pw,ty:bs.ty,x:u.fx.bpoi?{poi:u.fx.bpoi}:{},pj:bs.pj,kind:bs.pj?'proj':'melee'}}
  b.act=A}
 function impact(b,A){const u=A.u;if(A.kind==='none')return;
- if(A.heal){A.tg.forEach(v=>{if(!v||v.dead)return;const h=Math.min(v.mhp-v.hp,Math.round(A.pw*(u.tac==='ho'?1.25:1)));v.hp+=h;u.rec.heal+=h;if(A.x.cleanse){v.poison=null;v.stun=false;v.frz=false}HOOK.float(v,'+'+h,'#7dff9a');HOOK.burst(v,'#7dff9a',6);blog(b,`${u.name} hồi ${h} sinh lực cho ${v.name}.`,u.side)});HOOK.tone(990,.12,'triangle');return}
+ if(A.heal){A.tg.forEach(v=>{if(!v||v.dead)return;const h=Math.min(v.mhp-v.hp,Math.round(A.pw*(u.tac==='ho'?1.25:1)*(1+(u.fx.healP||0)/100)));v.hp+=h;u.rec.heal+=h;if(A.x.cleanse){v.poison=null;v.stun=false;v.frz=false}HOOK.float(v,'+'+h,'#7dff9a');HOOK.burst(v,'#7dff9a',6);blog(b,`${u.name} hồi ${h} sinh lực cho ${v.name}.`,u.side)});HOOK.tone(990,.12,'triangle');return}
  let tot=0;const x=A.x,multi=A.sk&&A.sk.tg==='one'&&x.hits?x.hits:1;
  A.tg.forEach(v=>{for(let i=0;i<multi;i++)tot+=strike(b,u,v,A.pw,A.ty,x,false)});
  if(x.shield&&tot){u.sh+=Math.round(tot*x.shield/100);HOOK.float(u,'Khiên','#cfefff')}
@@ -665,7 +685,7 @@ function camp(){const x=184,y=150;ctx.fillStyle='#5a3a20';ctx.fillRect(x-8,y,16,
  ctx.fillStyle='#e8452c';ctx.fillRect(x-4,y-8+f%2,8,8-f%2);ctx.fillStyle='#ffb04a';ctx.fillRect(x-2,y-11+f,4,10-f);ctx.fillStyle='#fff3a0';ctx.fillRect(x-1,y-5,2,4);
  ctx.fillStyle='#c8402e';for(let s=0;s<30;s+=3){const w=2+s*1.4;ctx.fillRect(Math.round(272-w/2),88+s,Math.round(w),3)}ctx.fillStyle='#2a1a14';ctx.fillRect(268,108,8,10);
  ctx.fillStyle='#6e4a2a';ctx.fillRect(214,112,2,12);ctx.fillStyle='#e8d6a8';ctx.fillRect(206,106,18,7);ctx.fillStyle='#3a2414';ctx.fillRect(208,108,14,1);ctx.fillRect(208,110,10,1)}
-function campUnits(){CAMP=S.team.map((id,slot)=>id?unit('a',slot,full(id),HD[id],false,HD[id].n,HD[id].c,false,id):null).filter(Boolean)}
+function campUnits(){CAMP=S.team.map((id,slot)=>id?unit('a',slot,full(id),lookOf(id),false,HD[id].n,HD[id].c,false,id):null).filter(Boolean)}
 function text(s,x,y,size,col,al='center'){size=Math.round(size*TXS);ctx.font=`bold ${size}px system-ui,sans-serif`;ctx.textAlign=al;ctx.lineWidth=Math.max(2,size/4);ctx.lineJoin='round';ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
 function draw(){ctx.save();if(shake>0)ctx.translate(Math.round((Math.random()-.5)*shake*4),0);
  const ci=B?B.ci:Math.min(CH.length-1,Math.floor(Math.max(0,S.cleared+1)/6));bg(ci);if(!B)camp();
@@ -850,7 +870,8 @@ function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
  const ids=HEROES.map(x=>x.id).sort((a,b)=>(!!S.owned[b]-!!S.owned[a]));
  return`<h2>Hiệp khách</h2><div class="card big"><div class="row"><img class="pt" alt="" src="${portrait(id)}"><div><h3 style="margin:0" class="r${h.r}">${h.n}</h3>
  <div>${RAR[h.r].n} · ${CLS[h.c].n} · ${phc(h.ph)} · <span class="stars">${'★'.repeat(o.st)}${'☆'.repeat(5-o.st)}</span></div>
- <div class="mut">Cảnh giới <b>${R.n}</b> · Cấp ${o.lv}/${cap} · Mảnh hồn ${o.sh}/${o.st<5?need:'—'} · Lực chiến ${fmt(pow(st))}</div></div></div>
+ <div class="mut">Cảnh giới <b>${R.n}</b> · Cấp ${o.lv}/${cap} · Mảnh hồn ${o.sh}/${o.st<5?need:o.aw?'—':AW_COST.sh} · Lực chiến ${fmt(pow(st))}${o.aw?' · <b style="color:#b8860b">Đã thức tỉnh</b>':''}</div></div></div>
+ <p class="tal"><b>Thiên phú · ${TAL[id].n}</b>${o.aw?' (thức tỉnh ×2)':''}: ${fxText(talFx(id,o.aw))}</p>
  <h3>Thuộc tính</h3><div class="attr">${ATTR.map(([k,n])=>`<div>${n}<b>${fmt(st[k])}</b></div>`).join('')}</div>
  <details><summary>Mỗi thuộc tính làm gì</summary><div class="scroll"><table>${ATTR.map(([k,n,d])=>`<tr><td><b>${n}</b></td><td class="w">${d}</td></tr>`).join('')}<tr><td><b>Nội lực</b></td><td class="w">Thanh 0–100 trong trận. Hồi mỗi lượt theo nội công (so với cả trận), +8 khi đánh thường, +5 khi trúng đòn. Chiêu thức tiêu hao nội lực.</td></tr></table></div></details>
  <h3>Tương quan với ${stName(selSt)}</h3><p class="mut" style="margin:0">So với thuộc tính trung bình của kẻ địch ở ải đang chọn trong tab Giang hồ.</p>
@@ -864,7 +885,14 @@ function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
  ${NR?`<div class="card"><b>Đột phá cảnh giới: ${R.n} → ${NR.n}</b><p class="mut" style="margin:4px 0">${['Cấp '+cap,'★'+STAR_NEED[o.rl+1],fmt(NR.qi)+' chân khí',fmt(NR.g)+' vàng'].map((t,i)=>`<span style="color:${rReq[i]?'#2a7a2a':'#b02a1a'}">${rReq[i]?'✓':'✗'} ${t}</span>`).join(' · ')}</p>
  <p class="mut" style="margin:4px 0">Thuộc tính ×${NR.m} (hiện ×${R.m}), giới hạn cấp ${NR.cap}${SLOTS.filter(x=>x[3]===o.rl+1).map(x=>`, mở ô ${x[1].toLowerCase()}`).join('')}${o.rl+1>=3?', chiêu thức +10%':''}.</p>
  <button class="pri" data-realm ${rReq.every(Boolean)?'':'disabled'}>Đột phá</button></div>`:'<p class="mut">Đã đạt cảnh giới tối cao.</p>'}</div>
+ ${awView(id)}${tcView(id)}
  <h3>Danh sách</h3><div class="grid">${ids.map(i=>heroBtn(i,S.owned[i]?`data-hero="${i}"`:'disabled',(S.owned[i]?'':'off')+(i===id?' on':''))).join('')}</div>`}
+ /* Thức tỉnh và truyền công */
+function awView(id){const o=S.owned[id];if(o.aw)return'';const rq=awReq(o);
+ return`<div class="card"><b>Thức tỉnh</b><p class="mut" style="margin:4px 0">Mở khi đạt 5 sao. Thiên phú mạnh gấp đôi, mọi thuộc tính +10%, đổi màu áo.</p><p class="mut" style="margin:4px 0">${['★★★★★',AW_COST.sh+' mảnh hồn',fmt(AW_COST.g)+' vàng'].map((t,i)=>`<span style="color:${rq[i]?'#2a7a2a':'#b02a1a'}">${rq[i]?'✓':'✗'} ${t}</span>`).join(' · ')}</p><button class="gold" data-aw ${rq.every(Boolean)?'':'disabled'}>Thức tỉnh</button></div>`}
+function tcView(id){const o=S.owned[id],cap=REALMS[o.rl].cap,don=Object.keys(S.owned).filter(i=>i!==id&&S.owned[i].lv>1&&!S.team.includes(i));
+ return`<div class="card"><b>Truyền công</b><p class="mut" style="margin:4px 0">Một hiệp khách không ra trận truyền toàn bộ công lực cho ${HD[id].n}: người truyền về cấp 1, 80% số vàng đã dùng để thăng cấp người đó biến thành cấp cho người nhận (tối đa cấp ${cap}); phần dư hoàn lại thành vàng.</p>
+ ${don.length?`<div class="row">${don.map(i=>`<button data-tc="${i}" ${o.lv>=cap?'disabled':''}>${HD[i].n} · cấp ${S.owned[i].lv} → ${fmt(tcValue(i))} vàng</button>`).join('')}</div>`:'<p class="mut" style="margin:0">Chưa có hiệp khách ngoài đội nào trên cấp 1.</p>'}</div>`}
 function shopGet(){if(!S.shop||Date.now()-S.shop.t>3*36e5||S.shop.items.some(it=>!AD[it.a]))shopRoll();return S.shop}
 function shopRoll(){const items=[];for(let i=0;i<4;i++){const a=pickArt(i===3?.5:.06),q=1+Math.floor(Math.random()*3),gem=a.r===2;
  items.push({a:a.id,q,gem,p:gem?q*30:Math.round(q*(80+120*a.r)*(1+Math.max(0,S.cleared)*.08)),b:false})}S.shop={t:Date.now(),items};save()}
@@ -941,6 +969,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(cur>=0)S.team[cur]=S.team[tgt];S.team[tgt]=id;selSlot=-1;save()}
  else if(d.hero){selHero=d.hero;tab='heroes';eqPick=null;gearPick=null}
  else if(d.lv){const o=S.owned[selHero];for(let i=0;i<+d.lv&&o.lv<REALMS[o.rl].cap&&S.gold>=lvCost(o.lv);i++){S.gold-=lvCost(o.lv);o.lv++}tone(700,.08);save()}
+ else if(d.aw!==undefined){if(awaken(selHero)){tone(392,.1);setTimeout(()=>tone(784,.3,'triangle'),120);toast(`${HD[selHero].n} thức tỉnh! Thiên phú ${TAL[selHero].n} mạnh gấp đôi.`);save();render()}}
+ else if(d.tc){if(confirm(`${HD[d.tc].n} sẽ về cấp 1 để truyền công cho ${HD[selHero].n}. Tiếp tục?`)){const r=transfer(d.tc,selHero);if(r){toast(`${HD[selHero].n} +${r.lv} cấp${r.refund?`, hoàn ${fmt(r.refund)} vàng`:''}.`);save();render()}}}
  else if(d.star!==undefined){const o=S.owned[selHero];if(o.sh>=starCost(o.st)&&o.st<5){o.sh-=starCost(o.st);o.st++;tone(523,.1);setTimeout(()=>tone(1046,.25,'triangle'),100);toast(`${HD[selHero].n} đạt ${o.st} sao! Tư chất +1`);save()}}
  else if(d.realm!==undefined){const o=S.owned[selHero],NR=REALMS[o.rl+1];if(NR&&realmReq(o).every(Boolean)){S.qi-=NR.qi;S.gold-=NR.g;o.rl++;tone(392,.15,'triangle');setTimeout(()=>tone(784,.3,'triangle'),150);toast(`${HD[selHero].n} đột phá ${NR.n}!`);save()}}
  else if(d.eq){eqPick=eqPick===d.eq?null:d.eq}

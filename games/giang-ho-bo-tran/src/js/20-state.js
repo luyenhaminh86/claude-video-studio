@@ -1,6 +1,6 @@
 /* ---- SAVE ---- */
 const KEY='ghbt-save-v3';
-const newHero=()=>({lv:1,st:1,sh:0,rl:0,eq:{c1:null,c2:null,noi:null,khinh:null}});
+const newHero=()=>({lv:1,st:1,sh:0,rl:0,aw:0,eq:{c1:null,c2:null,noi:null,khinh:null}});
 function pickArt(boost){const r=Math.random(),rr=r<boost?2:r<.38?1:0,pool=ARTS.filter(a=>a.r===rr);return pool[Math.floor(Math.random()*pool.length)]}
 function fresh(){const o={tieuho:newHero(),luckiem:newHero(),dinhthao:newHero()};o.tieuho.eq.c1='thaito';o.luckiem.eq.c1='toanchan';o.luckiem.eq.noi='toanchantam';o.dinhthao.eq.c1='nhatduong';
  return{gold:300,gems:300,qi:100,mer:0,mfail:0,cleared:-1,owned:o,team:['tieuho','luckiem',null,null,'dinhthao',null],

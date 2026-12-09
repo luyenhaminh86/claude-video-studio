@@ -10,7 +10,7 @@ const GROW={sl:'cc',db:'cc',ng:'ld',tp:'lm',nc:'nt'},GR0={sl:.06,db:.05,ng:.06,t
 function skillOf(aid,t,m,st,cls){const a=AD[aid],sk=skill0(a,t,m,st,cls),ms=msOf(a);if(t>=5)applyMod(sk,ms[0]);if(t>=10)applyMod(sk,ms[1]);return sk}
 function skill0(a,t,m,st,cls){const aid=a.id;return{a:aid,n:a.n,t,mp:a.mp,tg:a.tg,ty:a.ty,x:a.x,pw:Object.entries(a.f).reduce((s,[k,v])=>s+v*st[k],0)*(1+.12*(t-1))*m,pj:a.ty!=='ng'||cls==='cham'||a.tg==='all'||a.tg==='rand'}}
 function full(id){const h=HD[id],o=S.owned[id],ap=apt(id),R=REALMS[o.rl],rm=RAR[h.r].m,L=o.lv-1,b=CLS[h.c].b;
- const pas={},M=merB(),G=gearOf(id);['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});
+ const pas={},M=merB(),G=gearOf(id);['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});addFx(pas,talFx(id,o.aw));if(o.aw)for(const k of['sl','ng','nc','tp','db'])pas[k+'P']=(pas[k+'P']||0)+10;
  const nP=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!k.endsWith('P'))),st={cls:h.c,fx:addFx(addFx(nP(pas),nP(M)),G.fx),parts:{},sets:G.sets};
  for(const k in b){const base=b[k]*rm,lv=base*(1+L*(GR0[k]+.012*ap[GROW[k]])),wP=pas[k+'P']||0,mP=M[k+'P']||0,gF=G.flat[k]||0,gP=G.P[k+'P']||0;st[k]=Math.round((lv*R.m+gF)*(1+(wP+mP+gP)/100));st.parts[k]=[base,lv,lv*R.m,wP,mP,gF,gP]}
  const rb=1+(o.rl>=3?.1:0)+(o.rl>=4?.1:0);
@@ -39,6 +39,16 @@ const artCost=(a,t)=>({pg:t?2*t:5,g:t?80*t*t*(a.r+1):0});
 const starCost=st=>5*st;
 /* Sao tối thiểu để đột phá lên cảnh giới k (1..4). */
 const STAR_NEED=[0,1,1,2,3];
+/* hiệp khách đã thức tỉnh: áo đổi sang màu điểm nhấn, viền vàng */
+const lookOf=id=>{const h=HD[id],o=S.owned[id];return o&&o.aw?{...h,n:h.n+'*',rb:h.a,a:'#ffd84a'}:h};
+/* Thức tỉnh: đủ 5 sao, 30 mảnh hồn, 20.000 vàng */
+const awReq=o=>[o.st>=5,o.sh>=AW_COST.sh,S.gold>=AW_COST.g];
+function awaken(id){const o=S.owned[id];if(o.aw||!awReq(o).every(Boolean))return false;o.sh-=AW_COST.sh;S.gold-=AW_COST.g;o.aw=1;return true}
+/* Truyền công: người cho về cấp 1, 80% số vàng đã dùng để thăng cấp người đó chuyển thành cấp cho người nhận (đến giới hạn cảnh giới), phần dư hoàn lại vàng. */
+function tcValue(id){const o=S.owned[id];let g=0;for(let l=1;l<o.lv;l++)g+=lvCost(l);return Math.floor(g*.8)}
+function transfer(from,to){const a=S.owned[from],o=S.owned[to];if(!a||!o||from===to||a.lv<2||S.team.includes(from))return null;
+ let pool=tcValue(from);const lv0=o.lv,cap=REALMS[o.rl].cap;while(o.lv<cap&&pool>=lvCost(o.lv)){pool-=lvCost(o.lv);o.lv++}
+ a.lv=1;S.gold+=pool;return{lv:o.lv-lv0,refund:pool}}
 /* Điều kiện đột phá cảnh giới kế tiếp: [đủ cấp, đủ sao, đủ chân khí, đủ vàng]; null nếu đã tối đa. */
 const realmReq=o=>{const NR=REALMS[o.rl+1];return NR?[o.lv>=REALMS[o.rl].cap,o.st>=STAR_NEED[o.rl+1],S.qi>=NR.qi,S.gold>=NR.g]:null};
 const merCost=k=>Math.floor(30+12*Math.pow(k,1.5));

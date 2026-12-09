@@ -24,6 +24,14 @@ const HEROES=[
  {id:'atu',n:'Vũ A Tứ',c:'kiem',r:0,ph:'hoason',apt:[5,6,5,4],h:'#302018',rb:'#8a6a4a',a:'#4a3a2a',w:'#a0a8b0',g:'m'},
  {id:'dinhthao',n:'Đinh Thảo',c:'y',r:0,ph:'minhgiao',apt:[5,4,4,7],h:'#3a2a1a',rb:'#b0c890',a:'#6a8a4a',w:'#8a5a2a',g:'f'}];
 const HD=Object.fromEntries(HEROES.map(h=>[h.id,h]));
+/* ---- THIÊN PHÚ riêng (fx ở mức thường; thức tỉnh nhân đôi) ---- */
+const TAL={
+ thanhphong:{n:'Kiếm Tâm Thông Minh',fx:{crit:8}},thienhung:{n:'Thiết Bố Sam',fx:{dbP:12,block:4}},vanyen:{n:'Diệu Thủ Hồi Xuân',fx:{healP:15}},
+ phiyen:{n:'Yến Tử Xuyên Liêm',fx:{first:6,dodge:3}},doankhac:{n:'Dĩ Nhu Chế Cương',fx:{refl:6}},bachtruc:{n:'Tiêu Dao Du',fx:{mpR:2}},
+ thietthu:{n:'Kim Cương Bất Hoại',fx:{res:10,slP:8}},tieuho:{n:'Hổ Khẩu Dư Sinh',fx:{lowAtk:20}},luckiem:{n:'Kiếm Ý Như Nhất',fx:{skillP:10}},
+ tieulinh:{n:'Ong Ngọc Bầu Bạn',fx:{bpoi:20}},atu:{n:'Nhẫn Nại Luyện Kiếm',fx:{ngP:8}},dinhthao:{n:'Thánh Hỏa Hộ Thân',fx:{regen:.8}}};
+const talFx=(id,aw)=>{const t=TAL[id];if(!t)return{};const o={};for(const k in t.fx)o[k]=t.fx[k]*(aw?2:1);return o};
+const AW_COST={sh:30,g:20000};
 /* ---- chiêu thức (dùng trong trận, tốn nội lực) ---- */
 const C=(id,n,ph,r,cls,mp,tg,f,ty,x,by,d)=>({id,n,k:'chieu',ph,r,cls,mp,tg,f,ty,x,by,d});
 const P=(id,n,k,ph,r,fx,by,d)=>({id,n,k,ph,r,fx,by,d});
@@ -129,7 +137,7 @@ const VFXM={thaito:['fist','#ffb04a','#fff3a0'],toanchan:['arc','#8ad8ff','#ffff
 const KIND={chieu:'Chiêu thức',noi:'Nội công',khinh:'Khinh công'},RARV=['Phàm phẩm','Thượng phẩm','Tuyệt thế'];
 const SLOTS=[['c1','Chiêu thức 1','chieu',0],['noi','Nội công','noi',0],['c2','Chiêu thức 2','chieu',1],['khinh','Khinh công','khinh',2]];
 const TGN={one:'một kẻ địch',row:'cả hàng trước',all:'mọi kẻ địch',rand:'kẻ địch ngẫu nhiên',ally:'đồng đội yếu nhất'};
-const FXL={slP:['Sinh lực','%'],ngP:['Ngoại công','%'],ncP:['Nội công','%'],tpP:['Thân pháp','%'],dbP:['Độ bền','%'],mpR:['Hồi nội lực mỗi lượt',''],regen:['Hồi máu mỗi lượt','%'],ls:['Hút máu','%'],refl:['Phản đòn','%'],res:['Kháng hiệu ứng','%'],iblock:['Hóa giải nội công','%'],dodge:['Né tránh','%'],crit:['Bạo kích','%'],block:['Đỡ đòn','%'],first:['Ra đòn sớm',''],mpHit:['Hút nội lực mỗi đòn',''],mpDodge:['Hồi nội lực khi né',''],poiImm:['Miễn nhiễm độc','']};
+const FXL={slP:['Sinh lực','%'],ngP:['Ngoại công','%'],ncP:['Nội công','%'],tpP:['Thân pháp','%'],dbP:['Độ bền','%'],mpR:['Hồi nội lực mỗi lượt',''],regen:['Hồi máu mỗi lượt','%'],ls:['Hút máu','%'],refl:['Phản đòn','%'],res:['Kháng hiệu ứng','%'],iblock:['Hóa giải nội công','%'],dodge:['Né tránh','%'],crit:['Bạo kích','%'],block:['Đỡ đòn','%'],first:['Ra đòn sớm',''],mpHit:['Hút nội lực mỗi đòn',''],mpDodge:['Hồi nội lực khi né',''],poiImm:['Miễn nhiễm độc',''],lowAtk:['Sát thương khi máu dưới 50%','%'],healP:['Lượng hồi máu','%'],skillP:['Uy lực chiêu thức','%'],bpoi:['Đánh thường gây độc','%']};
 const fxText=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>k==='poiImm'?'Miễn nhiễm độc':`${FXL[k][0]} +${+v.toFixed(1)}${FXL[k][1]}`).join(', ')||'Chưa có';
 function xText(x){const o=[];if(x.teamShield)o.push(`khiên ${x.teamShield}% cho đồng đội`);if(x.heal)o.push(`hồi ${x.heal}% sinh lực`);if(x.hits)o.push(`${x.hits} đòn`);if(x.sure)o.push('không thể né hay đỡ');if(x.crit)o.push(`+${x.crit}% bạo kích`);if(x.breakS)o.push('phá khiên');if(x.stun)o.push(`${x.stun}% điểm huyệt (bất động 1 lượt)`);if(x.frz)o.push(`${x.frz}% đóng băng (mất 1 lượt)`);
  if(x.poi)o.push(`${x.poi}% gây độc 3 lượt${x.dot?' (độc nặng ×'+x.dot+')':''}`);if(x.ls)o.push(`hút máu ${x.ls}%`);if(x.shield)o.push(`tạo khiên ${x.shield}% sát thương gây ra`);if(x.ctr)o.push(`phản kích mọi đòn trong ${x.ctr} lượt`);if(x.self)o.push(`tự tổn ${x.self}% sinh lực`);
