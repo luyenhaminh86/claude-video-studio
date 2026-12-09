@@ -21,7 +21,10 @@ function foeFull(f,si){const b=CLS[f.c].b,bo=!!f.boss,st={cls:f.c,fx:{},parts:{}
 const pow=s=>Math.round(s.sl*.25+(s.ng+s.nc)*2.2+s.tp*2+s.db*2)*(1+.08*s.sk.length)|0;
 const teamPow=()=>S.team.filter(Boolean).reduce((a,id)=>a+pow(full(id)),0);
 /* tương quan thuộc tính giữa hai bên */
-const R_={dodge:(d,a)=>clamp(8+20*(d.tp/a.tp-1),2,45)+(d.fx.dodge||0),crit:(a,d)=>clamp(5+12*(a.tp/d.tp-1),2,40)+(a.fx.crit||0),block:(d,a)=>Math.min(40,30*d.db/(d.db+a.ng)+(d.fx.block||0)),res:(d,a)=>clamp(50*d.db/(d.db+a.nc)+(d.fx.res||0),0,75),
+/* Tương quan giữa hai bên. ty: loại đòn 'ng' (ngoại công) hoặc 'nc' (nội công).
+   Thân pháp né đòn ngoại công; đòn nội công là kình lực lan tỏa nên chỉ né được một nửa.
+   Độ bền đỡ đòn ngoại công; nội công hóa giải đòn nội công (cả hai giảm nửa sát thương). */
+const R_={dodge:(d,a,ty='ng')=>(clamp(8+20*(d.tp/a.tp-1),2,45)+(d.fx.dodge||0))*(ty==='nc'?.5:1),crit:(a,d)=>clamp(5+12*(a.tp/d.tp-1),2,40)+(a.fx.crit||0),block:(d,a)=>Math.min(40,30*d.db/(d.db+a.ng)+(d.fx.block||0)),iblock:(d,a)=>Math.min(40,30*d.nc/(d.nc+a.nc)+(d.fx.iblock||0)),res:(d,a)=>clamp(50*d.db/(d.db+a.nc)+(d.fx.res||0),0,75),
  dmg:(pw,ty,d)=>ty==='ng'?pw*pw/(pw+d.db*1.2):pw*pw/(pw+d.nc*.6+d.db*.4)};
 const lvCost=lv=>Math.floor(8+.9*Math.pow(lv,1.75));
 const artCost=(a,t)=>({pg:t?2*t:5,g:t?80*t*t*(a.r+1):0});

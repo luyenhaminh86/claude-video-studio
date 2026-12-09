@@ -4,7 +4,7 @@ const BATTLE_LIMIT=120;
 function unit(side,slot,st,look,mask,name,cls,boss,id){const col=slot<3?0:1;
  return{...st,side,slot,id,name,cls,boss,look,mask,hp:st.sl,mhp:st.sl,mp:30,sh:0,atb:Math.random()*40+(st.fx.first||0),
   sc:boss?3:2,x:side==='a'?(col?72:124):(col?248:196),y:112+(slot%3)*28,ox:0,fl:0,dead:false,dt:0,q:false,poison:null,frz:false,stun:false,ctrN:0,
-  rec:{dmg:0,tak:0,heal:0,dodge:0,miss:0,crit:0,blk:0,skill:0,stun:0,kills:0,atk:0,ngAtk:0,blkd:0,lost:0,dieT:-1}}}
+  rec:{dmg:0,tak:0,heal:0,dodge:0,miss:0,crit:0,blk:0,skill:0,stun:0,kills:0,atk:0,ngAtk:0,blkd:0,ncAtk:0,iblk:0,iblkd:0,lost:0,dieT:-1}}}
 /* ---- Chiến thuật và đội hình ----
    Ô 0–2 là hàng trước, 3–5 hàng sau; ô i và i+3 cùng một hàng ngang. */
 const tacOf=id=>{const t=S.owned[id]&&S.owned[id].tac;return TAC[t]?t:HD[id].c==='y'?'ho':'cong'};
@@ -50,17 +50,18 @@ function hurt(b,v,d,by){if(v.sh>0){const a=Math.min(v.sh,d);v.sh-=a;d-=a}v.hp-=d
  if(v.boss&&!v.rage&&!v.dead&&v.hp<v.mhp/2){v.rage=true;v.spd*=1.2;v.mp=Math.min(100,v.mp+40);HOOK.say(v,'Cuồng nộ!');HOOK.shake(3);blog(b,`${v.name} nổi cơn cuồng nộ: sát thương +25%, ra đòn nhanh hơn.`,v.side)}
  return d}
 function strike(b,u,v,pw,ty,x,noProc){if(v.dead||u.dead)return 0;
- u.rec.atk++;if(ty==='ng'&&!x.sure)u.rec.ngAtk++;
- if(!x.sure&&Math.random()*100<R_.dodge(v,u)){HOOK.float(v,'Né','#cfe9ff');v.rec.dodge++;u.rec.miss++;blog(b,`${v.name} né được đòn của ${u.name}.`,v.side);
+ u.rec.atk++;if(!x.sure){if(ty==='ng')u.rec.ngAtk++;else if(ty==='nc')u.rec.ncAtk++}
+ if(!x.sure&&Math.random()*100<R_.dodge(v,u,ty)){HOOK.float(v,'Né','#cfe9ff');v.rec.dodge++;u.rec.miss++;blog(b,`${v.name} né được đòn của ${u.name}.`,v.side);
   if(v.fx.mpDodge)v.mp=Math.min(100,v.mp+v.fx.mpDodge);
   if(v.ctrN>0&&!noProc){HOOK.float(v,'Phản kích','#ffd84a');strike(b,v,u,v.ng,'ng',{},true)}return 0}
  let d=R_.dmg(pw,ty,v)*(.92+Math.random()*.16)*atkMul(u)*defMul(b,v);
  const cr=Math.random()*100<R_.crit(u,v)+(x.crit||0);if(cr){d*=1.6;u.rec.crit++}
  const bl=ty==='ng'&&!x.sure&&Math.random()*100<R_.block(v,u);if(bl){d*=.5;v.rec.blk++;u.rec.blkd++}
+ const ib=ty==='nc'&&!x.sure&&Math.random()*100<R_.iblock(v,u);if(ib){d*=.5;v.rec.iblk++;u.rec.iblkd++}
  if(x.breakS&&v.sh>0){v.sh=0;HOOK.float(v,'Phá khiên','#cfefff')}
  d=Math.max(1,Math.round(d));hurt(b,v,d,u);v.fl=.12;v.mp=Math.min(100,v.mp+5);
- HOOK.float(v,(cr?'Bạo ':'')+(bl?'Đỡ ':'')+d,cr?'#ffd84a':ty==='nc'?'#b8e8ff':'#fff');HOOK.burst(v,ty==='nc'?'#b8e8ff':'#fff',3);
- blog(b,`${u.name} → ${v.name}: ${d}${cr?' (bạo kích)':''}${bl?' (bị đỡ)':''}`,u.side);
+ HOOK.float(v,(cr?'Bạo ':'')+(bl?'Đỡ ':'')+(ib?'Hóa giải ':'')+d,cr?'#ffd84a':ty==='nc'?'#b8e8ff':'#fff');HOOK.burst(v,ty==='nc'?'#b8e8ff':'#fff',3);
+ blog(b,`${u.name} → ${v.name}: ${d}${cr?' (bạo kích)':''}${bl?' (bị đỡ)':''}${ib?' (bị hóa giải)':''}`,u.side);
  if(v.fx.refl&&!u.dead){const r=Math.round(d*v.fx.refl/100);if(r>0){hurt(b,u,r,v);HOOK.float(u,'Phản '+r,'#ffb04a')}}
  const ls=(u.fx.ls||0)+(x.ls||0);if(ls&&!u.dead){const h=Math.round(d*ls/100);u.hp=Math.min(u.mhp,u.hp+h);u.rec.heal+=h}
  if(u.fx.mpHit){const m=Math.min(v.mp,u.fx.mpHit);v.mp-=m;u.mp=Math.min(100,u.mp+m)}

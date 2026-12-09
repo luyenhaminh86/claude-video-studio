@@ -123,7 +123,7 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 {
 /* ---- DATA ---- */
 const PHAI={gh:['Giang hồ','#c8b898'],caibang:['Cái Bang','#d8924a'],thieulam:['Thiếu Lâm','#e8c050'],vodang:['Võ Đang','#8ac0e8'],hoason:['Hoa Sơn','#b09ae8'],toanchan:['Toàn Chân','#9ad0b0'],como:['Cổ Mộ','#e4e4f0'],daohoa:['Đào Hoa Đảo','#f49ac0'],tieudao:['Tiêu Dao','#8ae0d0'],daily:['Đại Lý','#f0b080'],minhgiao:['Minh giáo','#f07a6a'],khongdong:['Không Động','#b8b880'],tapha:['Tà phái','#a888c0'],nhatnguyet:['Nhật Nguyệt giáo','#d07ab0']};
-const ATTR=[['sl','Sinh lực','Lượng máu. Hết máu thì gục.'],['ng','Ngoại công','Sát thương chiêu ngoại gia (quyền, chưởng, kiếm, trảo, ám khí). Ngoại công cao còn xuyên qua độ bền và làm đối thủ khó đỡ đòn.'],['nc','Nội công','Sát thương chiêu nội gia, tốc độ hồi nội lực mỗi lượt, lượng hồi máu khi chữa thương; giúp chống nội thương và áp đảo khả năng kháng hiệu ứng của đối thủ.'],['tp','Thân pháp','So với thân pháp đối thủ: ra đòn nhanh hơn, né tránh nhiều hơn, đánh trúng chắc hơn và dễ bạo kích hơn.'],['db','Độ bền','Giảm sát thương ngoại gia, tăng tỉ lệ đỡ đòn, kháng điểm huyệt, đóng băng, trúng độc; gánh một phần nội thương.']];
+const ATTR=[['sl','Sinh lực','Lượng máu. Hết máu thì gục.'],['ng','Ngoại công','Sát thương chiêu ngoại gia (quyền, chưởng, kiếm, trảo, ám khí). Ngoại công cao còn xuyên qua độ bền và làm đối thủ khó đỡ đòn.'],['nc','Nội công','Sát thương chiêu nội gia, tốc độ hồi nội lực mỗi lượt, lượng hồi máu khi chữa thương; giúp chống nội thương, hóa giải đòn nội công của đối thủ (giảm nửa sát thương) và áp đảo khả năng kháng hiệu ứng của đối thủ.'],['tp','Thân pháp','So với thân pháp đối thủ: ra đòn nhanh hơn, né đòn ngoại công nhiều hơn (đòn nội công chỉ né được một nửa), đánh trúng chắc hơn và dễ bạo kích hơn.'],['db','Độ bền','Giảm sát thương ngoại gia, tăng tỉ lệ đỡ đòn, kháng điểm huyệt, đóng băng, trúng độc; gánh một phần nội thương.']];
 const AN=Object.fromEntries(ATTR.map(a=>[a[0],a[1]]));
 const APTN=[['cc','Căn cốt','Tăng trưởng sinh lực và độ bền'],['ld','Lực đạo','Tăng trưởng ngoại công'],['lm','Linh mẫn','Tăng trưởng thân pháp'],['nt','Ngộ tính','Tăng trưởng nội công; võ công phát huy mạnh hơn 2% mỗi điểm']];
 const CLS={
@@ -195,7 +195,7 @@ const AD=Object.fromEntries(ARTS.map(a=>[a.id,a]));
 const KIND={chieu:'Chiêu thức',noi:'Nội công',khinh:'Khinh công'},RARV=['Phàm phẩm','Thượng phẩm','Tuyệt thế'];
 const SLOTS=[['c1','Chiêu thức 1','chieu',0],['noi','Nội công','noi',0],['c2','Chiêu thức 2','chieu',1],['khinh','Khinh công','khinh',2]];
 const TGN={one:'một kẻ địch',row:'cả hàng trước',all:'mọi kẻ địch',rand:'kẻ địch ngẫu nhiên',ally:'đồng đội yếu nhất'};
-const FXL={slP:['Sinh lực','%'],ngP:['Ngoại công','%'],ncP:['Nội công','%'],tpP:['Thân pháp','%'],dbP:['Độ bền','%'],mpR:['Hồi nội lực mỗi lượt',''],regen:['Hồi máu mỗi lượt','%'],ls:['Hút máu','%'],refl:['Phản đòn','%'],res:['Kháng hiệu ứng','%'],dodge:['Né tránh','%'],crit:['Bạo kích','%'],block:['Đỡ đòn','%'],first:['Ra đòn sớm',''],mpHit:['Hút nội lực mỗi đòn',''],mpDodge:['Hồi nội lực khi né',''],poiImm:['Miễn nhiễm độc','']};
+const FXL={slP:['Sinh lực','%'],ngP:['Ngoại công','%'],ncP:['Nội công','%'],tpP:['Thân pháp','%'],dbP:['Độ bền','%'],mpR:['Hồi nội lực mỗi lượt',''],regen:['Hồi máu mỗi lượt','%'],ls:['Hút máu','%'],refl:['Phản đòn','%'],res:['Kháng hiệu ứng','%'],iblock:['Hóa giải nội công','%'],dodge:['Né tránh','%'],crit:['Bạo kích','%'],block:['Đỡ đòn','%'],first:['Ra đòn sớm',''],mpHit:['Hút nội lực mỗi đòn',''],mpDodge:['Hồi nội lực khi né',''],poiImm:['Miễn nhiễm độc','']};
 const fxText=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>k==='poiImm'?'Miễn nhiễm độc':`${FXL[k][0]} +${+v.toFixed(1)}${FXL[k][1]}`).join(', ')||'Chưa có';
 function xText(x){const o=[];if(x.hits)o.push(`${x.hits} đòn`);if(x.sure)o.push('không thể né hay đỡ');if(x.crit)o.push(`+${x.crit}% bạo kích`);if(x.breakS)o.push('phá khiên');if(x.stun)o.push(`${x.stun}% điểm huyệt (bất động 1 lượt)`);if(x.frz)o.push(`${x.frz}% đóng băng (mất 1 lượt)`);
  if(x.poi)o.push(`${x.poi}% gây độc 3 lượt${x.dot?' (độc nặng ×'+x.dot+')':''}`);if(x.ls)o.push(`hút máu ${x.ls}%`);if(x.shield)o.push(`tạo khiên ${x.shield}% sát thương gây ra`);if(x.ctr)o.push(`phản kích mọi đòn trong ${x.ctr} lượt`);if(x.self)o.push(`tự tổn ${x.self}% sinh lực`);
@@ -302,7 +302,10 @@ function foeFull(f,si){const b=CLS[f.c].b,bo=!!f.boss,st={cls:f.c,fx:{},parts:{}
 const pow=s=>Math.round(s.sl*.25+(s.ng+s.nc)*2.2+s.tp*2+s.db*2)*(1+.08*s.sk.length)|0;
 const teamPow=()=>S.team.filter(Boolean).reduce((a,id)=>a+pow(full(id)),0);
 /* tương quan thuộc tính giữa hai bên */
-const R_={dodge:(d,a)=>clamp(8+20*(d.tp/a.tp-1),2,45)+(d.fx.dodge||0),crit:(a,d)=>clamp(5+12*(a.tp/d.tp-1),2,40)+(a.fx.crit||0),block:(d,a)=>Math.min(40,30*d.db/(d.db+a.ng)+(d.fx.block||0)),res:(d,a)=>clamp(50*d.db/(d.db+a.nc)+(d.fx.res||0),0,75),
+/* Tương quan giữa hai bên. ty: loại đòn 'ng' (ngoại công) hoặc 'nc' (nội công).
+   Thân pháp né đòn ngoại công; đòn nội công là kình lực lan tỏa nên chỉ né được một nửa.
+   Độ bền đỡ đòn ngoại công; nội công hóa giải đòn nội công (cả hai giảm nửa sát thương). */
+const R_={dodge:(d,a,ty='ng')=>(clamp(8+20*(d.tp/a.tp-1),2,45)+(d.fx.dodge||0))*(ty==='nc'?.5:1),crit:(a,d)=>clamp(5+12*(a.tp/d.tp-1),2,40)+(a.fx.crit||0),block:(d,a)=>Math.min(40,30*d.db/(d.db+a.ng)+(d.fx.block||0)),iblock:(d,a)=>Math.min(40,30*d.nc/(d.nc+a.nc)+(d.fx.iblock||0)),res:(d,a)=>clamp(50*d.db/(d.db+a.nc)+(d.fx.res||0),0,75),
  dmg:(pw,ty,d)=>ty==='ng'?pw*pw/(pw+d.db*1.2):pw*pw/(pw+d.nc*.6+d.db*.4)};
 const lvCost=lv=>Math.floor(8+.9*Math.pow(lv,1.75));
 const artCost=(a,t)=>({pg:t?2*t:5,g:t?80*t*t*(a.r+1):0});
@@ -345,7 +348,7 @@ const BATTLE_LIMIT=120;
 function unit(side,slot,st,look,mask,name,cls,boss,id){const col=slot<3?0:1;
  return{...st,side,slot,id,name,cls,boss,look,mask,hp:st.sl,mhp:st.sl,mp:30,sh:0,atb:Math.random()*40+(st.fx.first||0),
   sc:boss?3:2,x:side==='a'?(col?72:124):(col?248:196),y:112+(slot%3)*28,ox:0,fl:0,dead:false,dt:0,q:false,poison:null,frz:false,stun:false,ctrN:0,
-  rec:{dmg:0,tak:0,heal:0,dodge:0,miss:0,crit:0,blk:0,skill:0,stun:0,kills:0,atk:0,ngAtk:0,blkd:0,lost:0,dieT:-1}}}
+  rec:{dmg:0,tak:0,heal:0,dodge:0,miss:0,crit:0,blk:0,skill:0,stun:0,kills:0,atk:0,ngAtk:0,blkd:0,ncAtk:0,iblk:0,iblkd:0,lost:0,dieT:-1}}}
 /* ---- Chiến thuật và đội hình ----
    Ô 0–2 là hàng trước, 3–5 hàng sau; ô i và i+3 cùng một hàng ngang. */
 const tacOf=id=>{const t=S.owned[id]&&S.owned[id].tac;return TAC[t]?t:HD[id].c==='y'?'ho':'cong'};
@@ -391,17 +394,18 @@ function hurt(b,v,d,by){if(v.sh>0){const a=Math.min(v.sh,d);v.sh-=a;d-=a}v.hp-=d
  if(v.boss&&!v.rage&&!v.dead&&v.hp<v.mhp/2){v.rage=true;v.spd*=1.2;v.mp=Math.min(100,v.mp+40);HOOK.say(v,'Cuồng nộ!');HOOK.shake(3);blog(b,`${v.name} nổi cơn cuồng nộ: sát thương +25%, ra đòn nhanh hơn.`,v.side)}
  return d}
 function strike(b,u,v,pw,ty,x,noProc){if(v.dead||u.dead)return 0;
- u.rec.atk++;if(ty==='ng'&&!x.sure)u.rec.ngAtk++;
- if(!x.sure&&Math.random()*100<R_.dodge(v,u)){HOOK.float(v,'Né','#cfe9ff');v.rec.dodge++;u.rec.miss++;blog(b,`${v.name} né được đòn của ${u.name}.`,v.side);
+ u.rec.atk++;if(!x.sure){if(ty==='ng')u.rec.ngAtk++;else if(ty==='nc')u.rec.ncAtk++}
+ if(!x.sure&&Math.random()*100<R_.dodge(v,u,ty)){HOOK.float(v,'Né','#cfe9ff');v.rec.dodge++;u.rec.miss++;blog(b,`${v.name} né được đòn của ${u.name}.`,v.side);
   if(v.fx.mpDodge)v.mp=Math.min(100,v.mp+v.fx.mpDodge);
   if(v.ctrN>0&&!noProc){HOOK.float(v,'Phản kích','#ffd84a');strike(b,v,u,v.ng,'ng',{},true)}return 0}
  let d=R_.dmg(pw,ty,v)*(.92+Math.random()*.16)*atkMul(u)*defMul(b,v);
  const cr=Math.random()*100<R_.crit(u,v)+(x.crit||0);if(cr){d*=1.6;u.rec.crit++}
  const bl=ty==='ng'&&!x.sure&&Math.random()*100<R_.block(v,u);if(bl){d*=.5;v.rec.blk++;u.rec.blkd++}
+ const ib=ty==='nc'&&!x.sure&&Math.random()*100<R_.iblock(v,u);if(ib){d*=.5;v.rec.iblk++;u.rec.iblkd++}
  if(x.breakS&&v.sh>0){v.sh=0;HOOK.float(v,'Phá khiên','#cfefff')}
  d=Math.max(1,Math.round(d));hurt(b,v,d,u);v.fl=.12;v.mp=Math.min(100,v.mp+5);
- HOOK.float(v,(cr?'Bạo ':'')+(bl?'Đỡ ':'')+d,cr?'#ffd84a':ty==='nc'?'#b8e8ff':'#fff');HOOK.burst(v,ty==='nc'?'#b8e8ff':'#fff',3);
- blog(b,`${u.name} → ${v.name}: ${d}${cr?' (bạo kích)':''}${bl?' (bị đỡ)':''}`,u.side);
+ HOOK.float(v,(cr?'Bạo ':'')+(bl?'Đỡ ':'')+(ib?'Hóa giải ':'')+d,cr?'#ffd84a':ty==='nc'?'#b8e8ff':'#fff');HOOK.burst(v,ty==='nc'?'#b8e8ff':'#fff',3);
+ blog(b,`${u.name} → ${v.name}: ${d}${cr?' (bạo kích)':''}${bl?' (bị đỡ)':''}${ib?' (bị hóa giải)':''}`,u.side);
  if(v.fx.refl&&!u.dead){const r=Math.round(d*v.fx.refl/100);if(r>0){hurt(b,u,r,v);HOOK.float(u,'Phản '+r,'#ffb04a')}}
  const ls=(u.fx.ls||0)+(x.ls||0);if(ls&&!u.dead){const h=Math.round(d*ls/100);u.hp=Math.min(u.mhp,u.hp+h);u.rec.heal+=h}
  if(u.fx.mpHit){const m=Math.min(v.mp,u.fx.mpHit);v.mp-=m;u.mp=Math.min(100,u.mp+m)}
@@ -457,27 +461,28 @@ function step(b,dt){if(b.over)return;b.time+=dt;
 function runBattle(b,dt=.05){while(!b.over)step(b,dt);return b}
 /* ---- PHÂN TÍCH TRẬN ĐẤU (không phụ thuộc DOM) ----
    analyze(b) gom số liệu u.rec của từng bên và đưa ra gợi ý vì sao thắng/thua. */
-const REC_KEYS=['dmg','tak','heal','dodge','miss','crit','blk','skill','stun','kills','atk','ngAtk','blkd','lost'];
+const REC_KEYS=['dmg','tak','heal','dodge','miss','crit','blk','skill','stun','kills','atk','ngAtk','blkd','ncAtk','iblk','iblkd','lost'];
 const pct=(a,b)=>b>0?Math.round(100*a/b):0;
 function sideSum(us){const o={n:us.length,dead:us.filter(u=>u.dead).length,mhp:us.reduce((a,u)=>a+u.mhp,0)};REC_KEYS.forEach(k=>o[k]=us.reduce((a,u)=>a+u.rec[k],0));return o}
 /* Trả về {win,time,a,e,units,hints}; hints là mảng câu gợi ý, quan trọng nhất trước, tối đa 4. */
 function analyze(b){const A=b.units.filter(u=>u.side==='a'),E=b.units.filter(u=>u.side==='e'),a=sideSum(A),e=sideSum(E),o=b.over||{},win=!!o.win,H=[];
  const add=(w,txt)=>H.push({w,txt});
  // tỉ lệ cơ bản
- const aMiss=pct(a.miss,a.atk),eMiss=pct(e.miss,e.atk),eCrit=pct(e.crit,e.atk-e.miss),aCrit=pct(a.crit,a.atk-a.miss),aBlk=pct(a.blkd,a.ngAtk),eBlk=pct(e.blkd,e.ngAtk);
- if(a.atk>=6&&aMiss>=25)add(aMiss,`Đội bạn bị né ${aMiss}% đòn — hãy tăng thân pháp (tư chất Linh mẫn, kinh mạch Bàng Quang, khinh công) hoặc dùng chiêu tất trúng.`);
+ const aMiss=pct(a.miss,a.atk),eMiss=pct(e.miss,e.atk),eCrit=pct(e.crit,e.atk-e.miss),aCrit=pct(a.crit,a.atk-a.miss),aBlk=pct(a.blkd,a.ngAtk),eBlk=pct(e.blkd,e.ngAtk),aIb=pct(a.iblkd,a.ncAtk),eIb=pct(e.iblkd,e.ncAtk);
+ if(a.atk>=6&&aMiss>=25)add(aMiss,`Đội bạn bị né ${aMiss}% đòn — hãy tăng thân pháp (tư chất Linh mẫn, kinh mạch Bàng Quang, khinh công), dùng chiêu tất trúng, hoặc chiêu nội công (chỉ bị né một nửa).`);
  if(e.atk>=6&&eCrit>=22)add(eCrit,`Địch bạo kích ${eCrit}% đòn trúng — thân pháp đội bạn thấp hơn địch nhiều, bạo kích phụ thuộc chênh lệch thân pháp.`);
- if(a.ngAtk>=6&&aBlk>=20)add(aBlk,`Địch đỡ được ${aBlk}% đòn ngoại công — độ bền địch cao so với ngoại công của bạn. Tăng ngoại công hoặc dùng chiêu nội công (không bị đỡ).`);
+ if(a.ngAtk>=6&&aBlk>=20)add(aBlk,`Địch đỡ được ${aBlk}% đòn ngoại công — độ bền địch cao so với ngoại công của bạn. Tăng ngoại công, hoặc dùng chiêu nội công (độ bền không đỡ được, chỉ nội công địch hóa giải được).`);
+ if(a.ncAtk>=6&&aIb>=20)add(aIb,`Địch hóa giải được ${aIb}% đòn nội công — nội công địch cao hơn của bạn. Tăng nội công hoặc chuyển sang chiêu ngoại công.`);
  if(a.lost>=3)add(10+a.lost*4,`Đội bạn mất ${a.lost} lượt vì bị điểm huyệt hoặc đóng băng — độ bền cao giúp kháng hiệu ứng, chiêu "giải độc/giải huyệt" của lang y gỡ được.`);
  const firstDead=A.filter(u=>u.dead).sort((x,y)=>x.rec.dieT-y.rec.dieT)[0];
  if(!win&&firstDead&&firstDead.rec.dieT<b.time*.35)add(45,`${firstDead.name} gục quá sớm (giây ${Math.round(firstDead.rec.dieT)}) — người đứng hàng trước cần sinh lực và độ bền cao hơn; người yếu nên lùi về hàng sau.`);
  if(!win&&a.heal===0)add(30,'Đội không hồi được chút máu nào — thử thêm lang y, hoặc nội công/chiêu có hút máu.');
  if(o.timeout)add(90,`Hết ${BATTLE_LIMIT} giây mà chưa hạ được địch — sát thương quá thấp, hãy ưu tiên ngoại công/nội công và tầng võ công.`);
  else if(!win&&!o.quit){const share=pct(a.dmg,e.mhp);if(share<60)add(60-share+20,`Đội bạn chỉ gây được ${share}% tổng sinh lực địch — cần mạnh thêm khá nhiều: thăng cấp, tăng tầng võ công, đả thông kinh mạch.`)}
- if(win){if(eMiss>=25)add(5,`Thân pháp tốt: đội bạn né được ${eMiss}% đòn của địch.`);if(aCrit>=25)add(4,`Đội bạn bạo kích ${aCrit}% đòn trúng.`);if(eBlk>=25)add(3,`Đội bạn đỡ được ${eBlk}% đòn ngoại công của địch.`)}
+ if(win){if(eMiss>=25)add(5,`Thân pháp tốt: đội bạn né được ${eMiss}% đòn của địch.`);if(aCrit>=25)add(4,`Đội bạn bạo kích ${aCrit}% đòn trúng.`);if(eBlk>=25)add(3,`Đội bạn đỡ được ${eBlk}% đòn ngoại công của địch.`);if(eIb>=25)add(3,`Nội công vững: đội bạn hóa giải ${eIb}% đòn nội công của địch.`)}
  if(!H.length)add(0,win?'Trận đấu suôn sẻ, không có điểm yếu rõ rệt.':'Hai bên khá cân sức — thử đổi vị trí đội hình hoặc bồi dưỡng thêm một chút.');
  H.sort((x,y)=>y.w-x.w);
- return{win,time:b.time,a,e,rate:{aMiss,eMiss,aCrit,eCrit,aBlk,eBlk},units:b.units,hints:H.slice(0,4).map(h=>h.txt)}}
+ return{win,time:b.time,a,e,rate:{aMiss,eMiss,aCrit,eCrit,aBlk,eBlk,aIb,eIb},units:b.units,hints:H.slice(0,4).map(h=>h.txt)}}
 /* ---- AUDIO ---- */
 const W=320,H=180;
 let AC=null;
@@ -598,7 +603,7 @@ function battleReport(b){const r=analyze(b),mx=Math.max(1,...r.units.map(u=>Math
  const tb=(side,t)=>`<h3>${t}</h3><div class="scroll"><table class="rep"><tr><th>Nhân vật</th><th>Gây ra</th><th>Nhận vào</th><th>Hồi máu</th><th>Hạ</th><th>Bị né</th><th>Bạo</th></tr>${r.units.filter(u=>u.side===side).map(row).join('')}</table></div>`;
  const lg=b.log.map(l=>`<div class="lg ${l.side}"><span>${l.t.toFixed(1)}s</span> ${esc(l.txt)}</div>`).join('');
  return`<div class="card hint"><b>${r.win?'Nhận xét':'Vì sao thua?'}</b><ul>${r.hints.map(h=>`<li>${h}</li>`).join('')}</ul>
-  <p class="mut" style="margin:4px 0 0">Trận kéo dài ${Math.round(r.time)} giây · Đội bạn: ${r.rate.aMiss}% đòn bị né, ${r.rate.aCrit}% bạo kích, ${r.rate.aBlk}% bị đỡ · Địch: ${r.rate.eMiss}% bị né, ${r.rate.eCrit}% bạo kích, ${r.rate.eBlk}% bị đỡ</p></div>
+  <p class="mut" style="margin:4px 0 0">Trận kéo dài ${Math.round(r.time)} giây · Đội bạn: ${r.rate.aMiss}% đòn bị né, ${r.rate.aCrit}% bạo kích, ${r.rate.aBlk}% bị đỡ, ${r.rate.aIb}% bị hóa giải · Địch: ${r.rate.eMiss}% bị né, ${r.rate.eCrit}% bạo kích, ${r.rate.eBlk}% bị đỡ, ${r.rate.eIb}% bị hóa giải</p></div>
  <details><summary>Thống kê từng người</summary>${tb('a','Đội bạn')}${tb('e','Kẻ địch')}</details>
  <details><summary>Nhật ký trận đấu (${b.log.length} dòng)</summary><div class="log">${lg}</div></details>`}
 function skillBar(){document.getElementById('skills').innerHTML=B.units.filter(u=>u.side==='a').map((u,i)=>`<button class="sk" data-sk="${i}"><span>${u.name}</span><span>${u.sk.length?u.sk.map(s=>s.n).join(' / '):'Chưa có chiêu thức'}</span><span class="en"><i></i></span></button>`).join('')}
@@ -648,7 +653,7 @@ function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
  let c5=0;for(let l=o.lv;l<Math.min(cap,o.lv+5);l++)c5+=lvCost(l);
  const NR=REALMS[o.rl+1],rReq=realmReq(o);
  const bs=CLS[h.c].basic,bpw=Object.entries(bs.f).reduce((s,[k,v])=>s+v*st[k],0);
- const rel=[['Né đòn của địch',R_.dodge(st,av).toFixed(0)+'%','Thân pháp của bạn so với thân pháp địch'],['Địch né đòn bạn',R_.dodge(av,st).toFixed(0)+'%','Thân pháp địch so với của bạn'],['Bạo kích',R_.crit(st,av).toFixed(0)+'%','Thân pháp, ×1.6 sát thương'],['Đỡ đòn ngoại gia',R_.block(st,av).toFixed(0)+'%','Độ bền của bạn so với ngoại công địch'],['Kháng hiệu ứng',R_.res(st,av).toFixed(0)+'%','Độ bền của bạn so với nội công địch'],['Đòn thường gây ra',fmt(R_.dmg(bpw,bs.ty,av)),`${fText(bs.f)}, trừ độ bền${bs.ty==='nc'?' và nội công':''} địch`],['Đòn thường địch gây ra',fmt(R_.dmg(av.ng,'ng',st)),'Ngoại công địch trừ độ bền của bạn'],['Tốc độ so với địch',(Math.sqrt(st.tp/av.tp)).toFixed(2)+'×','Thân pháp quyết định ai ra đòn trước']];
+ const rel=[['Né đòn ngoại công',R_.dodge(st,av).toFixed(0)+'%','Thân pháp của bạn so với thân pháp địch'],['Né đòn nội công',R_.dodge(st,av,'nc').toFixed(0)+'%','Kình lực nội gia khó né: chỉ bằng một nửa'],['Địch né đòn bạn',R_.dodge(av,st).toFixed(0)+'%','Thân pháp địch so với của bạn'],['Bạo kích',R_.crit(st,av).toFixed(0)+'%','Thân pháp, ×1.6 sát thương'],['Đỡ đòn ngoại gia',R_.block(st,av).toFixed(0)+'%','Độ bền của bạn so với ngoại công địch'],['Hóa giải nội công',R_.iblock(st,av).toFixed(0)+'%','Nội công của bạn so với nội công địch; giảm nửa sát thương'],['Kháng hiệu ứng',R_.res(st,av).toFixed(0)+'%','Độ bền của bạn so với nội công địch'],['Đòn thường gây ra',fmt(R_.dmg(bpw,bs.ty,av)),`${fText(bs.f)}, trừ độ bền${bs.ty==='nc'?' và nội công':''} địch`],['Đòn thường địch gây ra',fmt(R_.dmg(av.ng,'ng',st)),'Ngoại công địch trừ độ bền của bạn'],['Tốc độ so với địch',(Math.sqrt(st.tp/av.tp)).toFixed(2)+'×','Thân pháp quyết định ai ra đòn trước']];
  const sp=Object.entries(st.fx).filter(([,v])=>v);
  const slots=SLOTS.map(([s,n,k,rl])=>{const lock=o.rl<rl,a=o.eq[s];
   return`<div class="vslot ${lock?'lock':''}"><span class="t">${n}</span><p>${lock?`Mở khi đạt cảnh giới ${REALMS[rl].n}`:a?`<b class="r${AD[a].r}">${AD[a].n}</b> tầng ${S.arts[a].t} ${phc(AD[a].ph)}${sect(a,id)?' <b>Bản môn ×1.3</b>':''}<br><span class="mut">${artLine(AD[a],id)}</span>`:'Trống'}</p>

@@ -67,6 +67,10 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 
 **Xong khi:** thua trận là biết ngay vì sao thua.
 
+### Bổ sung ngoài kế hoạch ✅ 09/12/2026
+- [x] Thân pháp cao → né đòn ngoại công nhiều hơn (đòn nội công chỉ né được một nửa)
+- [x] Nội công cao → hóa giải đòn nội công (giảm nửa sát thương, tối đa 40%, giống độ bền đỡ đòn ngoại công)
+
 ### 8. AI kẻ địch và chiến thuật đội hình — M ✅ xong 09/12/2026
 - [x] Kẻ địch chọn mục tiêu thông minh: ám khí nhắm người máu thấp, trùm dùng chiêu theo giai đoạn máu
 - [x] Cho người chơi chọn chiến thuật cho từng hiệp khách: tấn công, phòng thủ, hỗ trợ
