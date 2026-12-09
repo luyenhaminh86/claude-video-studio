@@ -115,6 +115,7 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 .tal{margin:6px 0 0;padding:6px 8px;background:#fff6dc;border-left:4px solid #d8a030}
 .bpt{width:112px;height:112px;image-rendering:pixelated;flex:none;margin-right:6px}
 .bio{margin:6px 0 0;font-style:italic;color:#5a4a3a}
+.thn{background:#3a1018;color:#ffb0a0;padding:6px 8px;border:2px solid #b02a1a}
 </style>
 </head>
 <body>
@@ -320,6 +321,11 @@ const fText=f=>Object.entries(f).map(([k,v])=>`${v}×${AN[k]}`).join(' + ');
 const TAC={cong:['Tấn công','+15% sát thương gây ra nhưng nhận thêm 8%. Ưu tiên kết liễu kẻ địch yếu máu.'],thu:['Phòng thủ','Nhận ít hơn 14% sát thương, +10% đỡ đòn, thu hút đòn cận chiến về mình. Gây ít hơn 15% sát thương.'],ho:['Hỗ trợ','Hồi máu mạnh hơn 25% và hồi sớm hơn; mỗi lượt truyền 6 nội lực cho đồng đội ít nội lực nhất. Gây ít hơn 15% sát thương.']};
 const REALMS=[{n:'Hậu thiên',cap:20,m:1,qi:0,g:0},{n:'Tiên thiên',cap:40,m:1.25,qi:300,g:1500},{n:'Tông sư',cap:60,m:1.55,qi:1500,g:8000},{n:'Đại tông sư',cap:80,m:1.9,qi:4000,g:25000},{n:'Võ thánh',cap:100,m:2.3,qi:9000,g:60000}];
 const MER=[['Thủ Thái Âm Phế','slP',2,'#e8e0d0'],['Thủ Dương Minh Đại Trường','ngP',1.5,'#f0c060'],['Túc Dương Minh Vị','dbP',2,'#e0a040'],['Túc Thái Âm Tỳ','slP',2,'#d8b050'],['Thủ Thiếu Âm Tâm','ncP',1.5,'#ff5a4a'],['Thủ Thái Dương Tiểu Trường','ngP',1.5,'#ff8a5a'],['Túc Thái Dương Bàng Quang','tpP',1.5,'#5a9aff'],['Túc Thiếu Âm Thận','dbP',2,'#4a6aff'],['Thủ Quyết Âm Tâm Bào','ncP',1.5,'#ff6ab0'],['Thủ Thiếu Dương Tam Tiêu','mpR',.5,'#ffa0d0'],['Túc Thiếu Dương Đởm','tpP',1.5,'#7ae07a'],['Túc Quyết Âm Can','crit',.4,'#4ac46a']].map(([n,k,v,c])=>({n:n+' kinh',k,v,c}));
+/* Kỳ kinh bát mạch: Nhâm, Đốc (tiểu chu thiên) rồi sáu mạch còn lại (đại chu thiên) */
+MER.push(...[['Nhâm','ncP',2.5,'#9ad8ff'],['Đốc','slP',3,'#ffd84a'],['Xung','ngP',2.5,'#ff7a4a'],['Đới','dbP',3,'#c8a0ff'],['Âm Duy','res',1,'#7ae0c0'],['Dương Duy','tpP',2.5,'#ffb0e0'],['Âm Kiểu','mpR',.6,'#a0ffa0'],['Dương Kiểu','crit',.6,'#ffffff']].map(([n,k,v,c])=>({n:n+' mạch',k,v,c,ky:1})));
+const MER12=96,MERN=MER.length*8;
+/* Thưởng chu thiên: khi đả thông xong Nhâm + Đốc, và khi xong toàn bộ bát mạch */
+const CHU=[{at:112,n:'Tiểu chu thiên',fx:{slP:5,ngP:5,ncP:5,tpP:5,dbP:5,mpR:1}},{at:160,n:'Đại chu thiên',fx:{slP:10,ngP:10,ncP:10,tpP:10,dbP:10,res:10}}];
 const FOES=[
  {n:'Sơn tặc',c:'kiem',sk:['thaito'],h:'#2a1a10',rb:'#7a6040',a:'#3a3030',w:'#9aa0a8',g:'m'},
  {n:'Hắc y quyền',c:'quyen',sk:['thatthuong'],h:'#1a1010',rb:'#3a3040',a:'#802a2a',w:'#802a2a',g:'m'},
@@ -370,7 +376,7 @@ function pickArt(boost){const r=Math.random(),rr=r<boost?2:r<.38?1:0,pool=ARTS.f
 function fresh(){const o={tieuho:newHero(),luckiem:newHero(),dinhthao:newHero()};o.tieuho.eq.c1='thaito';o.luckiem.eq.c1='toanchan';o.luckiem.eq.noi='toanchantam';o.dinhthao.eq.c1='nhatduong';
  return{gold:300,gems:300,qi:100,mer:0,mfail:0,cleared:-1,owned:o,team:['tieuho','luckiem',null,null,'dinhthao',null],
   arts:{thaito:{t:1,pg:0},toanchan:{t:1,pg:0},toanchantam:{t:1,pg:0},nhatduong:{t:1,pg:0},kimchung:{t:0,pg:3},ngocphong:{t:0,pg:3},thaothuong:{t:0,pg:3},hoason:{t:0,pg:2}},
-  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0,combos:{}}}
+  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0}}
 function migrate(d,ver){const s=fresh();['gold','gems','qi','mer','mfail','cleared','team','idle','snd','auto','spd','dz'].forEach(k=>{if(d[k]!==undefined&&d[k]!==null)s[k]=d[k]});
  if(ver===1)s.qi+=(d.nl||0)*150;const f=fresh();s.owned={};
  for(const id in d.owned){if(!HD[id])continue;const o=d.owned[id];s.owned[id]={...newHero(),lv:o.lv||1,st:o.st||1,sh:o.sh||0,rl:o.rl!==undefined?o.rl:Math.min(4,Math.floor(((o.lv||1)-1)/20))};if(f.owned[id])s.owned[id].eq={...f.owned[id].eq}}
@@ -398,6 +404,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
  for(const id in s.owned)for(const k in s.owned[id].eq){const a=s.owned[id].eq[k];if(a&&!AD[a])s.owned[id].eq[k]=null}
  s.inv=Array.isArray(d.inv)?d.inv.filter(it=>it&&GSN[it.s]&&QUAL[it.q]&&Array.isArray(it.m)&&Array.isArray(it.sub)):[];if(typeof s.mat!=='number')s.mat=0;
  const us=new Set(s.inv.map(it=>it.u));for(const id in s.owned){const g=s.owned[id].gear;if(g)for(const k in g)if(g[k]&&!us.has(g[k]))g[k]=null}
+ s.mer=Math.max(0,Math.min(MERN,Math.floor(s.mer)));if(typeof s.thn!=='number')s.thn=0;
  s.combos={};for(const c in d.combos||{})if(CD[c])s.combos[c]=1;
  s.team=Array.from({length:6},(_,i)=>s.owned[d.team[i]]?d.team[i]:null);s.shop=null;
  return{ok:true,state:s}}
@@ -417,7 +424,11 @@ const sect=(aid,hid)=>AD[aid].ph===HD[hid].ph;
 function artMult(aid,hid){return(sect(aid,hid)?1.3:1)*(1+apt(hid).nt*.02)}
 function pasFx(aid,hid,t){const a=AD[aid];t=t||(S.arts[aid]?S.arts[aid].t:0);if(!t)return{};const m=hid?artMult(aid,hid):1,f=a.fx(t),o={};for(const k in f)o[k]=k==='poiImm'?f[k]:f[k]*m;
  const ms=msOf(a);[5,10].forEach((L,i)=>{if(t>=L)for(const k in ms[i])o[k]=k==='poiImm'?1:(o[k]||0)+ms[i][k]});return o}
-function merB(){const o={};for(let k=0;k<S.mer;k++){const m=MER[Math.floor(k/8)];o[m.k]=(o[m.k]||0)+m.v}const c=Math.floor(S.mer/8)*2;if(c)['slP','ngP','ncP','tpP','dbP'].forEach(k=>o[k]=(o[k]||0)+c);return o}
+function merB(){const o={};for(let k=0;k<S.mer;k++){const m=MER[Math.floor(k/8)];o[m.k]=(o[m.k]||0)+m.v}const c=Math.floor(Math.min(S.mer,MER12)/8)*2;if(c)['slP','ngP','ncP','tpP','dbP'].forEach(k=>o[k]=(o[k]||0)+c);
+ for(const ch of CHU)if(S.mer>=ch.at)for(const k in ch.fx)o[k]=(o[k]||0)+ch.fx[k];
+ if(thnLeft()>0)['slP','ngP','ncP','tpP','dbP'].forEach(k=>o[k]=(o[k]||0)-15);return o}
+/* Tẩu hỏa nhập ma: còn bao nhiêu mili-giây */
+const thnLeft=()=>Math.max(0,(S.thn||0)-Date.now());
 const addFx=(o,f)=>{for(const k in f)o[k]=(o[k]||0)+f[k];return o};
 const GROW={sl:'cc',db:'cc',ng:'ld',tp:'lm',nc:'nt'},GR0={sl:.06,db:.05,ng:.06,tp:.05,nc:.06};
 function skillOf(aid,t,m,st,cls){const a=AD[aid],sk=skill0(a,t,m,st,cls),ms=msOf(a);if(t>=5)applyMod(sk,ms[0]);if(t>=10)applyMod(sk,ms[1]);return sk}
@@ -465,7 +476,11 @@ function transfer(from,to){const a=S.owned[from],o=S.owned[to];if(!a||!o||from==
 /* Điều kiện đột phá cảnh giới kế tiếp: [đủ cấp, đủ sao, đủ chân khí, đủ vàng]; null nếu đã tối đa. */
 const realmReq=o=>{const NR=REALMS[o.rl+1];return NR?[o.lv>=REALMS[o.rl].cap,o.st>=STAR_NEED[o.rl+1],S.qi>=NR.qi,S.gold>=NR.g]:null};
 const merCost=k=>Math.floor(30+12*Math.pow(k,1.5));
-const merChance=()=>Math.min(100,60+15*S.mfail);
+const merChance=()=>Math.min(100,(S.mer>=MER12?40:60)+15*S.mfail+(S.pillB||0));
+/* Xung quan (huyệt cuối mỗi kinh). Trả về 'ok' | 'fail' | 'thn' (thất bại và tẩu hỏa nhập ma). Nguy cơ tẩu hỏa: từ lần thất bại thứ 2 liên tiếp, 25% (kỳ kinh 40%), giảm nhờ đan dược. */
+function breakMer(){if(Math.random()*100<merChance()){S.mer++;S.mfail=0;S.pillB=0;return'ok'}
+ S.mfail++;S.pillB=0;const risk=S.mfail>=2?Math.max(0,(S.mer>=MER12?40:25)-(S.pillG||0)):0;S.pillG=0;
+ if(Math.random()*100<risk){S.thn=Date.now()+18e5;return'thn'}return'fail'}
 const idleRate=()=>({g:120+60*(S.cleared+1),q:Math.round(40*Math.pow(1.12,S.cleared+1))});
 const idleAmt=()=>{const h=Math.min(8,(Date.now()-S.idle)/36e5),r=idleRate();return{g:Math.floor(h*r.g),q:Math.floor(h*r.q)}};
 function rng(seed){let s=seed*7919+13;return()=>(s=(s*9301+49297)%233280)/233280}
@@ -816,10 +831,12 @@ Object.assign(HOOK,{vfx,sfx,start(){VF=[];FLASH=0}});
 function mini(id,w){const c=document.getElementById(id);if(!c)return null;const r=c.getBoundingClientRect();if(!r.width)return null;const d=window.devicePixelRatio||1,pw=Math.round(r.width*d);
  if(c.width!==pw){c.width=pw;c.height=Math.round(r.height*d)}const x=c.getContext('2d');x.setTransform(c.width/w,0,0,c.width/w,0,0);x.imageSmoothingEnabled=false;return x}
 const LA=[[46,50],[38,44],[28,76],[19,108]],LL=[[54,32],[50,62],[48,100],[46,142],[45,186]],mir=p=>p.map(([x,y])=>[120-x,y]);
-const MP=[[LA,-3],[LA,0],[LL,-4],[mir(LL),-4],[LA,3],[mir(LA),-3],[LL,0],[mir(LL),0],[mir(LA),0],[mir(LA),3],[LL,4],[mir(LL),4]].map(([p,o])=>{
- const q=p.map(([x,y])=>[x+o,y]),seg=[];let tot=0;for(let i=1;i<q.length;i++){const l=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);seg.push(l);tot+=l}
+/* 8 huyệt đều nhau trên một đường gấp khúc; at(t) cho vị trí khí chạy */
+function path8(q){const seg=[];let tot=0;for(let i=1;i<q.length;i++){const l=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);seg.push(l);tot+=l}
  const at=t=>{let d=t*tot;for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const k=Math.min(1,d/seg[i]);return[q[i][0]+(q[i+1][0]-q[i][0])*k,q[i][1]+(q[i+1][1]-q[i][1])*k]}d-=seg[i]}};
- return Array.from({length:8},(_,i)=>at(.06+i*.94/7).map(Math.round))});
+ const pts=Array.from({length:8},(_,i)=>at(.06+i*.94/7).map(Math.round));pts.at2=at;return pts}
+const KY=[[[60,36],[60,100]],[[60,104],[66,70],[66,40],[60,8]],[[56,100],[54,70],[56,40]],[[42,92],[60,97],[78,92]],[[52,186],[54,140],[56,102]],[[68,186],[66,140],[64,102]],[[48,188],[46,140],[44,100],[46,60],[55,23]],[[72,188],[74,140],[76,100],[74,60],[65,23]]];
+const MP=[...[[LA,-3],[LA,0],[LL,-4],[mir(LL),-4],[LA,3],[mir(LA),-3],[LL,0],[mir(LL),0],[mir(LA),0],[mir(LA),3],[LL,4],[mir(LL),4]].map(([p,o])=>path8(p.map(([x,y])=>[x+o,y]))),...KY.map(path8)];
 function limb(x,a,b,w){for(let t=0;t<=1;t+=.02){const p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];x.fillRect(Math.round(p[0]-w/2),Math.round(p[1]-2),w,4)}}
 function drawMer(){const x=mini('mer',120);if(!x)return;x.fillStyle='#1a1426';x.fillRect(0,0,120,200);
  x.fillStyle='#3a3050';x.fillRect(50,12,20,22);x.fillRect(48,16,24,14);x.fillRect(56,32,8,6);x.fillRect(42,38,36,62);x.fillRect(44,96,32,8);
@@ -827,6 +844,8 @@ function drawMer(){const x=mini('mer',120);if(!x)return;x.fillStyle='#1a1426';x.
  limb(x,[50,100],[46,188],13);limb(x,[70,100],[74,188],13);
  x.fillStyle='#4a3e64';x.fillRect(54,20,3,2);x.fillRect(63,20,3,2);
  MP.forEach((pts,m)=>{for(let i=0;i<7;i++){const k=m*8+i,on=k+1<S.mer;x.fillStyle=on?MER[m].c:'#5a4a7044';limb(x,pts[i],pts[i+1],1)}});
+ /* khí chạy dọc các kinh mạch đã thông hoàn toàn */
+ MP.forEach((pts,m)=>{if(S.mer<(m+1)*8)return;for(let j=0;j<2;j++){const t=(T*.22+j*.5+m*.137)%1,[qx,qy]=pts.at2(t);x.globalAlpha=.4;x.fillStyle=MER[m].c;x.fillRect(Math.round(qx)-2,Math.round(qy)-2,4,4);x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(Math.round(qx)-1,Math.round(qy)-1,2,2)}});
  MP.forEach((pts,m)=>pts.forEach(([px,py],i)=>{const k=m*8+i;
   if(k<S.mer){x.globalAlpha=.35;x.fillStyle=MER[m].c;x.fillRect(px-2,py-2,5,5);x.globalAlpha=1;x.fillRect(px-1,py-1,3,3);x.fillStyle='#fff';x.fillRect(px,py,1,1)}
   else if(k===S.mer){x.fillStyle=Math.sin(T*6)>0?'#fff':MER[m].c;x.fillRect(px-2,py-2,5,5)}
@@ -980,12 +999,15 @@ function comboView(){const act=new Set(teamCombos(S.team).map(o=>o.c.id));S.team
  <div class="arts">${COMBO.map(c=>{const k=seen(c);return`<div class="art ${k?'':'none'}"><h4 class="r${k?2:0}">${k?c.n:'？？？'}${act.has(c.id)?' · <span style="color:#7dff9a">đang có</span>':''}</h4>
  <p>${c.t==='pair'?'Song nhân':'Nội công + chiêu'} · ${k?c.a.map(a=>AD[a].n).join(' + '):AD[c.a[0]].n+' + ？'}</p>${k?`<p>${c.d}</p>${c.t==='pair'?`<p class="mut">${c.mp} nội lực · uy lực ×${c.m} tổng hai chiêu${c.x?' · '+xText(c.x):''}</p>`:''}`:''}</div>`}).join('')}</div>`}
 function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleRate(),n=dzAvail(),MB=merB();
- const nxt=k<96?MER[m]:null,cost=k<96?merCost(k):0,brk=p===7;
+ const lock=k>=MER12&&S.cleared<11,nxt=k<MERN&&!lock?MER[m]:null,cost=k<MERN?merCost(k):0,brk=p===7,ky=k>=MER12,ch=CHU.find(c=>k<c.at),tl=thnLeft();
+ const risk=S.mfail>=1?Math.max(0,(ky?40:25)-(S.pillG||0)):0;
  const wait=n<5?Math.max(0,Math.ceil((12e5-(Date.now()-S.dz.t))/6e4)):0;
- return`<h2>Tu luyện</h2><div class="tw"><canvas id="mer" aria-label="Đồ hình thập nhị kinh mạch"></canvas><div>
- <h3 style="margin-top:0">Thập nhị kinh mạch · ${k}/96 huyệt</h3>
- ${nxt?`<p>Đang đả thông <b style="color:#000;background:${nxt.c};padding:0 4px">${nxt.n}</b>, huyệt ${p+1}/8.</p><p>Huyệt kế tiếp: <b>${fxText({[nxt.k]:nxt.v})}</b> cho cả đội.${brk?` Đây là huyệt cuối: thành công thì cả kinh mạch thông suốt, thêm <b>+2% cả năm thuộc tính</b>. Tỉ lệ thành công <b>${merChance()}%</b>; thất bại mất chân khí nhưng lần sau dễ hơn 15%.`:''}</p>
- <button class="pri" data-mer ${S.qi<cost?'disabled':''}>${brk?'Xung quan':'Đả thông huyệt'} · ${fmt(cost)} chân khí</button>`:'<p><b>Đã đả thông toàn bộ thập nhị kinh mạch.</b></p>'}
+ return`<h2>Tu luyện</h2><div class="tw"><canvas id="mer" aria-label="Đồ hình kinh mạch"></canvas><div>
+ <h3 style="margin-top:0">${ky?'Kỳ kinh bát mạch · '+(k-MER12)+'/64':'Thập nhị kinh mạch · '+k+'/96'} huyệt</h3>
+ ${tl?`<p class="thn"><b>Tẩu hỏa nhập ma!</b> Khí huyết nghịch loạn: cả đội −15% thuộc tính trong ${Math.ceil(tl/6e4)} phút nữa.</p>`:''}
+ ${nxt?`<p>Đang đả thông <b style="color:#000;background:${nxt.c};padding:0 4px">${nxt.n}</b>, huyệt ${p+1}/8.</p><p>Huyệt kế tiếp: <b>${fxText({[nxt.k]:nxt.v})}</b> cho cả đội.${brk?` Đây là huyệt cuối: ${ky?'thành công thì mạch này thông suốt':'thành công thì cả kinh mạch thông suốt, thêm <b>+2% cả năm thuộc tính</b>'}. Tỉ lệ thành công <b>${merChance()}%</b>; thất bại mất chân khí nhưng lần sau dễ hơn 15%.${risk?` <span style="color:#b02a1a">Nguy cơ tẩu hỏa nhập ma nếu thất bại: ${risk}%.</span>`:''}`:''}</p>
+ ${ch&&ky?`<p class="mut">${ch.n} (đến huyệt ${ch.at-MER12} của bát mạch): ${fxText(ch.fx)}.</p>`:''}
+ <button class="pri" data-mer ${S.qi<cost?'disabled':''}>${brk?'Xung quan':'Đả thông huyệt'} · ${fmt(cost)} chân khí</button>`:lock?'<p><b>Thập nhị kinh mạch đã thông.</b> Qua trùm chương 2 để mở Kỳ kinh bát mạch (Nhâm mạch, Đốc mạch).</p>':'<p><b>Đại chu thiên viên mãn — toàn bộ kinh mạch thông suốt.</b></p>'}
  <p class="mut" style="margin-top:10px">Tổng hiệu quả cho cả đội: ${fxText(MB)}</p></div></div>
  <h3>Đả tọa vận khí</h3><div class="tw"><canvas id="dz" aria-label="Vòng vận khí"></canvas><div>
  <p>Chấm đỏ chạy quanh vòng. Chạm vào vòng (hoặc nút bên dưới) đúng lúc chấm nằm trong cung vàng để thu chân khí. Trúng liên tiếp tăng 25% mỗi nhịp, nhưng cung hẹp lại và chấm chạy nhanh hơn. Mỗi lượt 8 nhịp.</p>
@@ -1042,7 +1064,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.art){const a=AD[d.art],s=S.arts[a.id],c=artCost(a,s.t);if(s.pg>=c.pg&&S.gold>=c.g&&s.t<10){s.pg-=c.pg;S.gold-=c.g;s.t++;tone(660,.1,'triangle');setTimeout(()=>tone(990,.15,'triangle'),90);toast(s.t===1?`Lĩnh ngộ ${a.n}!`:`${a.n} đạt tầng ${s.t}`);save()}}
  else if(d.buy!==undefined){const it=S.shop.items[+d.buy];if(!it.b&&(it.gem?S.gems:S.gold)>=it.p){if(it.gem)S.gems-=it.p;else S.gold-=it.p;it.b=true;addPg(it.a,it.q);toast(`Nhận ${it.q} tàn quyển ${AD[it.a].n}`);save()}}
  else if(d.reroll!==undefined){if(S.gems>=20){S.gems-=20;shopRoll()}}
- else if(d.mer!==undefined){const k=S.mer,c=merCost(k);if(k<96&&S.qi>=c){S.qi-=c;if(k%8===7){if(Math.random()*100<merChance()){S.mer++;S.mfail=0;toast(`Đả thông ${MER[Math.floor(k/8)].n}!`);tone(523,.1);setTimeout(()=>tone(1046,.3,'triangle'),120)}else{S.mfail++;toast('Xung quan thất bại, khí huyết đảo lộn. Lần sau dễ hơn.');tone(150,.3,'sawtooth')}}else{S.mer++;tone(700+k%8*60,.08,'triangle')}save()}}
+ else if(d.mer!==undefined){const k=S.mer,c=merCost(k);if(k<MERN&&!(k>=MER12&&S.cleared<11)&&S.qi>=c){S.qi-=c;if(k%8===7){const r=breakMer();if(r==='ok'){toast(`Đả thông ${MER[Math.floor(k/8)].n}!${CHU.some(c=>c.at===S.mer)?' '+CHU.find(c=>c.at===S.mer).n+' viên mãn!':''}`);tone(523,.1);setTimeout(()=>tone(1046,.3,'triangle'),120)}else if(r==='thn'){toast('Tẩu hỏa nhập ma! Cả đội −15% thuộc tính trong 30 phút.');tone(110,.5,'sawtooth')}else{toast('Xung quan thất bại, khí huyết đảo lộn. Lần sau dễ hơn.');tone(150,.3,'sawtooth')}}else{S.mer++;tone(700+k%8*60,.08,'triangle')}save()}}
  else if(d.dz!==undefined){dzStart();return}
  else if(d.dztap!==undefined){dzTap();return}
  else if(d.pull){pull(+d.pull);return}

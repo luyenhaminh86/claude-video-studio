@@ -129,12 +129,15 @@ function comboView(){const act=new Set(teamCombos(S.team).map(o=>o.c.id));S.team
  <div class="arts">${COMBO.map(c=>{const k=seen(c);return`<div class="art ${k?'':'none'}"><h4 class="r${k?2:0}">${k?c.n:'？？？'}${act.has(c.id)?' · <span style="color:#7dff9a">đang có</span>':''}</h4>
  <p>${c.t==='pair'?'Song nhân':'Nội công + chiêu'} · ${k?c.a.map(a=>AD[a].n).join(' + '):AD[c.a[0]].n+' + ？'}</p>${k?`<p>${c.d}</p>${c.t==='pair'?`<p class="mut">${c.mp} nội lực · uy lực ×${c.m} tổng hai chiêu${c.x?' · '+xText(c.x):''}</p>`:''}`:''}</div>`}).join('')}</div>`}
 function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleRate(),n=dzAvail(),MB=merB();
- const nxt=k<96?MER[m]:null,cost=k<96?merCost(k):0,brk=p===7;
+ const lock=k>=MER12&&S.cleared<11,nxt=k<MERN&&!lock?MER[m]:null,cost=k<MERN?merCost(k):0,brk=p===7,ky=k>=MER12,ch=CHU.find(c=>k<c.at),tl=thnLeft();
+ const risk=S.mfail>=1?Math.max(0,(ky?40:25)-(S.pillG||0)):0;
  const wait=n<5?Math.max(0,Math.ceil((12e5-(Date.now()-S.dz.t))/6e4)):0;
- return`<h2>Tu luyện</h2><div class="tw"><canvas id="mer" aria-label="Đồ hình thập nhị kinh mạch"></canvas><div>
- <h3 style="margin-top:0">Thập nhị kinh mạch · ${k}/96 huyệt</h3>
- ${nxt?`<p>Đang đả thông <b style="color:#000;background:${nxt.c};padding:0 4px">${nxt.n}</b>, huyệt ${p+1}/8.</p><p>Huyệt kế tiếp: <b>${fxText({[nxt.k]:nxt.v})}</b> cho cả đội.${brk?` Đây là huyệt cuối: thành công thì cả kinh mạch thông suốt, thêm <b>+2% cả năm thuộc tính</b>. Tỉ lệ thành công <b>${merChance()}%</b>; thất bại mất chân khí nhưng lần sau dễ hơn 15%.`:''}</p>
- <button class="pri" data-mer ${S.qi<cost?'disabled':''}>${brk?'Xung quan':'Đả thông huyệt'} · ${fmt(cost)} chân khí</button>`:'<p><b>Đã đả thông toàn bộ thập nhị kinh mạch.</b></p>'}
+ return`<h2>Tu luyện</h2><div class="tw"><canvas id="mer" aria-label="Đồ hình kinh mạch"></canvas><div>
+ <h3 style="margin-top:0">${ky?'Kỳ kinh bát mạch · '+(k-MER12)+'/64':'Thập nhị kinh mạch · '+k+'/96'} huyệt</h3>
+ ${tl?`<p class="thn"><b>Tẩu hỏa nhập ma!</b> Khí huyết nghịch loạn: cả đội −15% thuộc tính trong ${Math.ceil(tl/6e4)} phút nữa.</p>`:''}
+ ${nxt?`<p>Đang đả thông <b style="color:#000;background:${nxt.c};padding:0 4px">${nxt.n}</b>, huyệt ${p+1}/8.</p><p>Huyệt kế tiếp: <b>${fxText({[nxt.k]:nxt.v})}</b> cho cả đội.${brk?` Đây là huyệt cuối: ${ky?'thành công thì mạch này thông suốt':'thành công thì cả kinh mạch thông suốt, thêm <b>+2% cả năm thuộc tính</b>'}. Tỉ lệ thành công <b>${merChance()}%</b>; thất bại mất chân khí nhưng lần sau dễ hơn 15%.${risk?` <span style="color:#b02a1a">Nguy cơ tẩu hỏa nhập ma nếu thất bại: ${risk}%.</span>`:''}`:''}</p>
+ ${ch&&ky?`<p class="mut">${ch.n} (đến huyệt ${ch.at-MER12} của bát mạch): ${fxText(ch.fx)}.</p>`:''}
+ <button class="pri" data-mer ${S.qi<cost?'disabled':''}>${brk?'Xung quan':'Đả thông huyệt'} · ${fmt(cost)} chân khí</button>`:lock?'<p><b>Thập nhị kinh mạch đã thông.</b> Qua trùm chương 2 để mở Kỳ kinh bát mạch (Nhâm mạch, Đốc mạch).</p>':'<p><b>Đại chu thiên viên mãn — toàn bộ kinh mạch thông suốt.</b></p>'}
  <p class="mut" style="margin-top:10px">Tổng hiệu quả cho cả đội: ${fxText(MB)}</p></div></div>
  <h3>Đả tọa vận khí</h3><div class="tw"><canvas id="dz" aria-label="Vòng vận khí"></canvas><div>
  <p>Chấm đỏ chạy quanh vòng. Chạm vào vòng (hoặc nút bên dưới) đúng lúc chấm nằm trong cung vàng để thu chân khí. Trúng liên tiếp tăng 25% mỗi nhịp, nhưng cung hẹp lại và chấm chạy nhanh hơn. Mỗi lượt 8 nhịp.</p>
@@ -191,7 +194,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.art){const a=AD[d.art],s=S.arts[a.id],c=artCost(a,s.t);if(s.pg>=c.pg&&S.gold>=c.g&&s.t<10){s.pg-=c.pg;S.gold-=c.g;s.t++;tone(660,.1,'triangle');setTimeout(()=>tone(990,.15,'triangle'),90);toast(s.t===1?`Lĩnh ngộ ${a.n}!`:`${a.n} đạt tầng ${s.t}`);save()}}
  else if(d.buy!==undefined){const it=S.shop.items[+d.buy];if(!it.b&&(it.gem?S.gems:S.gold)>=it.p){if(it.gem)S.gems-=it.p;else S.gold-=it.p;it.b=true;addPg(it.a,it.q);toast(`Nhận ${it.q} tàn quyển ${AD[it.a].n}`);save()}}
  else if(d.reroll!==undefined){if(S.gems>=20){S.gems-=20;shopRoll()}}
- else if(d.mer!==undefined){const k=S.mer,c=merCost(k);if(k<96&&S.qi>=c){S.qi-=c;if(k%8===7){if(Math.random()*100<merChance()){S.mer++;S.mfail=0;toast(`Đả thông ${MER[Math.floor(k/8)].n}!`);tone(523,.1);setTimeout(()=>tone(1046,.3,'triangle'),120)}else{S.mfail++;toast('Xung quan thất bại, khí huyết đảo lộn. Lần sau dễ hơn.');tone(150,.3,'sawtooth')}}else{S.mer++;tone(700+k%8*60,.08,'triangle')}save()}}
+ else if(d.mer!==undefined){const k=S.mer,c=merCost(k);if(k<MERN&&!(k>=MER12&&S.cleared<11)&&S.qi>=c){S.qi-=c;if(k%8===7){const r=breakMer();if(r==='ok'){toast(`Đả thông ${MER[Math.floor(k/8)].n}!${CHU.some(c=>c.at===S.mer)?' '+CHU.find(c=>c.at===S.mer).n+' viên mãn!':''}`);tone(523,.1);setTimeout(()=>tone(1046,.3,'triangle'),120)}else if(r==='thn'){toast('Tẩu hỏa nhập ma! Cả đội −15% thuộc tính trong 30 phút.');tone(110,.5,'sawtooth')}else{toast('Xung quan thất bại, khí huyết đảo lộn. Lần sau dễ hơn.');tone(150,.3,'sawtooth')}}else{S.mer++;tone(700+k%8*60,.08,'triangle')}save()}}
  else if(d.dz!==undefined){dzStart();return}
  else if(d.dztap!==undefined){dzTap();return}
  else if(d.pull){pull(+d.pull);return}

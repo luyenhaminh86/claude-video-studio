@@ -124,9 +124,9 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 ## Giai đoạn 4 — Tu luyện sâu
 
 ### 14. Kỳ kinh bát mạch — M
-- [ ] Sau thập nhị kinh mạch, mở Nhâm mạch và Đốc mạch (tiểu chu thiên), rồi bát mạch còn lại (đại chu thiên)
-- [ ] Tẩu hỏa nhập ma: xung quan thất bại nhiều lần có thể bị giảm thuộc tính tạm thời
-- [ ] Đồ hình kinh mạch có hoạt ảnh khí chạy theo đường kinh
+- [x] Sau thập nhị kinh mạch, mở Nhâm mạch và Đốc mạch (tiểu chu thiên), rồi bát mạch còn lại (đại chu thiên)
+- [x] Tẩu hỏa nhập ma: xung quan thất bại nhiều lần có thể bị giảm thuộc tính tạm thời
+- [x] Đồ hình kinh mạch có hoạt ảnh khí chạy theo đường kinh
 
 **Xong khi:** tu luyện có mục tiêu dài hạn sau khi xong 96 huyệt.
 

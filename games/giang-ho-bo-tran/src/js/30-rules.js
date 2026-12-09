@@ -4,7 +4,11 @@ const sect=(aid,hid)=>AD[aid].ph===HD[hid].ph;
 function artMult(aid,hid){return(sect(aid,hid)?1.3:1)*(1+apt(hid).nt*.02)}
 function pasFx(aid,hid,t){const a=AD[aid];t=t||(S.arts[aid]?S.arts[aid].t:0);if(!t)return{};const m=hid?artMult(aid,hid):1,f=a.fx(t),o={};for(const k in f)o[k]=k==='poiImm'?f[k]:f[k]*m;
  const ms=msOf(a);[5,10].forEach((L,i)=>{if(t>=L)for(const k in ms[i])o[k]=k==='poiImm'?1:(o[k]||0)+ms[i][k]});return o}
-function merB(){const o={};for(let k=0;k<S.mer;k++){const m=MER[Math.floor(k/8)];o[m.k]=(o[m.k]||0)+m.v}const c=Math.floor(S.mer/8)*2;if(c)['slP','ngP','ncP','tpP','dbP'].forEach(k=>o[k]=(o[k]||0)+c);return o}
+function merB(){const o={};for(let k=0;k<S.mer;k++){const m=MER[Math.floor(k/8)];o[m.k]=(o[m.k]||0)+m.v}const c=Math.floor(Math.min(S.mer,MER12)/8)*2;if(c)['slP','ngP','ncP','tpP','dbP'].forEach(k=>o[k]=(o[k]||0)+c);
+ for(const ch of CHU)if(S.mer>=ch.at)for(const k in ch.fx)o[k]=(o[k]||0)+ch.fx[k];
+ if(thnLeft()>0)['slP','ngP','ncP','tpP','dbP'].forEach(k=>o[k]=(o[k]||0)-15);return o}
+/* Tẩu hỏa nhập ma: còn bao nhiêu mili-giây */
+const thnLeft=()=>Math.max(0,(S.thn||0)-Date.now());
 const addFx=(o,f)=>{for(const k in f)o[k]=(o[k]||0)+f[k];return o};
 const GROW={sl:'cc',db:'cc',ng:'ld',tp:'lm',nc:'nt'},GR0={sl:.06,db:.05,ng:.06,tp:.05,nc:.06};
 function skillOf(aid,t,m,st,cls){const a=AD[aid],sk=skill0(a,t,m,st,cls),ms=msOf(a);if(t>=5)applyMod(sk,ms[0]);if(t>=10)applyMod(sk,ms[1]);return sk}
@@ -52,7 +56,11 @@ function transfer(from,to){const a=S.owned[from],o=S.owned[to];if(!a||!o||from==
 /* Điều kiện đột phá cảnh giới kế tiếp: [đủ cấp, đủ sao, đủ chân khí, đủ vàng]; null nếu đã tối đa. */
 const realmReq=o=>{const NR=REALMS[o.rl+1];return NR?[o.lv>=REALMS[o.rl].cap,o.st>=STAR_NEED[o.rl+1],S.qi>=NR.qi,S.gold>=NR.g]:null};
 const merCost=k=>Math.floor(30+12*Math.pow(k,1.5));
-const merChance=()=>Math.min(100,60+15*S.mfail);
+const merChance=()=>Math.min(100,(S.mer>=MER12?40:60)+15*S.mfail+(S.pillB||0));
+/* Xung quan (huyệt cuối mỗi kinh). Trả về 'ok' | 'fail' | 'thn' (thất bại và tẩu hỏa nhập ma). Nguy cơ tẩu hỏa: từ lần thất bại thứ 2 liên tiếp, 25% (kỳ kinh 40%), giảm nhờ đan dược. */
+function breakMer(){if(Math.random()*100<merChance()){S.mer++;S.mfail=0;S.pillB=0;return'ok'}
+ S.mfail++;S.pillB=0;const risk=S.mfail>=2?Math.max(0,(S.mer>=MER12?40:25)-(S.pillG||0)):0;S.pillG=0;
+ if(Math.random()*100<risk){S.thn=Date.now()+18e5;return'thn'}return'fail'}
 const idleRate=()=>({g:120+60*(S.cleared+1),q:Math.round(40*Math.pow(1.12,S.cleared+1))});
 const idleAmt=()=>{const h=Math.min(8,(Date.now()-S.idle)/36e5),r=idleRate();return{g:Math.floor(h*r.g),q:Math.floor(h*r.q)}};
 function rng(seed){let s=seed*7919+13;return()=>(s=(s*9301+49297)%233280)/233280}

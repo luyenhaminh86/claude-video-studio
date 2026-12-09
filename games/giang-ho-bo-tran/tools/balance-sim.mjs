@@ -38,7 +38,7 @@ function playthrough(){
   for(const id of team()){const o=S.owned[id],NR=g.REALMS[o.rl+1];if(NR&&g.realmReq(o).every(Boolean)){S.qi-=NR.qi;S.gold-=NR.g;o.rl++}}
   autoEquip();
   // kinh mạch
-  while(S.mer<96&&S.qi>=g.merCost(S.mer)){S.qi-=g.merCost(S.mer);if(S.mer%8===7){if(Math.random()*100<g.merChance()){S.mer++;S.mfail=0}else S.mfail++}else S.mer++}
+  while(S.mer<g.MERN&&!(S.mer>=96&&S.cleared<11)&&S.qi>=g.merCost(S.mer)){S.qi-=g.merCost(S.mer);if(S.mer%8===7)g.breakMer();else S.mer++}
   // trang bị: mặc đồ tốt nhất, phân giải đồ Phàm/Lục thừa
   g.autoGear();for(const it of S.inv.slice())if(it.q<=1&&!Object.values(S.owned).some(o=>Object.values(o.gear||{}).includes(it.u)))g.dismantle(it.u);
   // thăng cấp người thấp nhất

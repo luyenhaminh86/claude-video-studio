@@ -189,6 +189,11 @@ const fText=f=>Object.entries(f).map(([k,v])=>`${v}×${AN[k]}`).join(' + ');
 const TAC={cong:['Tấn công','+15% sát thương gây ra nhưng nhận thêm 8%. Ưu tiên kết liễu kẻ địch yếu máu.'],thu:['Phòng thủ','Nhận ít hơn 14% sát thương, +10% đỡ đòn, thu hút đòn cận chiến về mình. Gây ít hơn 15% sát thương.'],ho:['Hỗ trợ','Hồi máu mạnh hơn 25% và hồi sớm hơn; mỗi lượt truyền 6 nội lực cho đồng đội ít nội lực nhất. Gây ít hơn 15% sát thương.']};
 const REALMS=[{n:'Hậu thiên',cap:20,m:1,qi:0,g:0},{n:'Tiên thiên',cap:40,m:1.25,qi:300,g:1500},{n:'Tông sư',cap:60,m:1.55,qi:1500,g:8000},{n:'Đại tông sư',cap:80,m:1.9,qi:4000,g:25000},{n:'Võ thánh',cap:100,m:2.3,qi:9000,g:60000}];
 const MER=[['Thủ Thái Âm Phế','slP',2,'#e8e0d0'],['Thủ Dương Minh Đại Trường','ngP',1.5,'#f0c060'],['Túc Dương Minh Vị','dbP',2,'#e0a040'],['Túc Thái Âm Tỳ','slP',2,'#d8b050'],['Thủ Thiếu Âm Tâm','ncP',1.5,'#ff5a4a'],['Thủ Thái Dương Tiểu Trường','ngP',1.5,'#ff8a5a'],['Túc Thái Dương Bàng Quang','tpP',1.5,'#5a9aff'],['Túc Thiếu Âm Thận','dbP',2,'#4a6aff'],['Thủ Quyết Âm Tâm Bào','ncP',1.5,'#ff6ab0'],['Thủ Thiếu Dương Tam Tiêu','mpR',.5,'#ffa0d0'],['Túc Thiếu Dương Đởm','tpP',1.5,'#7ae07a'],['Túc Quyết Âm Can','crit',.4,'#4ac46a']].map(([n,k,v,c])=>({n:n+' kinh',k,v,c}));
+/* Kỳ kinh bát mạch: Nhâm, Đốc (tiểu chu thiên) rồi sáu mạch còn lại (đại chu thiên) */
+MER.push(...[['Nhâm','ncP',2.5,'#9ad8ff'],['Đốc','slP',3,'#ffd84a'],['Xung','ngP',2.5,'#ff7a4a'],['Đới','dbP',3,'#c8a0ff'],['Âm Duy','res',1,'#7ae0c0'],['Dương Duy','tpP',2.5,'#ffb0e0'],['Âm Kiểu','mpR',.6,'#a0ffa0'],['Dương Kiểu','crit',.6,'#ffffff']].map(([n,k,v,c])=>({n:n+' mạch',k,v,c,ky:1})));
+const MER12=96,MERN=MER.length*8;
+/* Thưởng chu thiên: khi đả thông xong Nhâm + Đốc, và khi xong toàn bộ bát mạch */
+const CHU=[{at:112,n:'Tiểu chu thiên',fx:{slP:5,ngP:5,ncP:5,tpP:5,dbP:5,mpR:1}},{at:160,n:'Đại chu thiên',fx:{slP:10,ngP:10,ncP:10,tpP:10,dbP:10,res:10}}];
 const FOES=[
  {n:'Sơn tặc',c:'kiem',sk:['thaito'],h:'#2a1a10',rb:'#7a6040',a:'#3a3030',w:'#9aa0a8',g:'m'},
  {n:'Hắc y quyền',c:'quyen',sk:['thatthuong'],h:'#1a1010',rb:'#3a3040',a:'#802a2a',w:'#802a2a',g:'m'},

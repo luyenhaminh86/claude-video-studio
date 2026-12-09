@@ -2,10 +2,12 @@
 function mini(id,w){const c=document.getElementById(id);if(!c)return null;const r=c.getBoundingClientRect();if(!r.width)return null;const d=window.devicePixelRatio||1,pw=Math.round(r.width*d);
  if(c.width!==pw){c.width=pw;c.height=Math.round(r.height*d)}const x=c.getContext('2d');x.setTransform(c.width/w,0,0,c.width/w,0,0);x.imageSmoothingEnabled=false;return x}
 const LA=[[46,50],[38,44],[28,76],[19,108]],LL=[[54,32],[50,62],[48,100],[46,142],[45,186]],mir=p=>p.map(([x,y])=>[120-x,y]);
-const MP=[[LA,-3],[LA,0],[LL,-4],[mir(LL),-4],[LA,3],[mir(LA),-3],[LL,0],[mir(LL),0],[mir(LA),0],[mir(LA),3],[LL,4],[mir(LL),4]].map(([p,o])=>{
- const q=p.map(([x,y])=>[x+o,y]),seg=[];let tot=0;for(let i=1;i<q.length;i++){const l=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);seg.push(l);tot+=l}
+/* 8 huyệt đều nhau trên một đường gấp khúc; at(t) cho vị trí khí chạy */
+function path8(q){const seg=[];let tot=0;for(let i=1;i<q.length;i++){const l=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);seg.push(l);tot+=l}
  const at=t=>{let d=t*tot;for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const k=Math.min(1,d/seg[i]);return[q[i][0]+(q[i+1][0]-q[i][0])*k,q[i][1]+(q[i+1][1]-q[i][1])*k]}d-=seg[i]}};
- return Array.from({length:8},(_,i)=>at(.06+i*.94/7).map(Math.round))});
+ const pts=Array.from({length:8},(_,i)=>at(.06+i*.94/7).map(Math.round));pts.at2=at;return pts}
+const KY=[[[60,36],[60,100]],[[60,104],[66,70],[66,40],[60,8]],[[56,100],[54,70],[56,40]],[[42,92],[60,97],[78,92]],[[52,186],[54,140],[56,102]],[[68,186],[66,140],[64,102]],[[48,188],[46,140],[44,100],[46,60],[55,23]],[[72,188],[74,140],[76,100],[74,60],[65,23]]];
+const MP=[...[[LA,-3],[LA,0],[LL,-4],[mir(LL),-4],[LA,3],[mir(LA),-3],[LL,0],[mir(LL),0],[mir(LA),0],[mir(LA),3],[LL,4],[mir(LL),4]].map(([p,o])=>path8(p.map(([x,y])=>[x+o,y]))),...KY.map(path8)];
 function limb(x,a,b,w){for(let t=0;t<=1;t+=.02){const p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];x.fillRect(Math.round(p[0]-w/2),Math.round(p[1]-2),w,4)}}
 function drawMer(){const x=mini('mer',120);if(!x)return;x.fillStyle='#1a1426';x.fillRect(0,0,120,200);
  x.fillStyle='#3a3050';x.fillRect(50,12,20,22);x.fillRect(48,16,24,14);x.fillRect(56,32,8,6);x.fillRect(42,38,36,62);x.fillRect(44,96,32,8);
@@ -13,6 +15,8 @@ function drawMer(){const x=mini('mer',120);if(!x)return;x.fillStyle='#1a1426';x.
  limb(x,[50,100],[46,188],13);limb(x,[70,100],[74,188],13);
  x.fillStyle='#4a3e64';x.fillRect(54,20,3,2);x.fillRect(63,20,3,2);
  MP.forEach((pts,m)=>{for(let i=0;i<7;i++){const k=m*8+i,on=k+1<S.mer;x.fillStyle=on?MER[m].c:'#5a4a7044';limb(x,pts[i],pts[i+1],1)}});
+ /* khí chạy dọc các kinh mạch đã thông hoàn toàn */
+ MP.forEach((pts,m)=>{if(S.mer<(m+1)*8)return;for(let j=0;j<2;j++){const t=(T*.22+j*.5+m*.137)%1,[qx,qy]=pts.at2(t);x.globalAlpha=.4;x.fillStyle=MER[m].c;x.fillRect(Math.round(qx)-2,Math.round(qy)-2,4,4);x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(Math.round(qx)-1,Math.round(qy)-1,2,2)}});
  MP.forEach((pts,m)=>pts.forEach(([px,py],i)=>{const k=m*8+i;
   if(k<S.mer){x.globalAlpha=.35;x.fillStyle=MER[m].c;x.fillRect(px-2,py-2,5,5);x.globalAlpha=1;x.fillRect(px-1,py-1,3,3);x.fillStyle='#fff';x.fillRect(px,py,1,1)}
   else if(k===S.mer){x.fillStyle=Math.sin(T*6)>0?'#fff':MER[m].c;x.fillRect(px-2,py-2,5,5)}

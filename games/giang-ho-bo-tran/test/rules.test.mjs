@@ -216,3 +216,12 @@ test('24 hiệp khách, ai cũng có tiểu sử, thiên phú và môn phái h�
  for(const h of g.HEROES){assert.ok(g.BIO[h.id],'tiểu sử '+h.id);assert.ok(g.TAL[h.id],'thiên phú '+h.id);assert.equal(h.apt.length,4)}
  for(const r of [0,1,2])assert.ok(g.HEROES.filter(h=>h.r===r).length>=4);
 });
+
+test('kỳ kinh bát mạch, chu thiên và tẩu hỏa nhập ma', ()=>{
+ const g=loadGame(),S=g.getS();assert.equal(g.MERN,160);assert.equal(g.MER.length,20);
+ S.mer=96;const b96=g.merB().slP;S.mer=112;const b112=g.merB();assert.ok(b112.slP>=b96+5+3*8-1,'Nhâm Đốc + tiểu chu thiên');assert.ok(b112.mpR>=1);
+ S.mer=160;assert.ok(g.merB().res>=10);
+ S.mer=103;S.mfail=5;let thn=0;for(let i=0;i<400;i++){S.mer=103;S.mfail=5;S.thn=0;S.pillB=-100;const r=g.breakMer();if(r==='thn')thn++}
+ assert.ok(thn>100&&thn<220,'nguy cơ tẩu hỏa ~40% ở kỳ kinh: '+thn);
+ S.thn=Date.now()+1e6;S.mer=0;assert.equal(g.merB().ngP,-15);assert.ok(g.full('tieuho').ng<(S.thn=0,g.full('tieuho').ng));
+});
