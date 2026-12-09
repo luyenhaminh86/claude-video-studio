@@ -126,3 +126,4 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 @media (prefers-reduced-motion:reduce){.tut-hl{animation:none}}
 .vol{display:flex;align-items:center;gap:6px;font-weight:700}.vol input{width:110px;accent-color:var(--gold)}
 @media(orientation:landscape) and (max-height:520px){.wrap{padding-top:6px}header{margin-bottom:6px}h1{font-size:22px;margin:0}.screen{width:min(calc(100% - 16px),calc((100svh - 74px)*16/9));margin:4px auto 14px}}
+.ve{border:3px solid #000;background:#3a2c18;color:var(--paper);padding:8px 10px;margin:8px 0}.ve .row{margin-top:6px}

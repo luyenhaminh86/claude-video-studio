@@ -200,15 +200,22 @@ function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleR
  <h3>Bản dự phòng tự động</h3><p class="mut">Mỗi lần mở game và mỗi lần qua ải mới, game tự giữ lại 3 bản gần nhất trong trình duyệt này.</p>
  ${backups().map((b,i)=>`<div class="vslot"><span class="t">${new Date(b.t).toLocaleString('vi-VN')}</span><p>${b.cl>=0?'Đã qua '+stName(b.cl):'Chưa qua ải nào'} · cấp cao nhất ${b.lv}</p><button data-restore="${i}">${restoreArm===i?'Chạm lần nữa để khôi phục':'Khôi phục'}</button></div>`).join('')||'<p class="mut">Chưa có bản dự phòng.</p>'}`}
 function gachaView(){return`<h2>Chiêu mộ</h2><p>Mời hiệp khách gia nhập đội. Tỉ lệ: Lam 70%, Tím 25%, Vàng 5%. Hiệp khách trùng đổi thành <b>10 mảnh hồn</b> để đột phá sao (mỗi sao +1 tư chất, cần cho đột phá cảnh giới).</p>
+ ${S.ve>0?`<div class="ve"><b>Chiêu Mộ Lệnh: ${S.ve}</b> <span class="mut">— mỗi lệnh chiêu mộ 1 lần, không tốn ngọc</span><div class="row">${[1,10,100].map(n=>`<button class="${n===1?'pri':'gold'}" data-vpull="${n}" ${S.ve<n?'disabled':''}>Dùng ${n} lệnh</button>`).join('')}</div></div>`:''}
  <div class="row"><button class="pri" data-pull="1" ${S.gems<100?'disabled':''}>Chiêu mộ 1 lần · 100 ngọc</button><button class="gold" data-pull="10" ${S.gems<900?'disabled':''}>Chiêu mộ 10 lần · 900 ngọc</button></div>
  <p class="mut">Ngọc có được khi vượt ải lần đầu (20 ngọc, trùm 100 ngọc).</p>
- ${pulls.length?`<h3>Vừa chiêu mộ</h3><div class="grid">${pulls.map(p=>heroBtn(p.id,`data-hero="${p.id}"`,'')).join('')}</div><p class="mut">${pulls.map(p=>`${HD[p.id].n}: ${p.dup?'+10 mảnh hồn':'gia nhập mới'}`).join(' · ')}</p>`:''}`}
+ ${pulls.length>10?pullSum():pulls.length?`<h3>Vừa chiêu mộ</h3><div class="grid">${pulls.map(p=>heroBtn(p.id,`data-hero="${p.id}"`,'')).join('')}</div><p class="mut">${pulls.map(p=>`${HD[p.id].n}: ${p.dup?'+10 mảnh hồn':'gia nhập mới'}`).join(' · ')}</p>`:''}`}
+/* Chiêu mộ nhiều lần: gộp kết quả theo người thay vì liệt kê từng lượt */
+function pullSum(){const c={},nw=new Set();for(const p of pulls){c[p.id]=(c[p.id]||0)+1;if(!p.dup)nw.add(p.id)}
+ const ids=Object.keys(c).sort((a,b)=>HD[b].r-HD[a].r||c[b]-c[a]),gold=pulls.filter(p=>HD[p.id].r===2).length;
+ return`<h3>Vừa chiêu mộ ${pulls.length} lần</h3><p>Hiệp khách Vàng: <b>${gold}</b> lượt · Gia nhập mới: <b>${nw.size}</b> người</p>
+ ${nw.size?`<div class="grid">${[...nw].map(id=>heroBtn(id,`data-hero="${id}"`,'')).join('')}</div>`:''}
+ <p class="mut">${ids.map(id=>`${HD[id].n} ×${c[id]}${nw.has(id)?' (mới)':''}`).join(' · ')}</p>`}
 function render(){res();campUnits();
  const tb=document.getElementById('tabs');tb.style.display='flex';panel.style.display='block';
  tb.innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${n}</button>`).join('');
  if(actTick())save();const na=achCheck();if(na.length){save();setTimeout(()=>toast('Thành tựu: '+na.map(x=>`${x.n} (+${x.gem} ngọc)`).join(', ')),300)}
  panel.innerHTML={map:mapView,team:teamView,heroes:heroView,arts:artsView,train:trainView,gacha:gachaView,act:actView}[tab]();helpBtn();tutDo()}
-function pull(n){const cost=n===10?900:100;if(S.gems<cost)return;S.gems-=cost;pulls=[];
+function pull(n,ve){if(ve){if(S.ve<n)return;S.ve-=n}else{const cost=n===10?900:100;if(S.gems<cost)return;S.gems-=cost}pulls=[];
  for(let i=0;i<n;i++){const r=Math.random(),rr=r<.05?2:r<.3?1:0,pool=HEROES.filter(x=>x.r===rr),hh=pool[Math.floor(Math.random()*pool.length)];
   const dup=!!S.owned[hh.id];if(dup)S.owned[hh.id].sh+=10;else S.owned[hh.id]=newHero();pulls.push({id:hh.id,dup})}
  tone(784,.1);setTimeout(()=>tone(1046,.2,'triangle'),120);save();render()}
@@ -254,6 +261,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.dz!==undefined){dzStart();return}
  else if(d.dztap!==undefined){dzTap();return}
  else if(d.pull){pull(+d.pull);return}
+ else if(d.vpull){pull(+d.vpull,true);return}
  else if(d.idle!==undefined){const a=claimIdle(),l=Object.entries(a.lv).map(([id,n])=>`${HD[id].n} +${n} cấp`).join(', ');toast(`Thu hoạch ${fmt(a.g)} vàng, ${fmt(a.q)} chân khí${l?' · '+l:''}`);save()}
  else if(d.bq){toggleBq(d.bq);save()}
  else if(d.dzm){if(dzStyles().includes(d.dzm)){S.dzm=d.dzm;save()}}

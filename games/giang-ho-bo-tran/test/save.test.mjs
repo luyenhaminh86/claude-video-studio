@@ -70,3 +70,10 @@ test('bản lưu v2 và v1 vẫn chuyển được sang bản hiện tại rồi
 test('bản lưu hỏng không làm game mất khả năng khởi động', ()=>{
  for(const bad of ['{', 'null', '"x"', JSON.stringify({gold:'a',owned:{},team:[]})]){const S=loadGame({'ghbt-save-v3':bad}).load();assert.ok(S&&S.owned&&Array.isArray(S.team))}
 });
+
+test('khởi đầu có 1000 Chiêu Mộ Lệnh, bản lưu cũ cũng được tặng một lần', ()=>{
+ const g=loadGame();assert.equal(g.getS().ve,1000);
+ const S=g.load();S.ve=37;let r=g.importCode(g.exportCode(S));assert.equal(r.state.ve,37);
+ const old=g.load();delete old.ve;r=g.importCode(g.exportCode(old));assert.equal(r.state.ve,1000);
+ const g2=loadGame({'ghbt-save-v3':JSON.stringify(old)});assert.equal(g2.load().ve,1000);
+});

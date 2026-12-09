@@ -134,6 +134,7 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 @media (prefers-reduced-motion:reduce){.tut-hl{animation:none}}
 .vol{display:flex;align-items:center;gap:6px;font-weight:700}.vol input{width:110px;accent-color:var(--gold)}
 @media(orientation:landscape) and (max-height:520px){.wrap{padding-top:6px}header{margin-bottom:6px}h1{font-size:22px;margin:0}.screen{width:min(calc(100% - 16px),calc((100svh - 74px)*16/9));margin:4px auto 14px}}
+.ve{border:3px solid #000;background:#3a2c18;color:var(--paper);padding:8px 10px;margin:8px 0}.ve .row{margin-top:6px}
 </style>
 </head>
 <body>
@@ -436,7 +437,7 @@ function pickArt(boost){const r=Math.random(),rr=r<boost?2:r<.38?1:0,pool=ARTS.f
 function fresh(){const o={tieuho:newHero(),luckiem:newHero(),dinhthao:newHero()};o.tieuho.eq.c1='thaito';o.luckiem.eq.c1='toanchan';o.luckiem.eq.noi='toanchantam';o.dinhthao.eq.c1='nhatduong';
  return{gold:300,gems:300,qi:100,mer:0,mfail:0,cleared:-1,owned:o,team:['tieuho','luckiem',null,null,'dinhthao',null],
   arts:{thaito:{t:1,pg:0},toanchan:{t:1,pg:0},toanchantam:{t:1,pg:0},nhatduong:{t:1,pg:0},kimchung:{t:0,pg:3},ngocphong:{t:0,pg:3},thaothuong:{t:0,pg:3},hoason:{t:0,pg:2}},
-  shop:null,dz:null,idle:Date.now(),snd:true,vm:.5,vs:.8,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu',hard:{},seen:{},rep:0,act:actFresh(),tut:0}}
+  shop:null,dz:null,idle:Date.now(),snd:true,ve:1000,vm:.5,vs:.8,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu',hard:{},seen:{},rep:0,act:actFresh(),tut:0}}
 function migrate(d,ver){const s=fresh();['gold','gems','qi','mer','mfail','cleared','team','idle','snd','auto','spd','dz'].forEach(k=>{if(d[k]!==undefined&&d[k]!==null)s[k]=d[k]});
  if(ver===1)s.qi+=(d.nl||0)*150;const f=fresh();s.owned={};
  for(const id in d.owned){if(!HD[id])continue;const o=d.owned[id];s.owned[id]={...newHero(),lv:o.lv||1,st:o.st||1,sh:o.sh||0,rl:o.rl!==undefined?o.rl:Math.min(4,Math.floor(((o.lv||1)-1)/20))};if(f.owned[id])s.owned[id].eq={...f.owned[id].eq}}
@@ -472,6 +473,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
  if(typeof s.rep!=='number'||!isFinite(s.rep))s.rep=0;s.rep=Math.max(-100,Math.min(100,s.rep));
  {const A=actFresh(),x=d.act&&typeof d.act==='object'?d.act:{};s.act={...A,...x,dq:{...A.dq,...(x.dq||{})},ci:{...A.ci,...(x.ci||{})},wb:{...A.wb,...(x.wb||{})},stat:{...A.stat,...(x.stat||{})},ach:{...(x.ach||{})}};
   if(!(s.act.rank>=1&&s.act.rank<=101))s.act.rank=101;s.act.rank=Math.floor(s.act.rank);s.act.def=Array.from({length:6},(_,i)=>Array.isArray(x.def)&&s.owned[x.def[i]]?x.def[i]:null);s.act.dlog=Array.isArray(x.dlog)?x.dlog.slice(0,10):[]}
+ s.ve=typeof s.ve==='number'&&isFinite(s.ve)?Math.max(0,Math.floor(s.ve)):0;
  for(const k of['vm','vs'])s[k]=typeof s[k]==='number'&&isFinite(s[k])?Math.max(0,Math.min(1,s[k])):fresh()[k];
  if(typeof d.tut!=='number')s.tut=s.cleared>=2?99:0;
  s.combos={};for(const c in d.combos||{})if(CD[c])s.combos[c]=1;
@@ -1446,15 +1448,22 @@ function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleR
  <h3>Bản dự phòng tự động</h3><p class="mut">Mỗi lần mở game và mỗi lần qua ải mới, game tự giữ lại 3 bản gần nhất trong trình duyệt này.</p>
  ${backups().map((b,i)=>`<div class="vslot"><span class="t">${new Date(b.t).toLocaleString('vi-VN')}</span><p>${b.cl>=0?'Đã qua '+stName(b.cl):'Chưa qua ải nào'} · cấp cao nhất ${b.lv}</p><button data-restore="${i}">${restoreArm===i?'Chạm lần nữa để khôi phục':'Khôi phục'}</button></div>`).join('')||'<p class="mut">Chưa có bản dự phòng.</p>'}`}
 function gachaView(){return`<h2>Chiêu mộ</h2><p>Mời hiệp khách gia nhập đội. Tỉ lệ: Lam 70%, Tím 25%, Vàng 5%. Hiệp khách trùng đổi thành <b>10 mảnh hồn</b> để đột phá sao (mỗi sao +1 tư chất, cần cho đột phá cảnh giới).</p>
+ ${S.ve>0?`<div class="ve"><b>Chiêu Mộ Lệnh: ${S.ve}</b> <span class="mut">— mỗi lệnh chiêu mộ 1 lần, không tốn ngọc</span><div class="row">${[1,10,100].map(n=>`<button class="${n===1?'pri':'gold'}" data-vpull="${n}" ${S.ve<n?'disabled':''}>Dùng ${n} lệnh</button>`).join('')}</div></div>`:''}
  <div class="row"><button class="pri" data-pull="1" ${S.gems<100?'disabled':''}>Chiêu mộ 1 lần · 100 ngọc</button><button class="gold" data-pull="10" ${S.gems<900?'disabled':''}>Chiêu mộ 10 lần · 900 ngọc</button></div>
  <p class="mut">Ngọc có được khi vượt ải lần đầu (20 ngọc, trùm 100 ngọc).</p>
- ${pulls.length?`<h3>Vừa chiêu mộ</h3><div class="grid">${pulls.map(p=>heroBtn(p.id,`data-hero="${p.id}"`,'')).join('')}</div><p class="mut">${pulls.map(p=>`${HD[p.id].n}: ${p.dup?'+10 mảnh hồn':'gia nhập mới'}`).join(' · ')}</p>`:''}`}
+ ${pulls.length>10?pullSum():pulls.length?`<h3>Vừa chiêu mộ</h3><div class="grid">${pulls.map(p=>heroBtn(p.id,`data-hero="${p.id}"`,'')).join('')}</div><p class="mut">${pulls.map(p=>`${HD[p.id].n}: ${p.dup?'+10 mảnh hồn':'gia nhập mới'}`).join(' · ')}</p>`:''}`}
+/* Chiêu mộ nhiều lần: gộp kết quả theo người thay vì liệt kê từng lượt */
+function pullSum(){const c={},nw=new Set();for(const p of pulls){c[p.id]=(c[p.id]||0)+1;if(!p.dup)nw.add(p.id)}
+ const ids=Object.keys(c).sort((a,b)=>HD[b].r-HD[a].r||c[b]-c[a]),gold=pulls.filter(p=>HD[p.id].r===2).length;
+ return`<h3>Vừa chiêu mộ ${pulls.length} lần</h3><p>Hiệp khách Vàng: <b>${gold}</b> lượt · Gia nhập mới: <b>${nw.size}</b> người</p>
+ ${nw.size?`<div class="grid">${[...nw].map(id=>heroBtn(id,`data-hero="${id}"`,'')).join('')}</div>`:''}
+ <p class="mut">${ids.map(id=>`${HD[id].n} ×${c[id]}${nw.has(id)?' (mới)':''}`).join(' · ')}</p>`}
 function render(){res();campUnits();
  const tb=document.getElementById('tabs');tb.style.display='flex';panel.style.display='block';
  tb.innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${n}</button>`).join('');
  if(actTick())save();const na=achCheck();if(na.length){save();setTimeout(()=>toast('Thành tựu: '+na.map(x=>`${x.n} (+${x.gem} ngọc)`).join(', ')),300)}
  panel.innerHTML={map:mapView,team:teamView,heroes:heroView,arts:artsView,train:trainView,gacha:gachaView,act:actView}[tab]();helpBtn();tutDo()}
-function pull(n){const cost=n===10?900:100;if(S.gems<cost)return;S.gems-=cost;pulls=[];
+function pull(n,ve){if(ve){if(S.ve<n)return;S.ve-=n}else{const cost=n===10?900:100;if(S.gems<cost)return;S.gems-=cost}pulls=[];
  for(let i=0;i<n;i++){const r=Math.random(),rr=r<.05?2:r<.3?1:0,pool=HEROES.filter(x=>x.r===rr),hh=pool[Math.floor(Math.random()*pool.length)];
   const dup=!!S.owned[hh.id];if(dup)S.owned[hh.id].sh+=10;else S.owned[hh.id]=newHero();pulls.push({id:hh.id,dup})}
  tone(784,.1);setTimeout(()=>tone(1046,.2,'triangle'),120);save();render()}
@@ -1500,6 +1509,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.dz!==undefined){dzStart();return}
  else if(d.dztap!==undefined){dzTap();return}
  else if(d.pull){pull(+d.pull);return}
+ else if(d.vpull){pull(+d.vpull,true);return}
  else if(d.idle!==undefined){const a=claimIdle(),l=Object.entries(a.lv).map(([id,n])=>`${HD[id].n} +${n} cấp`).join(', ');toast(`Thu hoạch ${fmt(a.g)} vàng, ${fmt(a.q)} chân khí${l?' · '+l:''}`);save()}
  else if(d.bq){toggleBq(d.bq);save()}
  else if(d.dzm){if(dzStyles().includes(d.dzm)){S.dzm=d.dzm;save()}}
@@ -1632,7 +1642,7 @@ const HELP={
  heroes:['Hiệp khách','Sinh lực, ngoại công, nội công, thân pháp, độ bền liên quan nhau: thân pháp cao né đòn ngoại công tốt, nội công cao hóa giải đòn nội công.','Thăng cấp tốn vàng; đột phá cảnh giới cần cấp, sao, chân khí và vàng. Mảnh hồn (từ chiêu mộ trùng) để lên sao; 5 sao thì thức tỉnh.','Truyền công: hiệp khách không ra trận trả lại 80% công lực cho người khác.','Trang bị 4 món: vũ khí, áo, giày, ngọc bội; đủ bộ có hiệu ứng.'],
  arts:['Võ công','Chiêu thức tốn nội lực trong trận; nội công và khinh công là bị động.','Mỗi tầng chiêu mạnh thêm 12%; tầng 5 và 10 có hiệu ứng mốc. Cùng môn phái với hiệp khách thì mạnh thêm 30%.','Hợp kích: hai người cùng đội mang hai chiêu tương hợp, hoặc một người mang nội công hợp với chiêu.'],
  train:['Tu luyện','Đả thông huyệt bằng chân khí; huyệt cuối mỗi kinh là xung quan, có thể thất bại. Thất bại liên tiếp có nguy cơ tẩu hỏa nhập ma (−15% thuộc tính 30 phút).','Đả tọa: chạm đúng lúc chấm đỏ trong cung vàng. Học nội công các phái để mở kiểu nhịp mới.','Lò luyện đan dùng dược liệu; đan giúp tăng nội công, hồi máu trong trận, hỗ trợ xung quan.','Bế quan: rời game vẫn tích lũy tối đa 8 giờ; chọn 2 hiệp khách bế quan riêng để lên cấp.'],
- gacha:['Chiêu mộ','Dùng ngọc để mời hiệp khách. Trùng người thì nhận 10 mảnh hồn để lên sao.'],
+ gacha:['Chiêu mộ','Dùng Chiêu Mộ Lệnh (tặng 1000 lệnh lúc bắt đầu) hoặc ngọc để mời hiệp khách. Trùng người thì nhận 10 mảnh hồn để lên sao.'],
  act:['Hoạt động','Điểm danh mỗi ngày, làm 5 nhiệm vụ ngày nhận ngọc.','Luận kiếm: thách đấu đội trên mình tối đa 5 hạng; thưởng theo hạng mỗi ngày; xếp đội phòng thủ để giữ hạng.','Phó bản đổi theo thứ trong tuần; boss thế giới cộng dồn sát thương cả tuần. Lượt đánh hồi theo giờ thực.','Thành tựu cho ngọc và danh hiệu.']};
 function helpBtn(){const h=panel.querySelector('h2');if(h&&HELP[tab]&&!h.querySelector('.hq'))h.insertAdjacentHTML('beforeend',` <button class="hq" data-help="${tab}" aria-label="Giải thích màn hình ${HELP[tab][0]}">?</button>`)}
 function helpShow(k){const H=HELP[k];let d=document.getElementById('help');if(!d){d=document.createElement('div');d.id='help';d.setAttribute('role','dialog');document.body.appendChild(d)}
