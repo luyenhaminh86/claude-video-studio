@@ -72,7 +72,33 @@ const PHC={gh:{rb:'#7a6a50',a:'#c8a070',hat:'straw',hc:'#d8c080'},caibang:{rb:'#
  ngami:{rb:'#e8c8d8',a:'#7a5a8a',hat:'hood',hc:'#6a5a7a'},conlon:{rb:'#2a7a6a',a:'#e0f0e0',hat:'knot',hc:'#e0f0e0'},
  tinhtuc:{rb:'#5a8a2a',a:'#1a2a10',hat:'band',hc:'#a0d050'},bachda:{rb:'#d8d0a8',a:'#8a6a3a',hat:'turban',hc:'#f4f0e4'},
  huyetdao:{rb:'#5a0a0a',a:'#e03a2a',hat:'band',hc:'#e03a2a'},mattong:{rb:'#8a2a1a',a:'#f0b020',hat:'lama',hc:'#f0c020',sash:1}};
-HEROES.forEach(h=>{const c=PHC[h.ph];Object.assign(h,{rb:c.rb,a:c.a,hat:c.hat,hc:c.hc,patch:c.patch,sash:c.sash})});
+/* Nét nhận diện theo nguyên tác: ft = các chi tiết vẽ thêm, ws = binh khí riêng, fc/fc2 = màu chi tiết, ec = màu mắt; có thể đè màu áo/mũ môn phái */
+const LOOKS={
+ thanhphong:{ft:['messy','gourd'],fc2:'#c8903a',h:'#1a1420'},/* Lệnh Hồ Xung: tóc rối, hồ lô rượu bên hông */
+ thienhung:{ft:['brows','stubble'],fc:'#2a1a10',h:'#1a1010',ws:'fist2'},/* Kiều Phong: mày rậm, râu quai nón */
+ vanyen:{hat:'',ft:['longhair','hairpin'],rb:'#cfe8d8',a:'#7ab090',ws:'book',fc:'#e8d8a0'},/* Vương Ngữ Yên: áo xanh nhạt, tóc dài, ôm sách võ học */
+ phiyen:{rb:'#5aa870',a:'#e8f0e0',ws:'flute',w:'#7ae0a0'},/* Trình Anh: áo xanh lục, ống tiêu ngọc */
+ doankhac:{ft:['tassel']},/* Mạc Thanh Cốc: kiếm Võ Đang có tua đỏ */
+ bachtruc:{hat:'',ft:['buns'],rb:'#6ab890',a:'#f0f0e0'},/* Trúc Kiếm: áo lục trúc, búi tóc đôi của tứ thị nữ */
+ thietthu:{ft:['longbeard','brows'],fc:'#f0f0f0'},/* Huyền Nan: cao tăng râu bạc */
+ tieuho:{ft:['sacks','stubble'],fc:'#3a2a1a',fc2:'#a08050'},/* Lỗ Hữu Cước: ăn mày đeo bao bố */
+ luckiem:{ft:['tassel']},/* Doãn Chí Bình */
+ tieulinh:{rb:'#f0b080',a:'#f8e0c0',ft:['bee']},/* Hồng Lăng Ba: áo màu hạnh, ong ngọc */
+ atu:{ft:['lips'],h:'#100c14'},/* Lâm Bình Chi: mặt trắng môi đỏ sau khi luyện Tịch Tà */
+ dinhthao:{hat:'',ft:['longhair','chain'],ec:'#3a7ad0',rb:'#e8e0d0',a:'#c02a1a'},/* Tiểu Chiêu: mắt xanh lai Ba Tư, xích sắt ở chân */
+ thanhnha:{hat:'',ft:['longhair'],ws:'yithien',w:'#e8f0ff'},/* Chu Chỉ Nhược: tóc đen dài, Ỷ Thiên Kiếm */
+ lanhphong:{rb:'#2a2a30',a:'#5a5a60',ws:'saber',w:'#e03a2a',ft:['messy']},/* Địch Vân: Ô Tằm y đen, huyết đao */
+ tangcat:{hat:'bald0',ft:['brows'],fc:'#1a1010'},/* Cưu Ma Trí: quốc sư Thổ Phồn đầu trọc */
+ khinhla:{hat:'',ft:['buns','child'],h:'#1a1420',rb:'#8ad8e0'},/* Thiên Sơn Đồng Lão: dáng trẻ thơ, búi tóc đôi */
+ vanphi:{ft:['mustache'],fc:'#1a1a1a'},/* Hà Thái Xung: ria mép */
+ tumac:{ft:['goatee'],fc:'#1a2a10'},/* Trích Tinh Tử */
+ thietnguu:{rb:'#f4f0e4',a:'#c8a060',ws:'fan',w:'#e8d8b0'},/* Âu Dương Khắc: bạch y, quạt giấy */
+ ngocsuong:{h:'#141018',ft:['longhair','bells'],ws:'ribbon'},/* Tiểu Long Nữ: bạch y, tóc đen dài, dải lụa trắng chuông vàng */
+ minhnguyet:{ws:'stick',w:'#5ad04a',rb:'#f0c8d8',a:'#e8c040'},/* Hoàng Dung: Đả Cẩu Bổng xanh biếc */
+ phukiet:{ft:['dots9','brows','bignose'],fc:'#1a1010'},/* Hư Trúc: chín vết giới ba, mặt mũi thô kệch */
+ tieungu:{ft:['scar','messy']},/* Tiểu Ngư Nhi: vết sẹo chéo trên mặt */
+ daihai:{ft:['sacks','longbeard'],fc:'#e8e8e8',fc2:'#a08050'}};/* Trần Cô Nhạn: lão ăn mày râu bạc */
+HEROES.forEach(h=>{const c=PHC[h.ph];Object.assign(h,{rb:c.rb,a:c.a,hat:c.hat,hc:c.hc,patch:c.patch,sash:c.sash},LOOKS[h.id]||{})});
 const HD=Object.fromEntries(HEROES.map(h=>[h.id,h]));
 /* ---- THIÊN PHÚ riêng (fx ở mức thường; thức tỉnh nhân đôi) ---- */
 const TAL={
@@ -217,14 +243,14 @@ const FOES=[
  {n:'Cẩm y vệ Đông Xưởng',c:'kiem',sk:['diettuyet'],ch:6,h:'#101010',rb:'#8a1a3a',a:'#e0c060',w:'#d0d8e0',g:'m',hat:'crown',hc:'#e0c060'},
  {n:'Nữ đồ Nhật Nguyệt giáo',c:'y',sk:['phieutuyet'],ch:7,h:'#2a0a10',rb:'#5a0a1a',a:'#ff4a4a',w:'#8a2a2a',g:'f',hat:'pin',hc:'#e0c060'}];
 const CH=[
- {n:'Rừng Trúc',sky:['#8fcfc4','#e2f3e4'],hill:'#5d9a6a',hill2:'#3c7650',gr:'#6b8f3a',g2:'#557a2c',deco:'bamboo',boss:{n:'Nhạc Lão Tam',c:'quyen',sk:['thatthuong','thaito'],pas:'kimchung',h:'#1a1010',rb:'#d07a20',a:'#1a1010',w:'#1a1010',g:'m',hat:'band',hc:'#5a3a2a'}},
- {n:'Sơn Trại',sky:['#e8956a','#f7dcb0'],hill:'#9a6a4a',hill2:'#6e4a34',gr:'#a3864f',g2:'#8a6e3e',deco:'fence',boss:{n:'Huyết Đao Lão Tổ',c:'kiem',sk:['tichta','hoason'],pas:'haptinh',h:'#e0e0e0',rb:'#8a1a1a',a:'#2a1a1a',w:'#d0d8e0',g:'m',hat:'lama',hc:'#c03a2a'}},
- {n:'Tuyệt Tình Cốc',sky:['#2a1f48','#6a4a7a'],hill:'#2e2446',hill2:'#1c1730',gr:'#3e3550',g2:'#30283f',deco:'rocks',boss:{n:'Lý Mạc Sầu',c:'cham',sk:['sinhtu','ngocphong'],pas:'ngocnutam',h:'#2a1030',rb:'#6a2a8a',a:'#40d080',w:'#40d080',g:'f',hat:'ribbon',hc:'#c040a0'}},
- {n:'Tuyết Sơn',sky:['#a8c4e4','#eef4fb'],hill:'#e8eef6',hill2:'#a8b8cc',gr:'#dfe8f2',g2:'#c4d2e2',deco:'pine',boss:{n:'Bạch Tự Tại',c:'kiem',sk:['hanbang','thaicuckiem'],pas:'dichcan',h:'#e8f4ff',rb:'#2a4a7a',a:'#a8e0ff',w:'#c8f0ff',g:'m',hat:'crown',hc:'#e0f0ff'}},
- {n:'Giang Nam Thủy Hương',sky:['#f0b8a0','#fbe8d0'],hill:'#7aa890',hill2:'#4a7a6a',gr:'#7a9a5a',g2:'#5f8048',deco:'reeds',boss:{n:'Mộ Dung Phục',c:'quyen',sk:['hanglong','dacau'],pas:'bacminh',h:'#0a1a20',rb:'#1a5a7a',a:'#e8d080',w:'#e8d080',g:'m',hat:'knot',hc:'#e8d080'}},
- {n:'Bạch Đà Sơn',sky:['#f0a050','#fbe0a0'],hill:'#e0b070',hill2:'#c89050',gr:'#e8c888',g2:'#d0a868',deco:'dunes',boss:{n:'Âu Dương Phong',c:'cham',sk:['tamtieu','huthi'],pas:'hoacong',h:'#e0d0b0',rb:'#6a4a1a',a:'#90c050',w:'#c0e080',g:'m',hat:'turban',hc:'#f0ece0'}},
- {n:'Tử Cấm Thành',sky:['#2a3060','#8a7aa0'],hill:'#4a3a5a',hill2:'#2a2040',gr:'#8a8078',g2:'#706860',deco:'palace',boss:{n:'Diệp Cô Thành',c:'kiem',sk:['tichta','luongnghikiem'],pas:'thanhanh',h:'#1a1a20',rb:'#f0f0f8',a:'#f0c840',w:'#f0f0ff',g:'m',hat:'knot',hc:'#f0f0ff'}},
- {n:'Hắc Mộc Nhai',sky:['#200810','#6a1a20'],hill:'#3a1018',hill2:'#24080e',gr:'#4a3030',g2:'#3a2424',deco:'flames',sun:'#ff5a4a',boss:{n:'Đông Phương Bất Bại',c:'quyen',sk:['lucduong','amnhien','hanglong'],pas:'cuuamkinh',h:'#f0f0f0',rb:'#3a0a10',a:'#ff3a3a',w:'#ff8a8a',g:'m',hat:'pin',hc:'#ff3a3a'}}];
+ {n:'Rừng Trúc',sky:['#8fcfc4','#e2f3e4'],hill:'#5d9a6a',hill2:'#3c7650',gr:'#6b8f3a',g2:'#557a2c',deco:'bamboo',boss:{n:'Nhạc Lão Tam',c:'quyen',sk:['thatthuong','thaito'],pas:'kimchung',h:'#1a1010',rb:'#d07a20',a:'#1a1010',w:'#1a1010',g:'m',hat:'band',hc:'#5a3a2a',ws:'scissors',ft:['brows','stubble'],fc:'#1a1010'}},
+ {n:'Sơn Trại',sky:['#e8956a','#f7dcb0'],hill:'#9a6a4a',hill2:'#6e4a34',gr:'#a3864f',g2:'#8a6e3e',deco:'fence',boss:{n:'Huyết Đao Lão Tổ',c:'kiem',sk:['tichta','hoason'],pas:'haptinh',h:'#e0e0e0',rb:'#8a1a1a',a:'#2a1a1a',w:'#d0d8e0',g:'m',hat:'lama',hc:'#c03a2a',ws:'saber',w:'#e03a2a',ft:['longbeard'],fc:'#f0f0f0'}},
+ {n:'Tuyệt Tình Cốc',sky:['#2a1f48','#6a4a7a'],hill:'#2e2446',hill2:'#1c1730',gr:'#3e3550',g2:'#30283f',deco:'rocks',boss:{n:'Lý Mạc Sầu',c:'cham',sk:['sinhtu','ngocphong'],pas:'ngocnutam',h:'#2a1030',rb:'#6a2a8a',a:'#40d080',w:'#40d080',g:'f',hat:'ribbon',hc:'#c040a0',ws:'whisk',w:'#a07040',rb:'#e8b070',a:'#c02a6a',ft:['longhair']}},
+ {n:'Tuyết Sơn',sky:['#a8c4e4','#eef4fb'],hill:'#e8eef6',hill2:'#a8b8cc',gr:'#dfe8f2',g2:'#c4d2e2',deco:'pine',boss:{n:'Bạch Tự Tại',c:'kiem',sk:['hanbang','thaicuckiem'],pas:'dichcan',h:'#e8f4ff',rb:'#2a4a7a',a:'#a8e0ff',w:'#c8f0ff',g:'m',hat:'crown',hc:'#e0f0ff',ft:['longbeard'],fc:'#f0f0f0'}},
+ {n:'Giang Nam Thủy Hương',sky:['#f0b8a0','#fbe8d0'],hill:'#7aa890',hill2:'#4a7a6a',gr:'#7a9a5a',g2:'#5f8048',deco:'reeds',boss:{n:'Mộ Dung Phục',c:'quyen',sk:['hanglong','dacau'],pas:'bacminh',h:'#0a1a20',rb:'#1a5a7a',a:'#e8d080',w:'#e8d080',g:'m',hat:'knot',hc:'#e8d080',ws:'fan',w:'#e8e0c0',rb:'#3a5a7a'}},
+ {n:'Bạch Đà Sơn',sky:['#f0a050','#fbe0a0'],hill:'#e0b070',hill2:'#c89050',gr:'#e8c888',g2:'#d0a868',deco:'dunes',boss:{n:'Âu Dương Phong',c:'cham',sk:['tamtieu','huthi'],pas:'hoacong',h:'#e0d0b0',rb:'#6a4a1a',a:'#90c050',w:'#c0e080',g:'m',hat:'turban',hc:'#f0ece0',ws:'snake',w:'#3a2a1a',fc:'#f0f0f0',ft:['longbeard']}},
+ {n:'Tử Cấm Thành',sky:['#2a3060','#8a7aa0'],hill:'#4a3a5a',hill2:'#2a2040',gr:'#8a8078',g2:'#706860',deco:'palace',boss:{n:'Diệp Cô Thành',c:'kiem',sk:['tichta','luongnghikiem'],pas:'thanhanh',h:'#1a1a20',rb:'#f0f0f8',a:'#f0c840',w:'#f0f0ff',g:'m',hat:'knot',hc:'#f0f0ff',w:'#f0f8ff',ft:['tassel']}},
+ {n:'Hắc Mộc Nhai',sky:['#200810','#6a1a20'],hill:'#3a1018',hill2:'#24080e',gr:'#4a3030',g2:'#3a2424',deco:'flames',sun:'#ff5a4a',boss:{n:'Đông Phương Bất Bại',c:'quyen',sk:['lucduong','amnhien','hanglong'],pas:'cuuamkinh',h:'#f0f0f0',rb:'#3a0a10',a:'#ff3a3a',w:'#ff8a8a',g:'m',hat:'pin',hc:'#ff3a3a',ws:'needle',h:'#141018',ft:['lips','longhair'],rb:'#d02a4a',a:'#ffb0c0'}}];
 /* Cốt truyện: lời mở chương, hội thoại trước trận trùm (b = trùm, a = đội), lời kết sau khi hạ trùm */
 const STORY=[
  {intro:'Làng nhỏ bên rừng trúc bị cướp sạch lương thực. Kẻ cầm đầu là Nhạc Lão Tam, "Hung Thần Ác Sát" trong Tứ Đại Ác Nhân. Vài người trẻ không quen biết nhau quyết định đứng ra.',

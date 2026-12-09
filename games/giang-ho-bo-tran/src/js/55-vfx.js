@@ -1,6 +1,6 @@
 /* ---- HOẠT ẢNH CHIÊU THỨC, CHỚP SÁNG, ÂM THANH, BIỂU TƯỢNG TRẠNG THÁI ----
    Mỗi chiêu có một kiểu hoạt ảnh (VFXM trong 00-data.js). Hiệu ứng sống trong VF, thời gian chạy theo tốc độ trận. */
-let VF=[],FLASH=0,CAST=null,SLOW=0;
+let VF=[],FLASH=0,CAST=null,SLOW=0,GD=[];
 const cen=u=>({x:u.x+u.ox,y:u.y-8*u.sc});
 const px=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
 const lerp=(a,b,k)=>a+(b-a)*k;
@@ -56,10 +56,20 @@ function drawCastFront(){if(!CAST)return;const C=CAST,k=C.t/C.dur,u=C.u,o=cen(u)
  const tx=left?bx+ps+10:bx+bw-ps-10,al=left?'left':'right';
  text(C.n,tx,by+Math.round(bh*.5),11,C.r>=3||C.combo?'#ffd84a':'#ffffff',al);
  text(u.name+(C.ph?' · '+C.ph:''),tx,by+bh-4,7,C.c,al);ctx.globalAlpha=1}
-function tickVfx(ed,rd){if(CAST){CAST.t+=rd===undefined?ed:rd;if(CAST.t>=CAST.dur)CAST=null}VF.forEach(v=>v.t+=ed);VF=VF.filter(v=>v.t<v.dur);FLASH=Math.max(0,FLASH-ed)}
+/* Né: lướt người tránh đòn, để lại tàn ảnh. Đỡ ngoại công: khiên vàng tóe lửa; hóa giải nội công: vòng Thái Cực xanh. */
+function evade(v,u){v.ev=.45;v.evd=(Math.random()<.5?-1:1);note(900,.12,'sine',.02,0,1800);noise(.14,.04,3000,7000,0,2)}
+function guard(v,k){GD.push({u:v,k,t:0});if(k==='ng'){note(1500,.1,'square',.025);note(2200,.15,'triangle',.02,.01);noise(.05,.05,5000,0,0,4)}else{note(330,.35,'sine',.06,0,660);note(495,.3,'sine',.03,.05)}}
+function drawGuard(){GD.forEach(g=>{const u=g.u,o=cen(u),k=g.t/.5,a=1-k,d=u.side==='a'?1:-1,s=u.sc/2;ctx.globalAlpha=Math.max(0,a);
+ if(g.k==='ng'){for(let i=-5;i<=5;i++){const y=o.y+i*2.4*s,x=o.x+d*(9+Math.round(Math.abs(i)*.0))*s+d*(Math.abs(i)>3?-2:0);px(x,y,2,3,i%2?'#ffd84a':'#fff6c0')}
+  for(let i=0;i<6;i++){const an=i*1.1+k*4;px(o.x+d*11*s+Math.cos(an)*k*14,o.y+Math.sin(an)*k*12,2,2,'#ffe080')}}
+ else{const r=(8+k*8)*s;for(let i=0;i<24;i++){const an=i/24*Math.PI*2+k*5;px(o.x+Math.cos(an)*r,o.y+Math.sin(an)*r,2,2,i<12?'#9ad8ff':'#ffffff')}
+  px(o.x-1+Math.cos(k*5)*r/2,o.y-1+Math.sin(k*5)*r/2,3,3,'#ffffff');px(o.x-1-Math.cos(k*5)*r/2,o.y-1-Math.sin(k*5)*r/2,3,3,'#4a9ad0');
+  ctx.globalAlpha=Math.max(0,a*.18);ctx.fillStyle='#9ad8ff';ctx.beginPath();ctx.arc(o.x,o.y,r,0,Math.PI*2);ctx.fill()}
+ ctx.globalAlpha=1})}
+function tickVfx(ed,rd){GD.forEach(g=>g.t+=ed);GD=GD.filter(g=>g.t<.5);if(CAST){CAST.t+=rd===undefined?ed:rd;if(CAST.t>=CAST.dur)CAST=null}VF.forEach(v=>v.t+=ed);VF=VF.filter(v=>v.t<v.dur);FLASH=Math.max(0,FLASH-ed)}
 /* Biểu tượng trạng thái 5×5 trên đầu nhân vật */
 const ICON={poison:['#9be05a','.x...','.xx..','xxxx.','xxxx.','.xx..'],frz:['#a8e0ff','x.x.x','.xxx.','xxxxx','.xxx.','x.x.x'],shield:['#9ad8ff','xxxxx','x...x','x...x','.x.x.','..x..'],
  ctr:['#ffd84a','x...x','.x.x.','..x..','.x.x.','x...x'],stun:['#ffd84a','..x..','.xxx.','xxxxx','.xxx.','..x..'],rage:['#ff4a3a','..x..','.xx..','.xxx.','xxxxx','.xxx.'],combo:['#ff9ad0','x...x','xx.xx','x.x.x','x...x','x...x']};
 function statusIcons(u,x,y){const on=[u.poison&&'poison',u.frz&&'frz',u.stun&&'stun',u.sh>0&&'shield',u.ctrN>0&&'ctr',u.rage&&'rage'].filter(Boolean);
  on.forEach((k,i)=>{const [c,...rows]=ICON[k],ox=Math.round(x-on.length*3.5+i*7);ctx.fillStyle='#000';ctx.fillRect(ox-1,y-1,7,7);rows.forEach((r,j)=>r.split('').forEach((ch,q)=>{if(ch==='x'){ctx.fillStyle=c;ctx.fillRect(ox+q,y+j,1,1)}}))})}
-Object.assign(HOOK,{vfx,sfx,start(){VF=[];FLASH=0;CAST=null;SLOW=0}});
+Object.assign(HOOK,{vfx,sfx,evade,guard,start(){VF=[];FLASH=0;CAST=null;SLOW=0;GD=[]}});

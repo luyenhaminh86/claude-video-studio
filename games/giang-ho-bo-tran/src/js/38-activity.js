@@ -53,7 +53,7 @@ function dunReward(lv){const D=dunToday(),si=dunSi(lv),o={};
  qInc('dun');return o}
 
 /* ===== BOSS THẾ GIỚI ===== mỗi tuần một lượt, sát thương cộng dồn, thưởng theo mốc phần trăm sinh lực */
-const WB={n:'Kim Luân Pháp Vương',hat:'lama',hc:'#f0c020',c:'quyen',sk:['hanglong','capmo'],pas:'dichcan',h:'#2a0a0a',rb:'#5a0a0a',a:'#ffd84a',w:'#ffd84a',g:'m',boss:true,slot:1};
+const WB={n:'Kim Luân Pháp Vương',hat:'lama',hc:'#f0c020',ws:'wheel',c:'quyen',sk:['hanglong','capmo'],pas:'dichcan',h:'#2a0a0a',rb:'#5a0a0a',a:'#ffd84a',w:'#ffd84a',g:'m',boss:true,slot:1};
 const WB_HP=60,WB_MS=[1,3,8,15,30,50,75,100];
 function wbSpec(){const si=Math.min(NST-1,S.act.wb.lv+1),f={...WB,p:stageTarget(si)/pow(foeFull({...WB,p:1},si))*.55},st=foeFull(f,si);st.sl=Math.round(st.sl*WB_HP);
  return{kind:'wboss',title:`Boss thế giới · ${WB.n}`,ci:7,limit:45,foes:[{f,st}]}}

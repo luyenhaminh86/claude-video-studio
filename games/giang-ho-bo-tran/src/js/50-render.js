@@ -76,7 +76,8 @@ function deco(d){
  if(d==='pine'){for(let i=0;i<9;i++){const x=i*38+12;if(x>140&&x<180)continue;for(let s=0;s<5;s++){const w=4+s*3;ctx.fillStyle='#2f5a4a';ctx.fillRect(x-w/2,52+s*6,w,6);ctx.fillStyle='#f4f8ff';ctx.fillRect(x-w/2,52+s*6,w,2)}ctx.fillStyle='#5a3a2a';ctx.fillRect(x-1,82,3,2)}}}
 function snow(){ctx.fillStyle='#fff';for(let i=0;i<40;i++){const x=(i*53+T*12)%W,y=(i*37+T*(18+i%5*4))%H;ctx.fillRect(Math.round(x),Math.round(y),1,1)}}
 function drawU(u){const sc=u.sc,w=16*sc;let a=1;if(u.dead){a=Math.max(0,1-Math.max(0,u.dt-.35)*1.6);if(a<=0)return}
- const bob=0,x=Math.round(u.x+u.ox),y=Math.round(u.y+bob);
+ const ev=u.ev>0?Math.sin(Math.min(1,(.45-u.ev)/.45)*Math.PI):0,bob=0,x=Math.round(u.x+u.ox+ev*(u.side==='a'?-8:8)),y=Math.round(u.y+bob+ev*u.evd*7);
+ if(ev>.05&&!u.dead){const gs=spr(u.look,u.mask,0),gw=16*sc;for(let i=1;i<=2;i++){ctx.globalAlpha=a*.28/i;ctx.save();ctx.translate(Math.round(u.x+u.ox+(x-u.x-u.ox)*(1-i*.4)),Math.round(u.y+(y-u.y)*(1-i*.4))-gw);if(u.side==='e')ctx.scale(-1,1);ctx.drawImage(gs.w,-gw/2,0,gw,gw);ctx.restore()}ctx.globalAlpha=a}
  ctx.globalAlpha=a*.3;ctx.fillStyle='#000';ctx.fillRect(x-6*sc,u.y-1,12*sc,2);ctx.globalAlpha=a;
  if(u.sh>0){ctx.globalAlpha=a*(.25+.1*Math.sin(T*6));ctx.fillStyle='#9ad8ff';ctx.fillRect(x-7*sc,y-w-1,14*sc,w+2);ctx.globalAlpha=a}
  const atk=B&&B.act&&B.act.u===u&&B.act.t<B.act.dur*.75,fr=u.dead||u.hk>0?3:atk?2:(Math.floor(T*2.2+u.slot*.7)%2),sp=spr(u.look,u.mask,fr);
@@ -105,7 +106,7 @@ function draw(){ctx.save();if(shake>0)ctx.translate(Math.round((Math.random()-.5
  if(B&&B.act&&B.act.pj&&B.act.t<B.act.dur*.5){const A=B.act,k=A.t/(A.dur*.5);ctx.fillStyle=A.heal?'#7dff9a':A.ty==='nc'?'#b8e8ff':(HD[A.u.id]?HD[A.u.id].w:'#ddd');
   A.tg.forEach(v=>{const px=A.u.x+(v.x-A.u.x)*k,py=A.u.y-8*A.u.sc+(v.y-A.u.y)*k-Math.sin(k*Math.PI)*12;ctx.fillRect(Math.round(px),Math.round(py),A.heal?2:4,2)})}
  PT.forEach(p=>{ctx.fillStyle=p.col;ctx.fillRect(Math.round(p.x),Math.round(p.y),2,2)});
- if(B)drawVfx();
+ if(B){drawVfx();drawGuard()}
  FL.forEach(f=>{ctx.globalAlpha=Math.max(0,Math.min(1,2-f.t*2));text(f.txt,f.x,Math.round(f.y-f.t*18),f.big?10:8,f.col);ctx.globalAlpha=1});
  if(sc)weather(sc[2]);else if(ci===3)snow();if(B)drawCastFront();ctx.restore();
  if(B){const hy=Math.round(4+8*TXS);text(B.title,6,hy,8,'#fff6d8','left');text(`${Math.max(0,Math.ceil(B.limit-B.time))}s`,W-6,hy,8,'#fff6d8','right');
