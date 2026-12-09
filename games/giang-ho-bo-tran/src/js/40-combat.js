@@ -1,5 +1,5 @@
 /* ---- BATTLE ENGINE (không phụ thuộc DOM; giao diện gắn hiệu ứng qua HOOK) ---- */
-const HOOK={float(){},burst(){},tone(){},shake(){},say(){},vfx(){},sfx(){},start(){}};
+const HOOK={swing(){},hitS(){},float(){},burst(){},tone(){},shake(){},say(){},vfx(){},sfx(){},start(){}};
 const BATTLE_LIMIT=120;
 function unit(side,slot,st,look,mask,name,cls,boss,id){const col=slot<3?0:1;
  return{...st,side,slot,id,name,cls,boss,look,mask,hp:st.sl,mhp:st.sl,mp:30,sh:0,atb:Math.random()*40+(st.fx.first||0),
@@ -95,12 +95,12 @@ function act(b,u){
  const can=u.sk.filter(s=>u.mp>=s.mp&&(s.ty!=='heal'||hurtAlly.length)&&cOk(s)&&(!save||s.ty==='heal')).sort((a,b2)=>u.boss&&!u.rage?a.mp-b2.mp:b2.mp-a.mp); /* trùm: lúc đầu dùng chiêu nhẹ, khi cuồng nộ tung chiêu mạnh nhất */
  const use=can.length&&(u.side==='e'||b.auto||u.q)?can[0]:null;
  let A;
- if(use){u.mp-=use.mp;u.q=false;u.rec.skill++;HOOK.say(u,use.n+'!');HOOK.sfx(use);if(use.combo){HOOK.float(use.combo,'Hợp kích!','#ff9ad0');use.combo.ox=0;(b.combos=b.combos||{})[use.a]=1;blog(b,`${u.name} cùng ${use.combo.name} thi triển hợp kích ${use.n}!`,u.side)}blog(b,`${u.name} thi triển ${use.n}.`,u.side);
+ if(use){u.mp-=use.mp;u.q=false;u.rec.skill++;HOOK.say(u,use.n+'!');HOOK.sfx(use,u);if(use.combo){HOOK.float(use.combo,'Hợp kích!','#ff9ad0');use.combo.ox=0;(b.combos=b.combos||{})[use.a]=1;blog(b,`${u.name} cùng ${use.combo.name} thi triển hợp kích ${use.n}!`,u.side)}blog(b,`${u.name} thi triển ${use.n}.`,u.side);
   const x=use.x;let pw=use.pw*(1+(u.fx.skillP||0)/100);if(x.lowHp&&u.hp<u.mhp/2)pw*=1+x.lowHp/100;
   const tg=use.tg==='one'?[pickFoe(u,pool,foes)]:use.tg==='row'?pool:use.tg==='all'?foes:use.tg==='rand'?Array.from({length:x.hits||1},()=>rnd(foes)):[hurtAlly.sort((a,c)=>a.hp/a.mhp-c.hp/c.mhp)[0]];
   A={u,t:0,dur:.85,hit:false,tg,pw,ty:use.ty,x,sk:use,heal:use.ty==='heal',pj:use.pj&&!VFXM[use.a],kind:use.pj?'proj':'melee'};HOOK.vfx(u,tg,use)}
  else{const bs=CLS[u.cls].basic,pw=Object.entries(bs.f).reduce((s,[k,v])=>s+v*u[k],0);u.mp=Math.min(100,u.mp+8);
-  A={u,t:0,dur:.55,hit:false,tg:[pickFoe(u,pool,foes)],pw,ty:bs.ty,x:u.fx.bpoi?{poi:u.fx.bpoi}:{},pj:bs.pj,kind:bs.pj?'proj':'melee'}}
+  A={u,t:0,dur:.55,hit:false,tg:[pickFoe(u,pool,foes)],pw,ty:bs.ty,x:u.fx.bpoi?{poi:u.fx.bpoi}:{},pj:bs.pj,kind:bs.pj?'proj':'melee'};HOOK.swing(u)}
  b.act=A}
 function impact(b,A){const u=A.u;if(A.kind==='none')return;
  if(A.heal){A.tg.forEach(v=>{if(!v||v.dead)return;const h=Math.min(v.mhp-v.hp,Math.round(A.pw*(u.tac==='ho'?1.25:1)*(1+(u.fx.healP||0)/100)));v.hp+=h;u.rec.heal+=h;if(A.x.cleanse){v.poison=null;v.stun=false;v.frz=false}HOOK.float(v,'+'+h,'#7dff9a');HOOK.burst(v,'#7dff9a',6);blog(b,`${u.name} hồi ${h} sinh lực cho ${v.name}.`,u.side)});HOOK.tone(990,.12,'triangle');return}
@@ -112,7 +112,7 @@ function impact(b,A){const u=A.u;if(A.kind==='none')return;
  if(x.ctr)u.ctrN=x.ctr+1;
  if(x.self){u.hp=Math.max(1,u.hp-Math.round(u.mhp*x.self/100))}
  if(x.first)u.atb+=x.first;
- HOOK.shake(A.sk?1+(AD[A.sk.a]?AD[A.sk.a].r:2)*.8:.4);if(!A.sk)HOOK.tone(200,.07,'sawtooth')}
+ HOOK.shake(A.sk?1+(AD[A.sk.a]?AD[A.sk.a].r:2)*.8:.4);if(tot||A.heal)HOOK.hitS(u,A)}
 /* Tiến trận đấu thêm dt giây (đã nhân tốc độ). Khi kết thúc đặt b.over={win,timeout}. */
 function step(b,dt){if(b.over)return;b.time+=dt;
  if(b.act){const A=b.act;A.t+=dt;const k=Math.min(1,A.t/A.dur);

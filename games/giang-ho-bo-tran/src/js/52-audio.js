@@ -26,7 +26,20 @@ const SKS={
  seal:r=>{note(220,.4,'sine',.06,0,440);note(330,.3,'triangle',.03,.15)},sorrow:r=>[659,587,523,440].forEach((f,i)=>note(f,.25,'triangle',.035,i*.09)),
  dragon:r=>{note(110,.6,'sawtooth',.06,0,70);noise(.6,.07,300,120,0,.7);note(55,.5,'sine',.1,.1)},seven:r=>{for(let i=0;i<3;i++){note(140,.15,'sawtooth',.05,i*.1,60);noise(.1,.05,500,0,i*.1)}},
  heal:r=>[523,659,784,1047].forEach((f,i)=>note(f,.25,'triangle',.035,i*.07))};
-function sfx(sk){const m=VFXM[sk.a],k=m?m[0]:sk.ty==='heal'?'heal':sk.ty==='nc'?'finger':'fist',r=AD[sk.a]?AD[sk.a].r:CD[sk.a]?3:0;(SKS[k]||SKS.fist)(r);
+/* Âm vũ khí theo môn loại: tiếng vung (sw), tiếng trúng (hit), tiếng hụt (miss) */
+const WSND={
+ kiem:{sw:()=>noise(.13,.05,2200,6000,0,2.5),hit:r=>{note(1250,.14,'square',.022);note(1870,.22,'triangle',.03,.004);note(2490,.12,'sine',.02,.01);noise(.05,.05,6500,0,0,4)}},
+ quyen:{sw:()=>noise(.1,.05,500,1100,0,1.2),hit:r=>{note(150,.16,'sine',.11,0,45);noise(.09,.07,320,0,0,1);note(90,.1,'triangle',.05,.02)}},
+ cham:{sw:()=>{note(2600,.12,'sine',.03,0,1200);noise(.08,.03,7000,0,0,6)},hit:r=>{note(2800,.03,'square',.03);note(3400,.03,'square',.02,.03);noise(.03,.04,5000,0,0,5)}},
+ y:{sw:()=>note(1760,.1,'triangle',.025,0,2200),hit:r=>{note(2093,.08,'sine',.03);note(2637,.12,'sine',.02,.03);noise(.06,.03,3000,0,0,3)}}};
+const wOf=u=>WSND[u&&u.cls]||WSND.quyen;
+function swing(u){wOf(u).sw()}
+function hitS(u,A){const w=wOf(u);w.hit(A&&A.sk?1:0);if(A&&A.sk&&A.sk.ty==='nc')note(220,.2,'sine',.05,.02,110)}
+/* Mỗi chiêu một "câu nhạc" riêng 3 nốt (băm từ mã chiêu) trên nhạc cụ của loại vũ khí người ra chiêu */
+const WINS={kiem:['square',880],quyen:['sawtooth',196],cham:['triangle',1320],y:['sine',660]};
+function motif(sk,u){let h=7;for(const ch of sk.a)h=(h*31+ch.charCodeAt(0))>>>0;const [wv,base]=WINS[u&&u.cls]||WINS.quyen;
+ for(let i=0;i<3;i++){const d=PENTA[(h>>(i*3))%5]+12*((h>>(9+i))&1);note(base*Math.pow(2,d/12),.09,wv,.022,i*.07)}}
+function sfx(sk,u){const m=VFXM[sk.a],k=m?m[0]:sk.ty==='heal'?'heal':sk.ty==='nc'?'finger':'fist',r=AD[sk.a]?AD[sk.a].r:CD[sk.a]?3:0;motif(sk,u);(SKS[k]||SKS.fist)(r);
  if(r>=2){note(70,.4,'sine',.09,.12,40);noise(.35,.05,200,80,.12,.8)}if(CD[sk.a])[523,659,784].forEach((f,i)=>note(f*2,.2,'square',.02,.2+i*.05))}
 /* ---- NHẠC NỀN ---- ngũ cung, bộ lập lịch đọc trước 0,3 giây */
 const PENTA=[0,2,4,7,9];
@@ -48,3 +61,5 @@ function bgmTick(){const A=AC;if(!A||!BM.mode||!S.snd||(S.vm??.5)<=0||A.state!==
 /* Trình duyệt chỉ cho phát âm thanh sau lần chạm đầu tiên */
 document.addEventListener('pointerdown',()=>{const A=audio();if(A&&A.state==='suspended')A.resume()},{capture:true});
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
+
+Object.assign(HOOK,{swing,hitS});
