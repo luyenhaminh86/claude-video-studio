@@ -92,11 +92,11 @@ function mapView(){const ci=Math.floor(selSt/6),c=CH[ci],maxCh=Math.floor(Math.m
  <button class="pri big" ${hd?`data-hgo="${selSt}"`:`data-go="${selSt}"`}>Xuất chiến</button></div>`}
 function teamView(){const ck=S.trp.cur&&TRAN[S.trp.cur]?tranCheck(S.trp.cur,S.team):null,eye=ck?TRAN[S.trp.cur].eye:-1;
  const slot=i=>{const id=S.team[i];return`<button class="slot ${selSlot===i?'sel':''} ${i===eye?'eye':''}" data-slot="${i}">${id?`<img class="pt" alt="" src="${portrait(id)}"><span>${HD[id].n}</span>`:'<span>Trống</span>'}${i===eye?'<i class="eyeb" title="Trận nhãn">◎</i>':''}</button>`};
- const trLine=S.trp.cur&&TRAN[S.trp.cur]?`<p class="mut">Trận pháp: <b>${TRAN[S.trp.cur].n}</b> ${ck.ok?'<span style="color:#2a7a2a">đang hiệu lực</span> · ◎ là trận nhãn':`<span style="color:#b02a1a">chưa đủ điều kiện: ${ck.why}</span>`}</p>`:'';
+ const trLine=S.trp.cur&&TRAN[S.trp.cur]?` · <b>${TRAN[S.trp.cur].n}</b> ${ck.ok?'<span style="color:#2a7a2a">hiệu lực, ◎ trận nhãn</span>':`<span style="color:#b02a1a">chưa đủ điều kiện: ${ck.why}</span>`}`:'';
  const n=S.team.filter(Boolean).length;
  return`<h2>Bố trận</h2>${seg('team',[['form','Đội hình'],['tran','Trận pháp'],['tac','Chiến thuật']],SUB.team)}
- ${SUB.team==='tac'?tacView():SUB.team==='tran'?tranView():`${trLine}<div class="form"><div class="lab">Hàng sau</div><div class="lab">Hàng trước</div>${[0,1,2].map(i=>slot(i+3)+slot(i)).join('')}</div>
- <p class="mut">Lực chiến <b>${fmt(teamPow())}</b> · ${n}/5 người · ${selSlot>=0?'Chạm hiệp khách để đặt vào ô đã chọn; chạm lại ô để gỡ.':'Chạm hiệp khách để thêm/bớt, hoặc chọn ô trước.'}</p>
+ ${SUB.team==='tac'?tacView():SUB.team==='tran'?tranView():`<div class="form"><div class="lab">Hàng sau</div><div class="lab">Hàng trước</div>${[0,1,2].map(i=>slot(i+3)+slot(i)).join('')}</div>
+ <p class="mut">Lực chiến <b>${fmt(teamPow())}</b> · ${n}/5 người${trLine} · ${selSlot>=0?'Chạm hiệp khách để đặt vào ô đã chọn; chạm lại ô để gỡ.':'Chạm hiệp khách để thêm/bớt.'}</p>
  <div class="tiles">${Object.keys(S.owned).sort((a,b)=>S.team.includes(b)-S.team.includes(a)||pow(full(b))-pow(full(a))).map(id=>tile(id,`data-pick="${id}"`,S.team.includes(id)?'on':'')).join('')}</div>`}`}
 const tfx=o=>Object.entries(o).map(([k,v])=>`${TKEY[k]} +${Math.round(v*10)/10}${k==='mpR'?'':'%'}`).join(', ');
 let trSel='';
