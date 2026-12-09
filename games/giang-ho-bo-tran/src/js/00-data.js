@@ -205,4 +205,10 @@ const CH=[
  {n:'Hắc Phong Cốc',sky:['#2a1f48','#6a4a7a'],hill:'#2e2446',hill2:'#1c1730',gr:'#3e3550',g2:'#30283f',deco:'rocks',boss:{n:'Độc Thủ Tà Nương',c:'cham',sk:['sinhtu','ngocphong'],pas:'ngocnutam',h:'#2a1030',rb:'#6a2a8a',a:'#40d080',w:'#40d080',g:'f'}},
  {n:'Tuyết Sơn',sky:['#a8c4e4','#eef4fb'],hill:'#e8eef6',hill2:'#a8b8cc',gr:'#dfe8f2',g2:'#c4d2e2',deco:'pine',boss:{n:'Băng Phách Ma Tôn',c:'kiem',sk:['hanbang','thaicuckiem'],pas:'dichcan',h:'#e8f4ff',rb:'#2a4a7a',a:'#a8e0ff',w:'#c8f0ff',g:'m'}}];
 const NST=CH.length*6;
+/* Kiểu nhịp đả tọa, mở khi lĩnh ngộ nội công của các phái tương ứng */
+const DZSTY={deu:{n:'Đều đặn',ph:null,mul:1,d:'Chấm chạy đều, cung vàng đứng yên.'},
+ nghich:{n:'Nghịch chuyển',ph:['tieudao'],mul:1.15,d:'Mỗi nhịp chấm đổi chiều quay. Chân khí ×1,15.'},
+ tri:{n:'Liệt hỏa',ph:['minhgiao','mattong'],mul:1.3,d:'Trúng nhịp thì chấm tăng tốc rất nhanh. Chân khí ×1,3.'},
+ troi:{n:'Nước chảy',ph:['como','ngami'],mul:1.2,d:'Cung vàng trôi chậm quanh vòng. Chân khí ×1,2.'},
+ song:{n:'Lưỡng nghi',ph:['thieulam','toanchan','hoason','vodang'],mul:1.1,d:'Hai cung đối xứng, cung hẹp hơn. Chân khí ×1,1.'}};
 

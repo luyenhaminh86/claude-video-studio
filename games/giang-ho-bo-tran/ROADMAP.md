@@ -138,9 +138,9 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 **Xong khi:** có vòng lặp thu thập dược liệu → luyện đan → tu luyện.
 
 ### 16. Bế quan và đả tọa nâng cao — S
-- [ ] Chọn hiệp khách bế quan riêng để lấy kinh nghiệm khi offline
-- [ ] Đả tọa có nhiều kiểu nhịp tương ứng các tâm pháp
-- [ ] Thông báo khi tâm cảnh đầy (bản APK)
+- [x] Chọn hiệp khách bế quan riêng để lấy kinh nghiệm khi offline
+- [x] Đả tọa có nhiều kiểu nhịp tương ứng các tâm pháp
+- [x] Thông báo khi tâm cảnh đầy (bản APK)
 
 **Xong khi:** người chơi có lý do quay lại game mỗi ngày.
 

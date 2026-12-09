@@ -32,3 +32,7 @@ File APK nằm ở `android/app/build/outputs/apk/debug/app-debug.apk`.
 - Đổi icon và màn hình chờ: sửa `tools/make-icons.cjs` rồi chạy `node tools/make-icons.cjs`.
 - Bản `debug` chỉ để tự cài. Muốn đưa lên Google Play cần tạo khóa ký (keystore) và build bản `release`.
 - Tiến trình lưu trong bộ nhớ của ứng dụng, tách riêng với trình duyệt. Dùng **Tu luyện → Sao lưu** để chuyển tiến trình giữa trình duyệt và điện thoại.
+
+## Thông báo
+
+Bản APK dùng `@capacitor/local-notifications` để báo khi tâm cảnh đầy 5/5 và khi bế quan đủ 8 giờ. Lần đầu mở game, Android 13 trở lên sẽ hỏi quyền gửi thông báo; nếu từ chối thì game vẫn chạy bình thường, chỉ không có thông báo. Lịch thông báo được hẹn lại mỗi khi bạn rời app.

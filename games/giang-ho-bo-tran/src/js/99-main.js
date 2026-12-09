@@ -17,6 +17,14 @@ function onBack(){if(DZ.on)return toast('Đang đả tọa, hãy hoàn tất 8 n
  if(tab!=='map')return setTab('map');
  twice('Nhấn Back lần nữa để thoát game',()=>CapApp.exitApp())}
 if(CapApp)CapApp.addListener('backButton',onBack);
+/* Thông báo trên điện thoại (bản APK): tâm cảnh đầy 5/5 và bế quan đủ 8 giờ. Hẹn lại mỗi khi rời app. */
+const LN=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+async function schedNotes(){if(!LN)return;try{const p=await LN.checkPermissions();if(p.display!=='granted'&&(await LN.requestPermissions()).display!=='granted')return;
+ await LN.cancel({notifications:[{id:1},{id:2}]});const now=Date.now(),n=dzAvail(),list=[];
+ if(n<5){const at=S.dz.t+(5-n)*12e5;if(at>now+6e4)list.push({id:1,title:'Tâm cảnh đã đầy',body:'Đủ 5 lượt đả tọa — vào vận khí thu chân khí nào!',schedule:{at:new Date(at),allowWhileIdle:true}})}
+ const full=S.idle+8*36e5;if(full>now+6e4)list.push({id:2,title:'Bế quan đủ 8 giờ',body:'Đội đã tích lũy tối đa vàng và chân khí, hãy vào thu hoạch.',schedule:{at:new Date(full),allowWhileIdle:true}});
+ if(list.length)await LN.schedule({notifications:list})}catch(e){}}
+if(CapApp)CapApp.addListener('pause',schedNotes);if(LN)schedNotes();
 fit();render();requestAnimationFrame(loop);
 /* Chế độ nhà phát triển: chỉ bật khi địa chỉ có ?dev — dùng cho kiểm thử tự động và chụp màn hình. */
 if(/[?&]dev\b/.test(location.search))window.GHDEV={get S(){return S},set S(v){S=v},get B(){return B},startBattle,render,save,full,HD,AD,VFXM,rollItem,addItem,autoGear,grantWin,setTab,

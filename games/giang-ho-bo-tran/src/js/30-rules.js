@@ -62,6 +62,13 @@ function breakMer(){if(Math.random()*100<merChance()){S.mer++;S.mfail=0;S.pillB=
  S.mfail++;S.pillB=0;const risk=S.mfail>=2?Math.max(0,(S.mer>=MER12?40:25)-(S.pillG||0)):0;S.pillG=0;
  if(Math.random()*100<risk){S.thn=Date.now()+18e5;return'thn'}return'fail'}
 const idleRate=()=>({g:120+60*(S.cleared+1),q:Math.round(40*Math.pow(1.12,S.cleared+1))});
+/* Thu hoạch bế quan: vàng + chân khí cho kho chung; hiệp khách được chọn bế quan (tối đa 2) nhận thêm công lực bằng 60% số vàng, đổi thành cấp */
+function claimIdle(){const a=idleAmt(),h=Math.min(8,(Date.now()-S.idle)/36e5),lv={};S.gold+=a.g;S.qi+=a.q;S.idle=Date.now();
+ for(const id of S.bq||[]){const o=S.owned[id];if(!o)continue;o.bqx=(o.bqx||0)+Math.floor(h*idleRate().g*.6);const l0=o.lv,cap=REALMS[o.rl].cap;
+  while(o.lv<cap&&o.bqx>=lvCost(o.lv)){o.bqx-=lvCost(o.lv);o.lv++}if(o.lv>=cap)o.bqx=Math.min(o.bqx,lvCost(o.lv)*2);if(o.lv>l0)lv[id]=o.lv-l0}
+ return{...a,lv}}
+const dzStyles=()=>Object.keys(DZSTY).filter(k=>!DZSTY[k].ph||ARTS.some(a=>a.k==='noi'&&DZSTY[k].ph.includes(a.ph)&&S.arts[a.id]&&S.arts[a.id].t));
+function toggleBq(id){S.bq=S.bq||[];const i=S.bq.indexOf(id);if(i>=0){S.bq.splice(i,1);return true}if(S.bq.length>=2||!S.owned[id])return false;S.bq.push(id);return true}
 const idleAmt=()=>{const h=Math.min(8,(Date.now()-S.idle)/36e5),r=idleRate();return{g:Math.floor(h*r.g),q:Math.floor(h*r.q)}};
 function rng(seed){let s=seed*7919+13;return()=>(s=(s*9301+49297)%233280)/233280}
 function rawFoes(si,p){const r=rng(si+3),boss=si%6===5,front=[0,1,2],back=[3,4,5],out=[];

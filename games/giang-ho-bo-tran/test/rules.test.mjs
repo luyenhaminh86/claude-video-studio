@@ -238,3 +238,10 @@ test('đan dược: rơi dược liệu, luyện, dùng, Hộ Tâm Đan trong tr
  assert.ok(g.useHotam(b));assert.ok(u.hp>1);assert.ok(g.useHotam(b));assert.equal(g.useHotam(b),false,'tối đa 2 viên mỗi trận');assert.equal(S.pill.hotam,3);
  const r2=g.importCode(g.exportCode(S));assert.ok(r2.ok);assert.equal(r2.state.pill.hotam,3);assert.equal(r2.state.owned.tieuho.pl.tieuhoan,5);
 });
+
+test('bế quan riêng và kiểu nhịp đả tọa', ()=>{
+ const g=loadGame(),S=g.getS();assert.ok(g.toggleBq('luckiem'));assert.ok(g.toggleBq('dinhthao'));assert.equal(g.toggleBq('tieuho'),false,'tối đa 2');
+ S.idle=Date.now()-8*36e5;const r=g.claimIdle();assert.ok(r.lv.luckiem>=3,'bế quan 8 giờ lên vài cấp');assert.equal(r.lv.tieuho,undefined);
+ assert.ok(g.dzStyles().includes('deu')&&!g.dzStyles().includes('tri'));S.arts.cuuduong={t:1,pg:0};assert.ok(g.dzStyles().includes('tri'));
+ const r2=g.importCode(g.exportCode(S));assert.equal(r2.state.bq.length,2);
+});

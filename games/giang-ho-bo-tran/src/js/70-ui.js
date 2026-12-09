@@ -152,10 +152,14 @@ function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleR
  <h3>Đả tọa vận khí</h3><div class="tw"><canvas id="dz" aria-label="Vòng vận khí"></canvas><div>
  <p>Chấm đỏ chạy quanh vòng. Chạm vào vòng (hoặc nút bên dưới) đúng lúc chấm nằm trong cung vàng để thu chân khí. Trúng liên tiếp tăng 25% mỗi nhịp, nhưng cung hẹp lại và chấm chạy nhanh hơn. Mỗi lượt 8 nhịp.</p>
  <p>Tâm cảnh: <b>${n}/5</b>${n<5?` · hồi 1 lượt sau ${wait} phút`:''} · Mỗi nhịp gốc ${dzBase()} chân khí</p>
+ <p class="mut" style="margin:4px 0">Kiểu nhịp (mở thêm khi lĩnh ngộ nội công các phái):</p><div class="row">${Object.entries(DZSTY).map(([k,v])=>{const on=dzStyles().includes(k);return`<button data-dzm="${k}" class="${S.dzm===k?'gold':''}" ${on&&!DZ.on?'':'disabled'} title="${v.d}">${v.n}${on?'':' 🔒'}</button>`}).join('')}</div>
+ <p class="mut" style="margin:4px 0">${DZSTY[S.dzm]?DZSTY[S.dzm].d:''}</p>
  <div class="row">${DZ.on?'<button class="pri" data-dztap>Vận khí!</button>':`<button class="pri" data-dz ${n<1?'disabled':''}>Đả tọa</button>`}</div></div></div>
  ${alchemyView()}
  <h3>Bế quan</h3><p>Khi bạn rời game, đội vẫn tích lũy: <b>${fmt(ir.g)} vàng</b> và <b>${fmt(ir.q)} chân khí</b> mỗi giờ, tối đa 8 giờ.</p>
- <button class="gold" data-idle ${ia.g<1?'disabled':''}>Thu hoạch ${fmt(ia.g)} vàng, ${fmt(ia.q)} chân khí</button>
+ <p class="mut">Chọn tối đa 2 hiệp khách bế quan riêng: khi thu hoạch, mỗi người nhận thêm công lực bằng 60% số vàng bế quan, tự đổi thành cấp (đến giới hạn cảnh giới).</p>
+ <div class="row">${Object.keys(S.owned).map(id=>{const on=(S.bq||[]).includes(id),o=S.owned[id];return`<button data-bq="${id}" class="${on?'gold':''}" ${!on&&(S.bq||[]).length>=2?'disabled':''}>${on?'✓ ':''}${HD[id].n} · cấp ${o.lv}/${REALMS[o.rl].cap}</button>`}).join('')}</div>
+ <button class="gold" data-idle ${ia.g<1?'disabled':''} style="margin-top:8px">Thu hoạch ${fmt(ia.g)} vàng, ${fmt(ia.q)} chân khí</button>
  <h3>Cài đặt</h3><div class="row"><button data-snd>Âm thanh: ${S.snd?'Bật':'Tắt'}</button><button data-reset>${resetArm?'Chạm lần nữa để xóa hết':'Chơi lại từ đầu'}</button></div>
  <h3>Sao lưu tiến trình</h3><p class="mut">Tiến trình chỉ nằm trong trình duyệt này. Xuất mã lưu để chuyển sang máy khác (ví dụ từ máy tính sang điện thoại), hoặc cất đi phòng khi mất dữ liệu.</p>
  <div class="row"><button class="gold" data-exp>Xuất mã lưu</button>${expCode?'<button data-copy>Sao chép mã</button>':''}</div>
@@ -212,7 +216,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.dz!==undefined){dzStart();return}
  else if(d.dztap!==undefined){dzTap();return}
  else if(d.pull){pull(+d.pull);return}
- else if(d.idle!==undefined){const a=idleAmt();S.gold+=a.g;S.qi+=a.q;S.idle=Date.now();toast(`Thu hoạch ${fmt(a.g)} vàng, ${fmt(a.q)} chân khí`);save()}
+ else if(d.idle!==undefined){const a=claimIdle(),l=Object.entries(a.lv).map(([id,n])=>`${HD[id].n} +${n} cấp`).join(', ');toast(`Thu hoạch ${fmt(a.g)} vàng, ${fmt(a.q)} chân khí${l?' · '+l:''}`);save()}
+ else if(d.bq){toggleBq(d.bq);save()}
+ else if(d.dzm){if(dzStyles().includes(d.dzm)){S.dzm=d.dzm;save()}}
  else if(d.snd!==undefined){S.snd=!S.snd;save()}
  else if(d.exp!==undefined){expCode=exportCode(S)}
  else if(d.copy!==undefined){const t=document.getElementById('expc');try{navigator.clipboard.writeText(expCode).then(()=>toast('Đã sao chép mã lưu'),()=>{t.select();toast('Hãy giữ vào ô mã và chọn Sao chép')})}catch(e){t.select();toast('Hãy giữ vào ô mã và chọn Sao chép')}return}

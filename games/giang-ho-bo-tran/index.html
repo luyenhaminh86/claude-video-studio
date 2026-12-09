@@ -337,6 +337,12 @@ const CH=[
  {n:'Hắc Phong Cốc',sky:['#2a1f48','#6a4a7a'],hill:'#2e2446',hill2:'#1c1730',gr:'#3e3550',g2:'#30283f',deco:'rocks',boss:{n:'Độc Thủ Tà Nương',c:'cham',sk:['sinhtu','ngocphong'],pas:'ngocnutam',h:'#2a1030',rb:'#6a2a8a',a:'#40d080',w:'#40d080',g:'f'}},
  {n:'Tuyết Sơn',sky:['#a8c4e4','#eef4fb'],hill:'#e8eef6',hill2:'#a8b8cc',gr:'#dfe8f2',g2:'#c4d2e2',deco:'pine',boss:{n:'Băng Phách Ma Tôn',c:'kiem',sk:['hanbang','thaicuckiem'],pas:'dichcan',h:'#e8f4ff',rb:'#2a4a7a',a:'#a8e0ff',w:'#c8f0ff',g:'m'}}];
 const NST=CH.length*6;
+/* Kiểu nhịp đả tọa, mở khi lĩnh ngộ nội công của các phái tương ứng */
+const DZSTY={deu:{n:'Đều đặn',ph:null,mul:1,d:'Chấm chạy đều, cung vàng đứng yên.'},
+ nghich:{n:'Nghịch chuyển',ph:['tieudao'],mul:1.15,d:'Mỗi nhịp chấm đổi chiều quay. Chân khí ×1,15.'},
+ tri:{n:'Liệt hỏa',ph:['minhgiao','mattong'],mul:1.3,d:'Trúng nhịp thì chấm tăng tốc rất nhanh. Chân khí ×1,3.'},
+ troi:{n:'Nước chảy',ph:['como','ngami'],mul:1.2,d:'Cung vàng trôi chậm quanh vòng. Chân khí ×1,2.'},
+ song:{n:'Lưỡng nghi',ph:['thieulam','toanchan','hoason','vodang'],mul:1.1,d:'Hai cung đối xứng, cung hẹp hơn. Chân khí ×1,1.'}};
 /* ---- SPRITES ---- */
 /* Chibi 16×16: đầu to (8 hàng), thân ngắn. k viền, h tóc, s da, e mắt, r áo, a điểm nhấn, f quần, w vũ khí */
 const BASE=["....kkkkkkkk....","...khhhhhhhhk...","..khhhhhhhhhhk..","..khhhhhhhhhhk..","..khhsssssshhk..","..khssesssesshk.","..kssssssssssk..","...kksssssskk...",
@@ -376,7 +382,7 @@ function pickArt(boost){const r=Math.random(),rr=r<boost?2:r<.38?1:0,pool=ARTS.f
 function fresh(){const o={tieuho:newHero(),luckiem:newHero(),dinhthao:newHero()};o.tieuho.eq.c1='thaito';o.luckiem.eq.c1='toanchan';o.luckiem.eq.noi='toanchantam';o.dinhthao.eq.c1='nhatduong';
  return{gold:300,gems:300,qi:100,mer:0,mfail:0,cleared:-1,owned:o,team:['tieuho','luckiem',null,null,'dinhthao',null],
   arts:{thaito:{t:1,pg:0},toanchan:{t:1,pg:0},toanchantam:{t:1,pg:0},nhatduong:{t:1,pg:0},kimchung:{t:0,pg:3},ngocphong:{t:0,pg:3},thaothuong:{t:0,pg:3},hoason:{t:0,pg:2}},
-  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0}}
+  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu'}}
 function migrate(d,ver){const s=fresh();['gold','gems','qi','mer','mfail','cleared','team','idle','snd','auto','spd','dz'].forEach(k=>{if(d[k]!==undefined&&d[k]!==null)s[k]=d[k]});
  if(ver===1)s.qi+=(d.nl||0)*150;const f=fresh();s.owned={};
  for(const id in d.owned){if(!HD[id])continue;const o=d.owned[id];s.owned[id]={...newHero(),lv:o.lv||1,st:o.st||1,sh:o.sh||0,rl:o.rl!==undefined?o.rl:Math.min(4,Math.floor(((o.lv||1)-1)/20))};if(f.owned[id])s.owned[id].eq={...f.owned[id].eq}}
@@ -407,6 +413,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
  s.mer=Math.max(0,Math.min(MERN,Math.floor(s.mer)));if(typeof s.thn!=='number')s.thn=0;
  s.herb={lc:0,ns:0,tl:0};for(const k in s.herb){const v=(d.herb||{})[k];if(typeof v==='number'&&v>=0)s.herb[k]=Math.floor(v)}
  s.pill={};for(const k in d.pill||{})if(PILL[k]&&d.pill[k]>0)s.pill[k]=Math.floor(d.pill[k]);if(s.lo&&!PILL[s.lo.p])s.lo=null;
+ s.bq=Array.isArray(d.bq)?d.bq.filter(id=>s.owned[id]).slice(0,2):[];if(typeof s.dzm!=='string')s.dzm='deu';
  s.combos={};for(const c in d.combos||{})if(CD[c])s.combos[c]=1;
  s.team=Array.from({length:6},(_,i)=>s.owned[d.team[i]]?d.team[i]:null);s.shop=null;
  return{ok:true,state:s}}
@@ -484,6 +491,13 @@ function breakMer(){if(Math.random()*100<merChance()){S.mer++;S.mfail=0;S.pillB=
  S.mfail++;S.pillB=0;const risk=S.mfail>=2?Math.max(0,(S.mer>=MER12?40:25)-(S.pillG||0)):0;S.pillG=0;
  if(Math.random()*100<risk){S.thn=Date.now()+18e5;return'thn'}return'fail'}
 const idleRate=()=>({g:120+60*(S.cleared+1),q:Math.round(40*Math.pow(1.12,S.cleared+1))});
+/* Thu hoạch bế quan: vàng + chân khí cho kho chung; hiệp khách được chọn bế quan (tối đa 2) nhận thêm công lực bằng 60% số vàng, đổi thành cấp */
+function claimIdle(){const a=idleAmt(),h=Math.min(8,(Date.now()-S.idle)/36e5),lv={};S.gold+=a.g;S.qi+=a.q;S.idle=Date.now();
+ for(const id of S.bq||[]){const o=S.owned[id];if(!o)continue;o.bqx=(o.bqx||0)+Math.floor(h*idleRate().g*.6);const l0=o.lv,cap=REALMS[o.rl].cap;
+  while(o.lv<cap&&o.bqx>=lvCost(o.lv)){o.bqx-=lvCost(o.lv);o.lv++}if(o.lv>=cap)o.bqx=Math.min(o.bqx,lvCost(o.lv)*2);if(o.lv>l0)lv[id]=o.lv-l0}
+ return{...a,lv}}
+const dzStyles=()=>Object.keys(DZSTY).filter(k=>!DZSTY[k].ph||ARTS.some(a=>a.k==='noi'&&DZSTY[k].ph.includes(a.ph)&&S.arts[a.id]&&S.arts[a.id].t));
+function toggleBq(id){S.bq=S.bq||[];const i=S.bq.indexOf(id);if(i>=0){S.bq.splice(i,1);return true}if(S.bq.length>=2||!S.owned[id])return false;S.bq.push(id);return true}
 const idleAmt=()=>{const h=Math.min(8,(Date.now()-S.idle)/36e5),r=idleRate();return{g:Math.floor(h*r.g),q:Math.floor(h*r.q)}};
 function rng(seed){let s=seed*7919+13;return()=>(s=(s*9301+49297)%233280)/233280}
 function rawFoes(si,p){const r=rng(si+3),boss=si%6===5,front=[0,1,2],back=[3,4,5],out=[];
@@ -882,23 +896,25 @@ function drawMer(){const x=mini('mer',120);if(!x)return;x.fillStyle='#1a1426';x.
   if(k<S.mer){x.globalAlpha=.35;x.fillStyle=MER[m].c;x.fillRect(px-2,py-2,5,5);x.globalAlpha=1;x.fillRect(px-1,py-1,3,3);x.fillStyle='#fff';x.fillRect(px,py,1,1)}
   else if(k===S.mer){x.fillStyle=Math.sin(T*6)>0?'#fff':MER[m].c;x.fillRect(px-2,py-2,5,5)}
   else{x.fillStyle='#000';x.fillRect(px-1,py-1,3,3);x.fillStyle='#4a3e64';x.fillRect(px,py,1,1)}}))}
-const DZ={on:false,a:0,v:2.4,tg:1,w:.8,n:0,c:0,g:0,res:''};
+const DZ={on:false,a:0,v:2.4,tg:1,w:.8,n:0,c:0,g:0,res:'',m:'deu',dir:1};
+const dzDist=(a,t)=>Math.abs(((a-t)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);
+const dzIn=an=>dzDist(an,DZ.tg)<=DZ.w/2||(DZ.m==='song'&&dzDist(an,DZ.tg+Math.PI)<=DZ.w/2);
 function dzAvail(){const now=Date.now();if(!S.dz)S.dz={n:5,t:now};const add=Math.floor((now-S.dz.t)/12e5);if(add>0){S.dz.n=Math.min(5,S.dz.n+add);S.dz.t=S.dz.n>=5?now:S.dz.t+add*12e5}return S.dz.n}
 const dzBase=()=>15+4*(S.cleared+1);
-function dzStart(){if(dzAvail()<1||DZ.on)return;if(S.dz.n>=5)S.dz.t=Date.now();S.dz.n--;Object.assign(DZ,{on:true,a:0,v:2.4,w:.8,n:0,c:0,g:0,res:'',tg:1+Math.random()*4});save();render()}
-function dzTap(){if(!DZ.on)return;let d=Math.abs(((DZ.a-DZ.tg)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);
- if(d<=DZ.w/2){const gn=Math.round(dzBase()*(1+DZ.c*.25));DZ.g+=gn;DZ.c++;DZ.w=Math.max(.28,DZ.w*.88);DZ.v*=1.08;DZ.tg=DZ.a+1.5+Math.random()*3;DZ.res=`+${gn} chân khí`;tone(520+DZ.c*80,.09,'triangle')}
- else{DZ.c=0;DZ.res='Lệch nhịp!';tone(160,.15,'sawtooth')}
+function dzStart(){if(dzAvail()<1||DZ.on)return;if(S.dz.n>=5)S.dz.t=Date.now();S.dz.n--;const m=dzStyles().includes(S.dzm)?S.dzm:'deu';Object.assign(DZ,{on:true,a:0,v:2.4,w:m==='song'?.64:.8,n:0,c:0,g:0,res:'',tg:1+Math.random()*4,m,dir:1});save();render()}
+function dzTap(){if(!DZ.on)return;const tri=DZ.m==='tri';
+ if(dzIn(DZ.a)){const gn=Math.round(dzBase()*(1+DZ.c*.25)*DZSTY[DZ.m].mul);DZ.g+=gn;DZ.c++;DZ.w=Math.max(.28,DZ.w*(tri?.85:.88));DZ.v*=tri?1.15:1.08;if(DZ.m==='nghich')DZ.dir*=-1;DZ.tg=DZ.a+DZ.dir*(1.5+Math.random()*3);DZ.res=`+${gn} chân khí`;tone(520+DZ.c*80,.09,'triangle')}
+ else{DZ.c=0;DZ.res='Lệch nhịp!';if(DZ.m==='nghich')DZ.dir*=-1;tone(160,.15,'sawtooth')}
  if(++DZ.n>=8){DZ.on=false;S.qi+=DZ.g;save();toast(`Đả tọa xong: thu ${fmt(DZ.g)} chân khí`);render()}}
-function drawDz(dt){const x=mini('dz',160);if(!x)return;if(DZ.on)DZ.a+=DZ.v*dt;
+function drawDz(dt){const x=mini('dz',160);if(!x)return;if(DZ.on){DZ.a+=DZ.dir*DZ.v*dt;if(DZ.m==='troi')DZ.tg+=.7*dt}
  x.fillStyle='#1a1426';x.fillRect(0,0,160,160);const cx=80,cy=84,R=58;
- for(let i=0;i<96;i++){const an=i/96*Math.PI*2,d=Math.abs(((an-DZ.tg)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI),inT=DZ.on&&d<=DZ.w/2;
+ for(let i=0;i<96;i++){const an=i/96*Math.PI*2,inT=DZ.on&&dzIn(an);
   x.fillStyle=inT?'#e8b83a':'#3a3050';x.fillRect(Math.round(cx+Math.cos(an)*R)-2,Math.round(cy+Math.sin(an)*R)-2,inT?5:4,inT?5:4)}
  const id=S.team.find(Boolean);if(id)x.drawImage(spr(HD[id]).c,cx-24,cy-30,48,48);
  x.globalAlpha=.25+.1*Math.sin(T*3);x.fillStyle='#7ad0ff';x.fillRect(cx-28,cy+14,56,4);x.globalAlpha=1;
  if(DZ.on){const mx=cx+Math.cos(DZ.a)*R,my=cy+Math.sin(DZ.a)*R;x.fillStyle='#fff';x.fillRect(Math.round(mx)-3,Math.round(my)-3,7,7);x.fillStyle='#c8402e';x.fillRect(Math.round(mx)-1,Math.round(my)-1,3,3)}
  x.font='bold 9px system-ui,sans-serif';x.textAlign='center';x.fillStyle='#f3e6c8';
- x.fillText(DZ.on?`Nhịp ${DZ.n+1}/8 · Liên hoàn ×${DZ.c}`:'Chạm "Đả tọa" để bắt đầu',80,12);if(DZ.res){x.fillStyle=DZ.res[0]==='+'?'#7dff9a':'#ff7a6a';x.fillText(DZ.res,80,154)}}
+ x.fillText(DZ.on?`${DZSTY[DZ.m].n} · Nhịp ${DZ.n+1}/8 · ×${DZ.c}`:'Chạm "Đả tọa" để bắt đầu',80,12);if(DZ.res){x.fillStyle=DZ.res[0]==='+'?'#7dff9a':'#ff7a6a';x.fillText(DZ.res,80,154)}}
 document.addEventListener('pointerdown',e=>{if(e.target.id==='dz'&&DZ.on){e.preventDefault();dzTap()}});
 /* ---- BATTLE UI ---- */
 const bbar=document.getElementById('bbar'),panel=document.getElementById('panel');
@@ -1054,10 +1070,14 @@ function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleR
  <h3>Đả tọa vận khí</h3><div class="tw"><canvas id="dz" aria-label="Vòng vận khí"></canvas><div>
  <p>Chấm đỏ chạy quanh vòng. Chạm vào vòng (hoặc nút bên dưới) đúng lúc chấm nằm trong cung vàng để thu chân khí. Trúng liên tiếp tăng 25% mỗi nhịp, nhưng cung hẹp lại và chấm chạy nhanh hơn. Mỗi lượt 8 nhịp.</p>
  <p>Tâm cảnh: <b>${n}/5</b>${n<5?` · hồi 1 lượt sau ${wait} phút`:''} · Mỗi nhịp gốc ${dzBase()} chân khí</p>
+ <p class="mut" style="margin:4px 0">Kiểu nhịp (mở thêm khi lĩnh ngộ nội công các phái):</p><div class="row">${Object.entries(DZSTY).map(([k,v])=>{const on=dzStyles().includes(k);return`<button data-dzm="${k}" class="${S.dzm===k?'gold':''}" ${on&&!DZ.on?'':'disabled'} title="${v.d}">${v.n}${on?'':' 🔒'}</button>`}).join('')}</div>
+ <p class="mut" style="margin:4px 0">${DZSTY[S.dzm]?DZSTY[S.dzm].d:''}</p>
  <div class="row">${DZ.on?'<button class="pri" data-dztap>Vận khí!</button>':`<button class="pri" data-dz ${n<1?'disabled':''}>Đả tọa</button>`}</div></div></div>
  ${alchemyView()}
  <h3>Bế quan</h3><p>Khi bạn rời game, đội vẫn tích lũy: <b>${fmt(ir.g)} vàng</b> và <b>${fmt(ir.q)} chân khí</b> mỗi giờ, tối đa 8 giờ.</p>
- <button class="gold" data-idle ${ia.g<1?'disabled':''}>Thu hoạch ${fmt(ia.g)} vàng, ${fmt(ia.q)} chân khí</button>
+ <p class="mut">Chọn tối đa 2 hiệp khách bế quan riêng: khi thu hoạch, mỗi người nhận thêm công lực bằng 60% số vàng bế quan, tự đổi thành cấp (đến giới hạn cảnh giới).</p>
+ <div class="row">${Object.keys(S.owned).map(id=>{const on=(S.bq||[]).includes(id),o=S.owned[id];return`<button data-bq="${id}" class="${on?'gold':''}" ${!on&&(S.bq||[]).length>=2?'disabled':''}>${on?'✓ ':''}${HD[id].n} · cấp ${o.lv}/${REALMS[o.rl].cap}</button>`}).join('')}</div>
+ <button class="gold" data-idle ${ia.g<1?'disabled':''} style="margin-top:8px">Thu hoạch ${fmt(ia.g)} vàng, ${fmt(ia.q)} chân khí</button>
  <h3>Cài đặt</h3><div class="row"><button data-snd>Âm thanh: ${S.snd?'Bật':'Tắt'}</button><button data-reset>${resetArm?'Chạm lần nữa để xóa hết':'Chơi lại từ đầu'}</button></div>
  <h3>Sao lưu tiến trình</h3><p class="mut">Tiến trình chỉ nằm trong trình duyệt này. Xuất mã lưu để chuyển sang máy khác (ví dụ từ máy tính sang điện thoại), hoặc cất đi phòng khi mất dữ liệu.</p>
  <div class="row"><button class="gold" data-exp>Xuất mã lưu</button>${expCode?'<button data-copy>Sao chép mã</button>':''}</div>
@@ -1114,7 +1134,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.dz!==undefined){dzStart();return}
  else if(d.dztap!==undefined){dzTap();return}
  else if(d.pull){pull(+d.pull);return}
- else if(d.idle!==undefined){const a=idleAmt();S.gold+=a.g;S.qi+=a.q;S.idle=Date.now();toast(`Thu hoạch ${fmt(a.g)} vàng, ${fmt(a.q)} chân khí`);save()}
+ else if(d.idle!==undefined){const a=claimIdle(),l=Object.entries(a.lv).map(([id,n])=>`${HD[id].n} +${n} cấp`).join(', ');toast(`Thu hoạch ${fmt(a.g)} vàng, ${fmt(a.q)} chân khí${l?' · '+l:''}`);save()}
+ else if(d.bq){toggleBq(d.bq);save()}
+ else if(d.dzm){if(dzStyles().includes(d.dzm)){S.dzm=d.dzm;save()}}
  else if(d.snd!==undefined){S.snd=!S.snd;save()}
  else if(d.exp!==undefined){expCode=exportCode(S)}
  else if(d.copy!==undefined){const t=document.getElementById('expc');try{navigator.clipboard.writeText(expCode).then(()=>toast('Đã sao chép mã lưu'),()=>{t.select();toast('Hãy giữ vào ô mã và chọn Sao chép')})}catch(e){t.select();toast('Hãy giữ vào ô mã và chọn Sao chép')}return}
@@ -1178,6 +1200,14 @@ function onBack(){if(DZ.on)return toast('Đang đả tọa, hãy hoàn tất 8 n
  if(tab!=='map')return setTab('map');
  twice('Nhấn Back lần nữa để thoát game',()=>CapApp.exitApp())}
 if(CapApp)CapApp.addListener('backButton',onBack);
+/* Thông báo trên điện thoại (bản APK): tâm cảnh đầy 5/5 và bế quan đủ 8 giờ. Hẹn lại mỗi khi rời app. */
+const LN=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+async function schedNotes(){if(!LN)return;try{const p=await LN.checkPermissions();if(p.display!=='granted'&&(await LN.requestPermissions()).display!=='granted')return;
+ await LN.cancel({notifications:[{id:1},{id:2}]});const now=Date.now(),n=dzAvail(),list=[];
+ if(n<5){const at=S.dz.t+(5-n)*12e5;if(at>now+6e4)list.push({id:1,title:'Tâm cảnh đã đầy',body:'Đủ 5 lượt đả tọa — vào vận khí thu chân khí nào!',schedule:{at:new Date(at),allowWhileIdle:true}})}
+ const full=S.idle+8*36e5;if(full>now+6e4)list.push({id:2,title:'Bế quan đủ 8 giờ',body:'Đội đã tích lũy tối đa vàng và chân khí, hãy vào thu hoạch.',schedule:{at:new Date(full),allowWhileIdle:true}});
+ if(list.length)await LN.schedule({notifications:list})}catch(e){}}
+if(CapApp)CapApp.addListener('pause',schedNotes);if(LN)schedNotes();
 fit();render();requestAnimationFrame(loop);
 /* Chế độ nhà phát triển: chỉ bật khi địa chỉ có ?dev — dùng cho kiểm thử tự động và chụp màn hình. */
 if(/[?&]dev\b/.test(location.search))window.GHDEV={get S(){return S},set S(v){S=v},get B(){return B},startBattle,render,save,full,HD,AD,VFXM,rollItem,addItem,autoGear,grantWin,setTab,
