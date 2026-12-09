@@ -8,9 +8,9 @@ const addFx=(o,f)=>{for(const k in f)o[k]=(o[k]||0)+f[k];return o};
 const GROW={sl:'cc',db:'cc',ng:'ld',tp:'lm',nc:'nt'},GR0={sl:.06,db:.05,ng:.06,tp:.05,nc:.06};
 function skillOf(aid,t,m,st,cls){const a=AD[aid];return{a:aid,n:a.n,t,mp:a.mp,tg:a.tg,ty:a.ty,x:a.x,pw:Object.entries(a.f).reduce((s,[k,v])=>s+v*st[k],0)*(1+.12*(t-1))*m,pj:a.ty!=='ng'||cls==='cham'||a.tg==='all'||a.tg==='rand'}}
 function full(id){const h=HD[id],o=S.owned[id],ap=apt(id),R=REALMS[o.rl],rm=RAR[h.r].m,L=o.lv-1,b=CLS[h.c].b;
- const pas={},M=merB();['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});
- const nP=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!k.endsWith('P'))),st={cls:h.c,fx:addFx(nP(pas),nP(M)),parts:{}};
- for(const k in b){const base=b[k]*rm,lv=base*(1+L*(GR0[k]+.012*ap[GROW[k]])),wP=pas[k+'P']||0,mP=M[k+'P']||0;st[k]=Math.round(lv*R.m*(1+(wP+mP)/100));st.parts[k]=[base,lv,lv*R.m,wP,mP]}
+ const pas={},M=merB(),G=gearOf(id);['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});
+ const nP=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!k.endsWith('P'))),st={cls:h.c,fx:addFx(addFx(nP(pas),nP(M)),G.fx),parts:{},sets:G.sets};
+ for(const k in b){const base=b[k]*rm,lv=base*(1+L*(GR0[k]+.012*ap[GROW[k]])),wP=pas[k+'P']||0,mP=M[k+'P']||0,gF=G.flat[k]||0,gP=G.P[k+'P']||0;st[k]=Math.round((lv*R.m+gF)*(1+(wP+mP+gP)/100));st.parts[k]=[base,lv,lv*R.m,wP,mP,gF,gP]}
  const rb=1+(o.rl>=3?.1:0)+(o.rl>=4?.1:0);
  st.sk=['c1','c2'].map(s=>o.eq[s]).filter(a=>a&&S.arts[a]&&S.arts[a].t).map(a=>skillOf(a,S.arts[a].t,artMult(a,id)*rb,st,h.c));
  return st}
@@ -60,5 +60,5 @@ const addPg=(aid,n)=>{S.arts[aid]=S.arts[aid]||{t:0,pg:0};S.arts[aid].pg+=n};
 function grantWin(si){const g=stageGold(si),q=stageQi(si),first=si>S.cleared,gem=first?(si%6===5?100:20):(si%6===5?6:2),drops={};
  const n=1+(Math.random()<.35?1:0);for(let i=0;i<n;i++){const a=pickArt(si>=12?.08:.03);drops[a.id]=(drops[a.id]||0)+1}
  if(first&&si%6===5){let a;do a=pickArt(.25);while(a.r<1);drops[a.id]=(drops[a.id]||0)+5}
- for(const a in drops)addPg(a,drops[a]);S.gold+=g;S.qi+=q;S.gems+=gem;if(first)S.cleared=si;return{g,q,gem,first,drops}}
+ for(const a in drops)addPg(a,drops[a]);S.gold+=g;S.qi+=q;S.gems+=gem;const gear=gearDrop(si,first);if(first)S.cleared=si;return{g,q,gem,first,drops,gear}}
 

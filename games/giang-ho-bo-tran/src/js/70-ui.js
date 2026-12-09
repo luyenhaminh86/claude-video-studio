@@ -6,7 +6,7 @@ function startBattle(si){const b=newBattle(si,S.team,S.auto);
  document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
 function battleEnd(){const si=B.si,o=B.over;let msg;
  if(o.win){const r=grantWin(si);if(r.first)backupNow(S);
-  msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>`;
+  msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>${r.gear.length?`<p>Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>${it.set?` (bộ ${GSET[it.set].n})`:''}`).join(', ')}</p>`:''}`;
   tone(523,.1);setTimeout(()=>tone(659,.1),110);setTimeout(()=>tone(784,.25),220)}
  else{msg=`<h2>${o.timeout?'Hết giờ':o.quit?'Rút lui':'Thất bại'}</h2><p>${o.timeout?`Trận đấu kéo dài quá ${BATTLE_LIMIT} giây.`:o.quit?'Đội đã rút khỏi trận.':'Cả đội đã gục ngã.'} Hãy thăng cấp, học chiêu thức mới, đả thông kinh mạch, hoặc xem tab Hiệp khách để biết thuộc tính nào đang thua kém kẻ địch.</p>`;tone(220,.3,'triangle')}
  save();const nx=o.win&&si+1<NST;
@@ -76,7 +76,7 @@ function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
  let pick='';if(eqPick){const k=SLOTS.find(x=>x[0]===eqPick)[2],list=ARTS.filter(a=>a.k===k&&S.arts[a.id]&&S.arts[a.id].t>0&&(k!=='chieu'||a.cls.includes(h.c)));
   pick=`<div class="card"><h3 style="margin-top:0">Chọn ${KIND[k].toLowerCase()} cho ${h.n}</h3>${list.length?`<div class="arts">${list.map(a=>{const ow=owner(a.id);return`<div class="art"><h4 class="r${a.r}">${a.n} · tầng ${S.arts[a.id].t}</h4><p>${phc(a.ph)} ${sect(a.id,id)?'<b>Bản môn ×1.3</b>':''}</p><p class="mut">${artLine(a,id)}</p>${ow&&ow!==id?`<p class="mut">Đang dùng: ${HD[ow].n}</p>`:''}<button data-equip="${a.id}" ${Object.values(o.eq).includes(a.id)?'disabled':''}>${Object.values(o.eq).includes(a.id)?'Đang dùng':'Chọn'}</button></div>`}).join('')}</div>`:`<p>Chưa lĩnh ngộ môn ${KIND[k].toLowerCase()} nào ${k==='chieu'?'hợp với '+CLS[h.c].n.toLowerCase():''}. Thu thập tàn quyển ở Giang hồ hoặc Tàng Kinh Các.</p>`}
   <div class="row" style="margin-top:8px">${o.eq[eqPick]?'<button data-equip="">Tháo ra</button>':''}<button data-eqclose>Đóng</button></div></div>`}
- const pr=k=>{const a=st.parts[k];return`<tr><td>${AN[k]}</td><td>${fmt(a[0])}</td><td>${fmt(a[1])}</td><td>${fmt(a[2])}</td><td>+${a[3].toFixed(1)}%</td><td>+${a[4].toFixed(1)}%</td><td><b>${fmt(st[k])}</b></td></tr>`};
+ const pr=k=>{const a=st.parts[k];return`<tr><td>${AN[k]}</td><td>${fmt(a[0])}</td><td>${fmt(a[1])}</td><td>${fmt(a[2])}</td><td>+${a[3].toFixed(1)}%</td><td>+${a[4].toFixed(1)}%</td><td>+${fmt(a[5])}, +${a[6].toFixed(1)}%</td><td><b>${fmt(st[k])}</b></td></tr>`};
  const ids=HEROES.map(x=>x.id).sort((a,b)=>(!!S.owned[b]-!!S.owned[a]));
  return`<h2>Hiệp khách</h2><div class="card big"><div class="row"><img class="pt" alt="" src="${portrait(id)}"><div><h3 style="margin:0" class="r${h.r}">${h.n}</h3>
  <div>${RAR[h.r].n} · ${CLS[h.c].n} · ${phc(h.ph)} · <span class="stars">${'★'.repeat(o.st)}${'☆'.repeat(5-o.st)}</span></div>
@@ -86,9 +86,10 @@ function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
  <h3>Tương quan với ${stName(selSt)}</h3><p class="mut" style="margin:0">So với thuộc tính trung bình của kẻ địch ở ải đang chọn trong tab Giang hồ.</p>
  <div class="stat">${rel.map(([n,v,d])=>`<div>${n}<b>${v}</b><span class="mut" style="font-size:12px">${d}</span></div>`).join('')}</div>
  ${sp.length?`<p class="mut">Đặc hiệu từ võ công và kinh mạch: ${fxText(st.fx)}</p>`:''}
- <details><summary>Nguồn thuộc tính</summary><div class="scroll"><table><tr><th>Thuộc tính</th><th>Gốc</th><th>Theo cấp</th><th>× Cảnh giới</th><th>Võ công</th><th>Kinh mạch</th><th>Tổng</th></tr>${ATTR.map(a=>pr(a[0])).join('')}</table></div></details>
+ <details><summary>Nguồn thuộc tính</summary><div class="scroll"><table><tr><th>Thuộc tính</th><th>Gốc</th><th>Theo cấp</th><th>× Cảnh giới</th><th>Võ công</th><th>Kinh mạch</th><th>Trang bị</th><th>Tổng</th></tr>${ATTR.map(a=>pr(a[0])).join('')}</table></div></details>
  <h3>Tư chất</h3><p class="mut" style="margin:0">Tư chất quyết định thuộc tính tăng nhanh hay chậm mỗi cấp. Mỗi sao +1 cả bốn tư chất.</p>${APTN.map(([k,n,d])=>`<div class="apt"><b>${n}</b><span class="bar"><i style="width:${Math.min(100,ap[k]*7)}%"></i></span><b>${ap[k]}</b><small>${d}</small></div>`).join('')}
  <h3>Võ học</h3><p class="mut" style="margin:0">Đòn thường: ${bs.ty==='ng'?'ngoại gia':'nội gia'} ${fText(bs.f)} = ${fmt(bpw)} uy lực.${o.rl>=3?` Cảnh giới cao: chiêu thức +${o.rl>=4?20:10}%.`:''}</p><div class="vs">${slots}</div>${pick}
+ ${gearSection(id)}${bagView()}
  <h3>Bồi dưỡng</h3><div class="row"><button class="pri" data-lv="1" ${o.lv>=cap||S.gold<c?'disabled':''}>Thăng cấp · ${fmt(c)} vàng</button><button data-lv="5" ${o.lv>=cap||S.gold<c5?'disabled':''}>+5 cấp · ${fmt(c5)} vàng</button><button class="gold" data-star ${o.st>=5||o.sh<need?'disabled':''}>Đột phá sao</button></div>
  ${NR?`<div class="card"><b>Đột phá cảnh giới: ${R.n} → ${NR.n}</b><p class="mut" style="margin:4px 0">${['Cấp '+cap,'★'+STAR_NEED[o.rl+1],fmt(NR.qi)+' chân khí',fmt(NR.g)+' vàng'].map((t,i)=>`<span style="color:${rReq[i]?'#2a7a2a':'#b02a1a'}">${rReq[i]?'✓':'✗'} ${t}</span>`).join(' · ')}</p>
  <p class="mut" style="margin:4px 0">Thuộc tính ×${NR.m} (hiện ×${R.m}), giới hạn cấp ${NR.cap}${SLOTS.filter(x=>x[3]===o.rl+1).map(x=>`, mở ô ${x[1].toLowerCase()}`).join('')}${o.rl+1>=3?', chiêu thức +10%':''}.</p>
@@ -152,14 +153,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(d.go!==undefined){startBattle(+d.go);return}
  if(d.home!==undefined){B=null;render();return}
  keepScroll(()=>{
- if(d.st){selSt=+d.st}
+ if(gearClick(d)){}
+ else if(d.st){selSt=+d.st}
  else if(d.tac){const [id,t]=d.tac.split(':');if(S.owned[id]&&TAC[t]){S.owned[id].tac=t;save()}}
  else if(d.slot!==undefined){const i=+d.slot;if(selSlot===i&&S.team[i]){S.team[i]=null;selSlot=-1;save()}else selSlot=i}
  else if(d.pick){const id=d.pick,cur=S.team.indexOf(id);let tgt=selSlot;
   if(tgt<0){if(cur>=0){S.team[cur]=null;save();render();return}tgt=[0,1,2,3,4,5].find(i=>!S.team[i]);if(tgt===undefined){toast('Đội đã đủ 5 người.');return}}
   if(!S.team[tgt]&&cur<0&&S.team.filter(Boolean).length>=5){toast('Đội đã đủ 5 người.');return}
   if(cur>=0)S.team[cur]=S.team[tgt];S.team[tgt]=id;selSlot=-1;save()}
- else if(d.hero){selHero=d.hero;tab='heroes';eqPick=null}
+ else if(d.hero){selHero=d.hero;tab='heroes';eqPick=null;gearPick=null}
  else if(d.lv){const o=S.owned[selHero];for(let i=0;i<+d.lv&&o.lv<REALMS[o.rl].cap&&S.gold>=lvCost(o.lv);i++){S.gold-=lvCost(o.lv);o.lv++}tone(700,.08);save()}
  else if(d.star!==undefined){const o=S.owned[selHero];if(o.sh>=starCost(o.st)&&o.st<5){o.sh-=starCost(o.st);o.st++;tone(523,.1);setTimeout(()=>tone(1046,.25,'triangle'),100);toast(`${HD[selHero].n} đạt ${o.st} sao! Tư chất +1`);save()}}
  else if(d.realm!==undefined){const o=S.owned[selHero],NR=REALMS[o.rl+1];if(NR&&realmReq(o).every(Boolean)){S.qi-=NR.qi;S.gold-=NR.g;o.rl++;tone(392,.15,'triangle');setTimeout(()=>tone(784,.3,'triangle'),150);toast(`${HD[selHero].n} đột phá ${NR.n}!`);save()}}

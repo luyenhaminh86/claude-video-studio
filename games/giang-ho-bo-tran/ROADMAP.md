@@ -84,10 +84,10 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 
 ## Giai đoạn 3 — Nhân vật và võ công
 
-### 9. Trang bị — L
-- [ ] 4 ô trang bị: vũ khí, y phục, hài, ngọc bội; mỗi món có phẩm chất và thuộc tính phụ ngẫu nhiên
-- [ ] Rơi từ ải và trùm; cường hóa bằng vàng; phân giải đồ thừa lấy nguyên liệu
-- [ ] Bộ trang bị: mặc đủ món cùng bộ có thêm hiệu ứng
+### 9. Trang bị — L ✅ xong 09/12/2026
+- [x] 4 ô trang bị: vũ khí, y phục, hài, ngọc bội; mỗi món có phẩm chất và thuộc tính phụ ngẫu nhiên
+- [x] Rơi từ ải và trùm; cường hóa bằng vàng; phân giải đồ thừa lấy nguyên liệu
+- [x] Bộ trang bị: mặc đủ món cùng bộ có thêm hiệu ứng
 
 **Xong khi:** trang bị là nguồn sức mạnh thứ ba bên cạnh cấp độ và võ công.
 

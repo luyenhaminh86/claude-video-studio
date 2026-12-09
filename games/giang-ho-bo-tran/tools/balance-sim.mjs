@@ -39,8 +39,13 @@ function playthrough(){
   autoEquip();
   // kinh mạch
   while(S.mer<96&&S.qi>=g.merCost(S.mer)){S.qi-=g.merCost(S.mer);if(S.mer%8===7){if(Math.random()*100<g.merChance()){S.mer++;S.mfail=0}else S.mfail++}else S.mer++}
+  // trang bị: mặc đồ tốt nhất, phân giải đồ Phàm/Lục thừa
+  g.autoGear();for(const it of S.inv.slice())if(it.q<=1&&!Object.values(S.owned).some(o=>Object.values(o.gear||{}).includes(it.u)))g.dismantle(it.u);
   // thăng cấp người thấp nhất
-  for(;;){const ids=team().filter(id=>S.owned[id].lv<g.REALMS[S.owned[id].rl].cap).sort((a,b)=>S.owned[a].lv-S.owned[b].lv);if(!ids.length)break;const o=S.owned[ids[0]],c=g.lvCost(o.lv);if(S.gold<c)break;S.gold-=c;o.lv++}};
+  for(;;){const ids=team().filter(id=>S.owned[id].lv<g.REALMS[S.owned[id].rl].cap).sort((a,b)=>S.owned[a].lv-S.owned[b].lv);if(!ids.length)break;const o=S.owned[ids[0]],c=g.lvCost(o.lv);if(S.gold<c)break;S.gold-=c;o.lv++}
+  // vàng thừa (đã kịch cấp) đem cường hóa đồ đang mặc
+  const reserve=Math.max(0,...team().map(id=>{const o=S.owned[id],NR=g.REALMS[o.rl+1];return NR?NR.g*1.2:0}));
+  for(let k=0;k<40&&S.gold>reserve;k++){const ws=team().flatMap(id=>Object.values(S.owned[id].gear||{})).filter(Boolean).map(u=>S.inv.find(x=>x.u===u)).filter(Boolean).sort((a,b)=>a.en-b.en);if(!ws.length||!g.enhance(ws[0].u))break}};
  // Tàng Kinh Các: mỗi lần nghỉ ghé mua tàn quyển bằng vàng (giống công thức shopRoll trong 70-ui.js)
  const shop=()=>{for(let i=0;i<4;i++){const a=g.pickArt(i===3?.5:.06),q=1+Math.floor(Math.random()*3);if(a.r===2)continue;const p=Math.round(q*(80+120*a.r)*(1+Math.max(0,S.cleared)*.08));if(S.gold>=p*2){S.gold-=p;g.addPg(a.id,q)}}};
  const breakTime=()=>{const ir=g.idleRate();S.gold+=2*ir.g;S.qi+=2*ir.q;shop();S.qi+=Math.round(5*8*.6*(15+4*(S.cleared+1))*1.4)};

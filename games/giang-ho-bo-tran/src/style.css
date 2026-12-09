@@ -94,8 +94,12 @@ table.rep td{font-variant-numeric:tabular-nums}table.rep tr.dd td:first-child{op
  nav#tabs button{flex:1 1 0;min-height:54px;padding:4px 2px;font-size:12.5px;line-height:1.15;white-space:normal;box-shadow:inset -2px -2px 0 #0004,inset 2px 2px 0 #fff3}
  #bbar .sk{min-height:52px;flex:1 1 0}#bbar button{min-height:48px}#bbar .row:last-child{flex-wrap:nowrap;gap:6px}#bbar .row:last-child button{flex:1 1 0;padding:4px 6px;font-size:14px;line-height:1.2}
  .panel{box-shadow:4px 4px 0 #000}
+ #toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
 }
 
 /* chiến thuật */
 .tacc{padding:10px}.tacb{gap:6px}.tacb button{min-height:40px;padding:4px 10px;font-size:14px}
 ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
+
+/* trang bị */
+.item{border:3px solid #888;border-left-width:6px;background:#fffdf4;padding:6px 8px;margin:6px 0;font-size:14px}.item .row{margin-top:4px;gap:6px}.item button{min-height:38px;padding:3px 8px;font-size:13px}

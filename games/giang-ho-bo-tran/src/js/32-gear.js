@@ -1,0 +1,49 @@
+/* ---- TRANG BỊ (không phụ thuộc DOM) ----
+   Món đồ: {u: mã riêng, s: ô, q: phẩm 0–4, il: cấp đồ (theo ải rơi ra), m: [thuộc tính chính, giá trị gốc], sub: [[khóa, giá trị]], en: cường hóa, set: bộ} */
+const GSLOT=[['vk','Vũ khí'],['ya','Y phục'],['hai','Hài'],['ngoc','Ngọc bội']];
+const GSN=Object.fromEntries(GSLOT);
+const QUAL=[{n:'Phàm',c:'#8a8a8a',m:1},{n:'Lục',c:'#3a9a4a',m:1.2},{n:'Lam',c:'#3a7ad0',m:1.45},{n:'Tím',c:'#8a4ad0',m:1.75},{n:'Cam',c:'#e07a1a',m:2.1}];
+/* tên đồ theo ô và phẩm */
+const GNAME={vk:['Thiết kiếm','Thanh Cương kiếm','Huyền Thiết kiếm','Ỷ Thiên kiếm','Đồ Long đao'],ya:['Vải thô','Áo da trâu','Nhuyễn vị giáp','Kim ti giáp','Thiên tằm bảo y'],
+ hai:['Giày cỏ','Giày da hươu','Hài mây xanh','Truy phong hài','Lăng vân hài'],ngoc:['Ngọc thô','Bích ngọc','Hàn ngọc','Huyết ngọc','Thông linh bảo ngọc']};
+/* bộ trang bị: hiệu ứng khi mặc 2 và 4 món cùng bộ */
+const GSET={thanhphong:{n:'Thanh Phong',c:'#8ae0d0',2:{tpP:10},4:{dodge:8,first:10}},kimcuong:{n:'Kim Cương',c:'#e8c050',2:{dbP:12},4:{block:10,res:10}},
+ huyetsat:{n:'Huyết Sát',c:'#d0452a',2:{ngP:10},4:{crit:10,ls:5}},thaiat:{n:'Thái Ất',c:'#8ac0e8',2:{ncP:10},4:{iblock:10,mpR:3}}};
+const SUBK=[['slP',3],['ngP',2.5],['ncP',2.5],['tpP',2.5],['dbP',3],['crit',2],['dodge',1.6],['block',2],['iblock',2],['res',3],['ls',1.2],['mpR',.8]];
+const MAINK=s=>s==='vk'?(Math.random()<.5?'ng':'nc'):s==='ya'?'sl':s==='hai'?'tp':'db';
+const mainBase=(k,il,q)=>(k==='sl'?6:1)*(4+1.6*il)*QUAL[q].m;
+const mainVal=it=>Math.round(it.m[1]*(1+.08*it.en));
+let GID=0;const gid=()=>Date.now().toString(36)+(GID++).toString(36);
+/* Tạo một món đồ ở cấp il (thường là chỉ số ải). q có thể ép trước. */
+function rollItem(il,q,slot){if(q===undefined){const r=Math.random()*100,b=il*1.2;q=r<2+b*.25?4:r<9+b*.6?3:r<28+b?2:r<60?1:0;q=Math.min(4,q)}
+ const s=slot||GSLOT[Math.floor(Math.random()*4)][0],k=MAINK(s),sub=[],pool=SUBK.slice();
+ for(let i=0;i<q;i++){const j=Math.floor(Math.random()*pool.length),[sk,sv]=pool.splice(j,1)[0];sub.push([sk,+(sv*(1+il/20)*(.7+Math.random()*.6)).toFixed(1)])}
+ const set=q>=2&&Math.random()<.35?Object.keys(GSET)[Math.floor(Math.random()*4)]:null;
+ return{u:gid(),s,q,il,m:[k,+mainBase(k,il,q).toFixed(1)],sub,en:0,set}}
+const iname=it=>GNAME[it.s][it.q]+(it.en?` +${it.en}`:'');
+/* Điểm đánh giá một món để so sánh nhanh (gần với lực chiến) */
+const ipow=it=>Math.round(mainVal(it)*(it.m[0]==='sl'?.25:2.1)+it.sub.reduce((a,[k,v])=>a+v*(k.endsWith('P')?6:4),0)+(it.set?10:0));
+const enhCost=it=>({g:Math.round(40*Math.pow(it.en+1,1.7)*(1+it.il*.12)),m:it.en>=5?it.en-3:0});
+const dismantleVal=it=>Math.round((it.q+1)*(it.q+1)*(1+it.en*.5)*(1+it.il/12));
+const rerollCost=it=>({m:4+it.q*4,g:100*(it.q+1)});
+const findItem=u=>S.inv.find(it=>it.u===u);
+const wearer=u=>Object.keys(S.owned).find(id=>Object.values(S.owned[id].gear||{}).includes(u));
+/* Gộp toàn bộ trang bị của một hiệp khách: chỉ số cộng thẳng, % và hiệu ứng (gồm bộ). */
+function gearOf(id){const o=S.owned[id],flat={},P={},fx={},cnt={};
+ for(const [s] of GSLOT){const u=o.gear&&o.gear[s],it=u&&findItem(u);if(!it)continue;
+  flat[it.m[0]]=(flat[it.m[0]]||0)+mainVal(it);it.sub.forEach(([k,v])=>{if(k.endsWith('P'))P[k]=(P[k]||0)+v;else fx[k]=(fx[k]||0)+v});if(it.set)cnt[it.set]=(cnt[it.set]||0)+1}
+ const sets=[];for(const k in cnt){const st=GSET[k];[2,4].forEach(n=>{if(cnt[k]>=n){sets.push([k,n]);for(const [kk,v] of Object.entries(st[n]))(kk.endsWith('P')?P:fx)[kk]=((kk.endsWith('P')?P:fx)[kk]||0)+v}})}
+ return{flat,P,fx,sets,cnt}}
+/* Đồ rơi khi thắng ải: ải thường 35%, trùm chắc chắn 1 món (lần đầu thêm 1 món Tím trở lên). */
+function gearDrop(si,first){const out=[],boss=si%6===5;if(boss||Math.random()<.35)out.push(rollItem(si));if(boss&&first)out.push(rollItem(si,Math.random()<.25?4:3));
+ out.forEach(it=>addItem(it));return out}
+const INV_MAX=80;
+function addItem(it){S.inv.push(it);if(S.inv.length>INV_MAX){/* túi đầy: tự phân giải món yếu nhất không ai mặc */const free=S.inv.filter(x=>!wearer(x.u)).sort((a,b)=>ipow(a)-ipow(b))[0];if(free)dismantle(free.u)}}
+function dismantle(u){const it=findItem(u);if(!it||wearer(u))return 0;const v=dismantleVal(it);S.mat=(S.mat||0)+v;S.inv=S.inv.filter(x=>x.u!==u);return v}
+function equipItem(id,u){const it=findItem(u);if(!it)return;const w=wearer(u);if(w)S.owned[w].gear[it.s]=null;const o=S.owned[id];o.gear=o.gear||{};o.gear[it.s]=u}
+function enhance(u){const it=findItem(u);if(!it||it.en>=15)return false;const c=enhCost(it);if(S.gold<c.g||(S.mat||0)<c.m)return false;S.gold-=c.g;S.mat-=c.m;it.en++;return true}
+function reroll(u){const it=findItem(u);if(!it||!it.q)return false;const c=rerollCost(it);if(S.gold<c.g||(S.mat||0)<c.m)return false;S.gold-=c.g;S.mat-=c.m;
+ const n=rollItem(it.il,it.q,it.s);it.sub=n.sub;return true}
+/* Mặc đồ tốt nhất cho cả đội (dùng cho nút "Tự mặc đồ" và bot mô phỏng). */
+function autoGear(){const team=S.team.filter(Boolean);for(const id of team){const o=S.owned[id];o.gear=o.gear||{};
+ for(const [s] of GSLOT){const cand=S.inv.filter(it=>it.s===s&&(!wearer(it.u)||wearer(it.u)===id||!team.includes(wearer(it.u)))).sort((a,b)=>ipow(b)-ipow(a))[0];if(cand)equipItem(id,cand.u)}}}

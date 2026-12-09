@@ -154,3 +154,24 @@ test('nội công cao hóa giải đòn nội công nhiều hơn, có trần 40%
  const S=g.getS();let ib=0,nc=0;for(let i=0;i<80;i++){const b=g.newBattle(0,S.team,true);b.units.filter(u=>u.side==='e').forEach(u=>u.fx={...u.fx,iblock:100});g.runBattle(b);const r=g.analyze(b);ib+=r.a.iblkd;nc+=r.a.ncAtk}
  assert.ok(nc>20&&ib/nc>.2&&ib/nc<.6,`hóa giải ${ib}/${nc}, trần 40%`);
 });
+
+test('trang bị: rơi đồ, mặc vào tăng thuộc tính, cường hóa, phân giải, bộ', ()=>{
+ const g=loadGame(),S=g.getS();
+ const before=g.full('tieuho').ng,it=g.rollItem(10,3,'vk');it.m=['ng',50];S.inv.push(it);g.equipItem('tieuho',it.u);
+ assert.ok(g.full('tieuho').ng>before+40,'vũ khí cộng ngoại công');
+ S.gold=1e6;S.mat=100;assert.ok(g.enhance(it.u));assert.equal(it.en,1);assert.equal(g.mainVal(it),54);
+ assert.equal(g.dismantle(it.u),0,'đồ đang mặc không phân giải được');
+ const sets=['vk','ya','hai','ngoc'].map(s=>{const x=g.rollItem(5,2,s);x.set='huyetsat';S.inv.push(x);g.equipItem('luckiem',x.u);return x});
+ const G=g.gearOf('luckiem');assert.equal(G.sets.length,2,'đủ 2 và 4 món cùng bộ');assert.ok(G.fx.crit>=10);
+ const free=g.rollItem(3,1,'hai');S.inv.push(free);const m=S.mat;assert.ok(g.dismantle(free.u)>0);assert.ok(S.mat>m);
+});
+
+test('ải trùm luôn rơi trang bị, lần đầu thêm món Tím trở lên', ()=>{
+ const g=loadGame(),S=g.getS();const n=S.inv.length,r=g.grantWin(5);
+ assert.ok(r.gear.length>=2);assert.ok(r.gear.some(it=>it.q>=3));assert.equal(S.inv.length,n+r.gear.length);
+});
+
+test('mã lưu giữ nguyên túi đồ và đồ đang mặc', ()=>{
+ const g=loadGame(),S=g.getS(),it=g.rollItem(4,2,'ya');S.inv.push(it);g.equipItem('tieuho',it.u);
+ const r=g.importCode(g.exportCode(S));assert.ok(r.ok);assert.equal(r.state.owned.tieuho.gear.ya,it.u);assert.equal(r.state.inv.length,1);
+});
