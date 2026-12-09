@@ -90,12 +90,24 @@ function mapView(){const ci=Math.floor(selSt/6),c=CH[ci],maxCh=Math.floor(Math.m
  ${hd?`<p class="mut">${[['Thắng',1],['Không ai gục',2],[`Dưới ${HARD_T} giây`,4]].map(([t,b])=>`<span style="color:${m&b?'#2a7a2a':'#7a6a5a'}">${m&b?'★':'☆'} ${t}</span>`).join(' · ')} · mỗi sao mới 15 ngọc</p>`
   :`<p class="mut">Thưởng: ${fmt(stageGold(selSt))} vàng, ${stageQi(selSt)} chân khí, tàn quyển${selSt>S.cleared?` · lần đầu ${selSt%6===5?'100 ngọc':'20 ngọc'}`:''}</p>`}
  <button class="pri big" ${hd?`data-hgo="${selSt}"`:`data-go="${selSt}"`}>Xuất chiến</button></div>`}
-function teamView(){const slot=i=>{const id=S.team[i];return`<button class="slot ${selSlot===i?'sel':''}" data-slot="${i}">${id?`<img class="pt" alt="" src="${portrait(id)}"><span>${HD[id].n}</span>`:'<span>Trống</span>'}</button>`};
+function teamView(){const ck=S.trp.cur&&TRAN[S.trp.cur]?tranCheck(S.trp.cur,S.team):null,eye=ck?TRAN[S.trp.cur].eye:-1;
+ const slot=i=>{const id=S.team[i];return`<button class="slot ${selSlot===i?'sel':''} ${i===eye?'eye':''}" data-slot="${i}">${id?`<img class="pt" alt="" src="${portrait(id)}"><span>${HD[id].n}</span>`:'<span>Trống</span>'}${i===eye?'<i class="eyeb" title="Trận nhãn">◎</i>':''}</button>`};
+ const trLine=S.trp.cur&&TRAN[S.trp.cur]?`<p class="mut">Trận pháp: <b>${TRAN[S.trp.cur].n}</b> ${ck.ok?'<span style="color:#2a7a2a">đang hiệu lực</span> · ◎ là trận nhãn':`<span style="color:#b02a1a">chưa đủ điều kiện: ${ck.why}</span>`}</p>`:'';
  const n=S.team.filter(Boolean).length;
- return`<h2>Bố trận</h2>${seg('team',[['form','Đội hình'],['tac','Chiến thuật']],SUB.team)}
- ${SUB.team==='tac'?tacView():`<div class="form"><div class="lab">Hàng sau</div><div class="lab">Hàng trước</div>${[0,1,2].map(i=>slot(i+3)+slot(i)).join('')}</div>
+ return`<h2>Bố trận</h2>${seg('team',[['form','Đội hình'],['tran','Trận pháp'],['tac','Chiến thuật']],SUB.team)}
+ ${SUB.team==='tac'?tacView():SUB.team==='tran'?tranView():`${trLine}<div class="form"><div class="lab">Hàng sau</div><div class="lab">Hàng trước</div>${[0,1,2].map(i=>slot(i+3)+slot(i)).join('')}</div>
  <p class="mut">Lực chiến <b>${fmt(teamPow())}</b> · ${n}/5 người · ${selSlot>=0?'Chạm hiệp khách để đặt vào ô đã chọn; chạm lại ô để gỡ.':'Chạm hiệp khách để thêm/bớt, hoặc chọn ô trước.'}</p>
  <div class="tiles">${Object.keys(S.owned).sort((a,b)=>S.team.includes(b)-S.team.includes(a)||pow(full(b))-pow(full(a))).map(id=>tile(id,`data-pick="${id}"`,S.team.includes(id)?'on':'')).join('')}</div>`}`}
+const tfx=o=>Object.entries(o).map(([k,v])=>`${TKEY[k]} +${Math.round(v*10)/10}${k==='mpR'?'':'%'}`).join(', ');
+let trSel='';
+function tranView(){const cur=S.trp.cur;if(!TRAN[trSel])trSel=TRAN[cur]?cur:'tamtai';const k=trSel,T=TRAN[k],op=tranOpen(k),lv=tranLv(k),m=tranMul(lv||1),ck=tranCheck(k,S.team),c=tranCost(k),on=cur===k;
+ const sc=o=>Object.fromEntries(Object.entries(o).map(([a,v])=>[a,v*m]));
+ const chip=([q,X])=>{const ok=tranCheck(q,S.team).ok;return`<button class="trb ${q===k?'sel':''} ${q===cur?'on':''}" data-trv="${q}">${tranOpen(q)?'':'🔒 '}${X.n.replace(' Trận','').replace(' Đại','')}${tranOpen(q)?`<small>${TGIAI[X.g].replace(" giai","")} · c${tranLv(q)}${ok?' ✓':''}</small>`:`<small>${TGIAI[X.g].replace(" giai","")}</small>`}</button>`};
+ return`<div class="card trc ${on?'on':''}"><div class="row sb"><b>${T.n}</b><span class="mut">${TGIAI[T.g]}${op?' · cấp '+lv+'/'+TMAX:''}</span></div>
+ <small>${T.d}</small><small>Cả đội: <b>${tfx(sc(T.b))}</b></small><small>Trận nhãn ◎ ${slotName(T.eye)}: <b>${tfx(sc(T.e))}</b></small>
+ ${op?`<small style="color:${ck.ok?'#2a7a2a':'#b02a1a'}">${ck.ok?'✓ Đội hiện tại bày được trận này':'✗ '+ck.why}</small><div class="row"><button class="${on?'gold':'pri'}" data-trs="${on?'':k}">${on?'Đang dùng · bỏ trận':'Bày trận'}</button>${c?`<button data-tru="${k}" ${S.gold<c?'disabled':''}>Lên cấp · ${fmt(c)}💰</button>`:'<span class="mut">Đã tối đa</span>'}</div>`:`<small class="mut">🔒 ${ck.why}</small>`}</div>
+<div class="trl">${Object.entries(TRAN).map(chip).join('')}</div>
+`}
 function tacView(){const mem=S.team.map((id,slot)=>id&&{id,slot,cls:HD[id].c,ph:HD[id].ph,name:HD[id].n}).filter(Boolean);if(!mem.length)return'<p>Chưa có ai trong đội.</p>';
  const fm=formation(mem);
  return mem.map(m=>{const t=tacOf(m.id),n=fm[m.slot].notes;return`<div class="card tacc"><b>${HD[m.id].n} <span class="mut">· ${m.slot<3?'hàng trước':'hàng sau'}</span></b>
@@ -255,6 +267,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.aall!==undefined){artAll=!artAll}
  else if(d.st){selSt=+d.st;selHd=false}
  else if(d.hst){selSt=+d.hst;selHd=true}
+ else if(d.trv){trSel=d.trv}
+ else if(d.trs!==undefined){tranSet(d.trs);save()}
+ else if(d.tru){if(tranUp(d.tru)){toast(TRAN[d.tru].n+' lên cấp '+tranLv(d.tru));tone(880,.1,'triangle')}save()}
  else if(d.tac){const [id,t]=d.tac.split(':');if(S.owned[id]&&TAC[t]){S.owned[id].tac=t;save()}}
  else if(d.slot!==undefined){const i=+d.slot;if(selSlot===i&&S.team[i]){S.team[i]=null;selSlot=-1;save()}else selSlot=i}
  else if(d.pick){const id=d.pick,cur=S.team.indexOf(id);let tgt=selSlot;

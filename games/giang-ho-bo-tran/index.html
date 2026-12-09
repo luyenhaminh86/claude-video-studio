@@ -237,6 +237,16 @@ body.inb header .hq{display:none}
 .pills{display:flex;flex-direction:column;gap:5px;margin-top:6px}
 .pill{display:flex;gap:8px;align-items:center;border:2px solid #000;background:#fff8e6;padding:5px 8px}.pill>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column}.pill small{font-size:11.5px;line-height:1.25}
 .pill .row{flex-wrap:nowrap;gap:4px}.pill button{min-height:38px!important;padding:2px 10px!important}
+
+/* Trận pháp */
+.slot{position:relative}.slot.eye{box-shadow:inset 0 0 0 2px #c8402e}.eyeb{position:absolute;top:1px;right:3px;font-style:normal;color:#c8402e;font-size:13px}
+.trc{padding:6px 8px;display:flex;flex-direction:column;gap:2px}.trc small{display:block}.trc.on{background:#fff3c8;border-color:#c89a2a}.trc.lock{opacity:.7}
+.trc .row{gap:6px;margin-top:3px}.trc button{min-height:36px;padding:3px 10px}
+.trl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.trb{flex:1 1 30%;min-height:44px;padding:2px 3px;font-size:12px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.trb small{font-size:10.5px;opacity:.8}.trb.sel{background:var(--gold)}.trb.on{box-shadow:inset 0 0 0 2px #2a7a2a}
+.trc .row{flex-wrap:nowrap}.trc .row button{flex:1 1 0;min-height:38px!important;padding:2px 6px;font-size:13.5px}.trc{gap:1px}.trc small{font-size:12.5px;line-height:1.3}
+.trb{min-height:38px!important}
+.trb{flex:1 1 30%;font-size:12px}
 </style>
 </head>
 <body>
@@ -583,7 +593,7 @@ function pickArt(boost){const r=Math.random(),rr=r<boost?2:r<.38?1:0,pool=ARTS.f
 function fresh(){const o={tieuho:newHero(),luckiem:newHero(),dinhthao:newHero()};o.tieuho.eq.c1='thaito';o.luckiem.eq.c1='toanchan';o.luckiem.eq.noi='toanchantam';o.dinhthao.eq.c1='nhatduong';
  return{gold:300,gems:300,qi:100,mer:0,mfail:0,cleared:-1,owned:o,team:['tieuho','luckiem',null,null,'dinhthao',null],
   arts:{thaito:{t:1,pg:0},toanchan:{t:1,pg:0},toanchantam:{t:1,pg:0},nhatduong:{t:1,pg:0},kimchung:{t:0,pg:3},ngocphong:{t:0,pg:3},thaothuong:{t:0,pg:3},hoason:{t:0,pg:2}},
-  shop:null,dz:null,idle:Date.now(),snd:true,ve:1000,vm:.5,vs:.8,diff:1,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu',hard:{},seen:{},rep:0,act:actFresh(),tut:0}}
+  shop:null,dz:null,idle:Date.now(),snd:true,ve:1000,vm:.5,vs:.8,diff:1,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu',hard:{},seen:{},rep:0,act:actFresh(),tut:0,trp:{cur:'tamtai',lv:{}}}}
 function migrate(d,ver){const s=fresh();['gold','gems','qi','mer','mfail','cleared','team','idle','snd','auto','spd','dz'].forEach(k=>{if(d[k]!==undefined&&d[k]!==null)s[k]=d[k]});
  if(ver===1)s.qi+=(d.nl||0)*150;const f=fresh();s.owned={};
  for(const id in d.owned){if(!HD[id])continue;const o=d.owned[id];s.owned[id]={...newHero(),lv:o.lv||1,st:o.st||1,sh:o.sh||0,rl:o.rl!==undefined?o.rl:Math.min(4,Math.floor(((o.lv||1)-1)/20))};if(f.owned[id])s.owned[id].eq={...f.owned[id].eq}}
@@ -621,6 +631,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
   if(!(s.act.rank>=1&&s.act.rank<=101))s.act.rank=101;s.act.rank=Math.floor(s.act.rank);s.act.def=Array.from({length:6},(_,i)=>Array.isArray(x.def)&&s.owned[x.def[i]]?x.def[i]:null);s.act.dlog=Array.isArray(x.dlog)?x.dlog.slice(0,10):[]}
  s.ve=typeof s.ve==='number'&&isFinite(s.ve)?Math.max(0,Math.floor(s.ve)):0;
  s.diff=[0,1,2].includes(s.diff)?s.diff:1;
+ {const t=d.trp&&typeof d.trp==='object'?d.trp:{},lv={};for(const k in TRAN){const v=t.lv&&t.lv[k];if(Number.isInteger(v)&&v>=1)lv[k]=Math.min(TMAX,v)}s.trp={cur:TRAN[t.cur]?t.cur:t.cur===''?'':'tamtai',lv}}
  for(const k of['vm','vs'])s[k]=typeof s[k]==='number'&&isFinite(s[k])?Math.max(0,Math.min(1,s[k])):fresh()[k];
  if(typeof d.tut!=='number')s.tut=s.cleared>=2?99:0;
  s.combos={};for(const c in d.combos||{})if(CD[c])s.combos[c]=1;
@@ -651,8 +662,8 @@ const addFx=(o,f)=>{for(const k in f)o[k]=(o[k]||0)+f[k];return o};
 const GROW={sl:'cc',db:'cc',ng:'ld',tp:'lm',nc:'nt'},GR0={sl:.06,db:.05,ng:.06,tp:.05,nc:.06};
 function skillOf(aid,t,m,st,cls){const a=AD[aid],sk=skill0(a,t,m,st,cls),ms=msOf(a);if(t>=5)applyMod(sk,ms[0]);if(t>=10)applyMod(sk,ms[1]);return sk}
 function skill0(a,t,m,st,cls){const aid=a.id;return{a:aid,n:a.n,t,mp:a.mp,tg:a.tg,ty:a.ty,x:a.x,pw:Object.entries(a.f).reduce((s,[k,v])=>s+v*st[k],0)*(1+.12*(t-1))*m,pj:a.ty!=='ng'||cls==='cham'||a.tg==='all'||a.tg==='rand'}}
-function full(id){const h=HD[id],o=S.owned[id],ap=apt(id),R=REALMS[o.rl],rm=RAR[h.r].m,L=o.lv-1,b=CLS[h.c].b;
- const pas={},M=merB(),G=gearOf(id);['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});addFx(pas,talFx(id,o.aw));addFx(pas,pillStat(o));if(o.aw)for(const k of['sl','ng','nc','tp','db'])pas[k+'P']=(pas[k+'P']||0)+10;
+function full(id,tb){const h=HD[id],o=S.owned[id],ap=apt(id),R=REALMS[o.rl],rm=RAR[h.r].m,L=o.lv-1,b=CLS[h.c].b;
+ const pas=tb?{...tb}:{},M=merB(),G=gearOf(id);['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});addFx(pas,talFx(id,o.aw));addFx(pas,pillStat(o));if(o.aw)for(const k of['sl','ng','nc','tp','db'])pas[k+'P']=(pas[k+'P']||0)+10;
  const nP=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!k.endsWith('P'))),st={cls:h.c,fx:addFx(addFx(nP(pas),nP(M)),G.fx),parts:{},sets:G.sets};
  for(const k in b){const base=b[k]*rm,lv=base*(1+L*(GR0[k]+.012*ap[GROW[k]])),wP=pas[k+'P']||0,mP=M[k+'P']||0,gF=G.flat[k]||0,gP=G.P[k+'P']||0;st[k]=Math.round((lv*R.m+gF)*(1+(wP+mP+gP)/100));st.parts[k]=[base,lv,lv*R.m,wP,mP,gF,gP]}
  const rb=1+(o.rl>=3?.1:0)+(o.rl>=4?.1:0);
@@ -669,7 +680,7 @@ function foeFull(f,si){const b=CLS[f.c].b,bo=!!f.boss,st={cls:f.c,fx:{},parts:{}
  const t=Math.min(10,1+Math.floor(si/4));if(f.pas){const pf=pasFx(f.pas,null,t);for(const k of['sl','ng','nc','tp','db'])if(pf[k+'P'])st[k]=Math.round(st[k]*(1+pf[k+'P']/100));addFx(st.fx,Object.fromEntries(Object.entries(pf).filter(([k])=>!k.endsWith('P'))))}
  st.sk=(f.sk||[]).map(a=>skillOf(a,t,1,st,f.c));return st}
 const pow=s=>Math.round(s.sl*.25+(s.ng+s.nc)*2.2+s.tp*2+s.db*2)*(1+.08*s.sk.length)|0;
-const teamPow=()=>S.team.filter(Boolean).reduce((a,id)=>a+pow(full(id)),0);
+const teamPow=()=>S.team.reduce((a,id,i)=>a+(id?pow(full(id,tranB(i,S.team))):0),0);
 /* tương quan thuộc tính giữa hai bên */
 /* Tương quan giữa hai bên. ty: loại đòn 'ng' (ngoại công) hoặc 'nc' (nội công).
    Thân pháp né đòn ngoại công; đòn nội công là kình lực lan tỏa nên chỉ né được một nửa.
@@ -750,6 +761,45 @@ function grantWin(si){const g=stageGold(si),q=stageQi(si),first=si>S.cleared,gem
  const n=1+(Math.random()<.35?1:0);for(let i=0;i<n;i++){const a=pickArt(si>=12?.08:.03);drops[a.id]=(drops[a.id]||0)+1}
  if(first&&si%6===5){let a;do a=pickArt(.25);while(a.r<1);drops[a.id]=(drops[a.id]||0)+5}
  for(const a in drops)addPg(a,drops[a]);S.gold+=g;S.qi+=q;S.gems+=gem;const gear=gearDrop(si,first),herb=herbDrop(si);if(first)S.cleared=si;return{g,q,gem,first,drops,gear,herb}}
+/* ---- TRẬN PHÁP ----
+   Mỗi trận pháp có bậc (Sơ/Trung/Cao/Tuyệt giai), điều kiện bày trận, cộng chỉ số cho mọi người trong trận
+   và cộng thêm cho người đứng ở "trận nhãn" (ô eye). Mở theo tiến độ ải (un = phải qua ải số un), nâng cấp bằng vàng.
+   Khóa: slP/ngP/ncP/tpP/dbP = % chỉ số; crit, dodge, block, iblock, res = % tỉ lệ; mpR = hồi nội lực; ls = hút máu. */
+const TGIAI=['Sơ giai','Trung giai','Cao giai','Tuyệt giai'];
+const TRAN={
+ tamtai:{n:'Tam Tài Trận',g:0,un:-1,eye:1,need:{min:3},b:{slP:6,dbP:5},e:{dbP:12},d:'Thiên – Địa – Nhân, ba người đứng thành thế chân vạc.'},
+ luongnghi:{n:'Lưỡng Nghi Trận',g:0,un:5,eye:4,need:{min:4,even:1},b:{ngP:5,ncP:5},e:{ncP:12},d:'Âm dương cân bằng: hàng trước và hàng sau phải đông bằng nhau.'},
+ tutuong:{n:'Tứ Tượng Trận',g:1,un:11,eye:0,need:{min:4},b:{tpP:7,dodge:4},e:{crit:10},d:'Thanh Long, Bạch Hổ, Chu Tước, Huyền Vũ trấn bốn phương.'},
+ dacau:{n:'Đả Cẩu Trận',g:1,un:11,eye:0,need:{min:3,ph:'caibang',phn:2},b:{ngP:10,crit:4},e:{ngP:12},d:'Trận pháp trấn bang của Cái Bang: ít nhất 2 đệ tử Cái Bang, trận nhãn phải là người Cái Bang.'},
+ nguhanh:{n:'Ngũ Hành Trận',g:1,un:17,eye:1,need:{min:5},b:{ngP:6,ncP:6,res:6},e:{slP:15},d:'Kim Mộc Thủy Hỏa Thổ tương sinh, cần đủ 5 người.'},
+ lahan:{n:'La Hán Trận',g:2,un:23,eye:1,need:{min:4,ph:'thieulam',phn:1},b:{slP:10,dbP:14,block:6},e:{dbP:15},d:'Đại trận hộ tự của Thiếu Lâm: trận nhãn phải là cao tăng Thiếu Lâm.'},
+ chanvo:{n:'Chân Võ Thất Tiệt Trận',g:2,un:23,eye:4,need:{min:4,ph:'vodang',phn:1},b:{ncP:10,iblock:8,tpP:5},e:{ncP:15,mpR:3},d:'Trương Tam Phong sáng chế cho Võ Đang thất hiệp: trận nhãn phải là đệ tử Võ Đang.'},
+ batquai:{n:'Kỳ Môn Bát Quái Trận',g:2,un:29,eye:4,need:{min:5},b:{tpP:10,dodge:6,crit:5},e:{ncP:15},d:'Kỳ môn độn giáp của Hoàng Dược Sư, địch vào trận như lạc vào mê cung.'},
+ bacdau:{n:'Thiên Cương Bắc Đẩu Trận',g:3,un:35,eye:1,need:{min:5},b:{slP:10,ngP:10,ncP:10,block:5},e:{res:15,slP:10},d:'Tuyệt học của Toàn Chân: bảy người như bảy sao Bắc Đẩu, một người bị đánh cả trận cùng ứng cứu.'},
+ chuthien:{n:'Chu Thiên Tinh Đấu Đại Trận',g:3,un:41,eye:1,need:{min:5},b:{slP:12,ngP:12,ncP:12,tpP:8,dbP:8},e:{crit:10,ls:5},d:'Đại trận tối thượng, vận chuyển chu thiên tinh đấu, chỉ người đã đi hết giang hồ mới bày được.'}};
+const TKEY={slP:'Sinh lực',ngP:'Ngoại công',ncP:'Nội công',tpP:'Thân pháp',dbP:'Độ bền',crit:'Bạo kích',dodge:'Né',block:'Đỡ đòn',iblock:'Hóa giải',res:'Kháng hiệu ứng',mpR:'Hồi nội lực',ls:'Hút máu'};
+const TMAX=5;
+const tranMul=lv=>1+.25*(Math.max(1,lv)-1);
+const tranOpen=k=>S.cleared>=TRAN[k].un;
+const tranLv=k=>tranOpen(k)?Math.max(1,(S.trp&&S.trp.lv[k])||1):0;
+const tranCost=k=>{const lv=tranLv(k);return lv>=TMAX?0:Math.round(3000*(TRAN[k].g+1)*Math.pow(2.4,lv-1))};
+/* Kiểm tra điều kiện bày trận cho đội (mảng 6 ô). Trả về {ok, why} */
+function tranCheck(k,team){const T=TRAN[k],N=T.need,ids=team.map((id,i)=>id&&[id,i]).filter(Boolean);
+ if(!tranOpen(k))return{ok:false,why:`Mở sau khi qua ${stName(T.un)}`};
+ if(ids.length<N.min)return{ok:false,why:`Cần ít nhất ${N.min} người`};
+ if(N.even){const f=ids.filter(([,i])=>i<3).length;if(f*2!==ids.length)return{ok:false,why:'Hàng trước và hàng sau phải đông bằng nhau'}}
+ if(N.ph){const n=ids.filter(([id])=>HD[id].ph===N.ph).length,eid=team[T.eye];
+  if(n<N.phn)return{ok:false,why:`Cần ${N.phn} người ${PHAI[N.ph][0]}`};if(!eid||HD[eid].ph!==N.ph)return{ok:false,why:`Trận nhãn (${slotName(T.eye)}) phải là người ${PHAI[N.ph][0]}`}}
+ return{ok:true,why:''}}
+const slotName=i=>(i<3?'hàng trước ':'hàng sau ')+['trên','giữa','dưới'][i%3];
+/* Chỉ số cộng thêm cho người ở ô slot khi đội team bày trận đang chọn (k mặc định = S.trp.cur) */
+function tranB(slot,team,k){k=k||(S.trp&&S.trp.cur);if(!k||!TRAN[k]||!tranCheck(k,team).ok)return null;const T=TRAN[k],m=tranMul(tranLv(k)),o={};
+ for(const [a,v] of Object.entries(T.b))o[a]=v*m;if(slot===T.eye)for(const [a,v] of Object.entries(T.e))o[a]=(o[a]||0)+v*m;
+ for(const a in o)o[a]=Math.round(o[a]*10)/10;return o}
+function tranSet(k){if(k&&(!TRAN[k]||!tranOpen(k)))return false;S.trp.cur=k||'';return true}
+function tranUp(k){const c=tranCost(k);if(!tranOpen(k)||!c||S.gold<c)return false;S.gold-=c;S.trp.lv[k]=tranLv(k)+1;return true}
+/* Trận pháp tốt nhất đội đang bày được (dùng cho bot cân bằng và gợi ý) */
+function tranBest(team){let best='',bp=0;for(const k in TRAN){if(!tranCheck(k,team).ok)continue;const p=team.reduce((a,id,i)=>a+(id?pow(full(id,tranB(i,team,k))):0),0);if(p>bp){bp=p;best=k}}return best}
 /* ---- TRANG BỊ (không phụ thuộc DOM) ----
    Món đồ: {u: mã riêng, s: ô, q: phẩm 0–4, il: cấp đồ (theo ải rơi ra), m: [thuộc tính chính, giá trị gốc], sub: [[khóa, giá trị]], en: cường hóa, set: bộ} */
 const GSLOT=[['vk','Vũ khí'],['ya','Y phục'],['hai','Hài'],['ngoc','Ngọc bội']];
@@ -1069,7 +1119,7 @@ function pickFoe(u,pool,foes){const rnd=a=>a[Math.floor(Math.random()*a.length)]
    spec (tùy chọn) cho các chế độ khác ải thường: {kind,title,ci,limit,foes:[{f,st}],mul}
    f: hình dáng/tên kẻ địch (có slot, boss); st: thuộc tính đã tính. */
 function newBattle(si,team,auto,spec){const us=[];spec=spec||{};
- team.forEach((id,slot)=>{if(id)us.push(unit('a',slot,full(id),lookOf(id),false,HD[id].n,HD[id].c,false,id))});
+ team.forEach((id,slot)=>{if(id)us.push(unit('a',slot,full(id,spec.noTran?null:tranB(slot,team)),lookOf(id),false,HD[id].n,HD[id].c,false,id))});
  if(!us.length)return null;
  us.forEach(u=>{u.tac=tacOf(u.id);u.ph=HD[u.id].ph});
  const foes=spec.foes||stageFoes(si).map(f=>({f,st:foeFull(f,si)}));
@@ -1559,12 +1609,24 @@ function mapView(){const ci=Math.floor(selSt/6),c=CH[ci],maxCh=Math.floor(Math.m
  ${hd?`<p class="mut">${[['Thắng',1],['Không ai gục',2],[`Dưới ${HARD_T} giây`,4]].map(([t,b])=>`<span style="color:${m&b?'#2a7a2a':'#7a6a5a'}">${m&b?'★':'☆'} ${t}</span>`).join(' · ')} · mỗi sao mới 15 ngọc</p>`
   :`<p class="mut">Thưởng: ${fmt(stageGold(selSt))} vàng, ${stageQi(selSt)} chân khí, tàn quyển${selSt>S.cleared?` · lần đầu ${selSt%6===5?'100 ngọc':'20 ngọc'}`:''}</p>`}
  <button class="pri big" ${hd?`data-hgo="${selSt}"`:`data-go="${selSt}"`}>Xuất chiến</button></div>`}
-function teamView(){const slot=i=>{const id=S.team[i];return`<button class="slot ${selSlot===i?'sel':''}" data-slot="${i}">${id?`<img class="pt" alt="" src="${portrait(id)}"><span>${HD[id].n}</span>`:'<span>Trống</span>'}</button>`};
+function teamView(){const ck=S.trp.cur&&TRAN[S.trp.cur]?tranCheck(S.trp.cur,S.team):null,eye=ck?TRAN[S.trp.cur].eye:-1;
+ const slot=i=>{const id=S.team[i];return`<button class="slot ${selSlot===i?'sel':''} ${i===eye?'eye':''}" data-slot="${i}">${id?`<img class="pt" alt="" src="${portrait(id)}"><span>${HD[id].n}</span>`:'<span>Trống</span>'}${i===eye?'<i class="eyeb" title="Trận nhãn">◎</i>':''}</button>`};
+ const trLine=S.trp.cur&&TRAN[S.trp.cur]?`<p class="mut">Trận pháp: <b>${TRAN[S.trp.cur].n}</b> ${ck.ok?'<span style="color:#2a7a2a">đang hiệu lực</span> · ◎ là trận nhãn':`<span style="color:#b02a1a">chưa đủ điều kiện: ${ck.why}</span>`}</p>`:'';
  const n=S.team.filter(Boolean).length;
- return`<h2>Bố trận</h2>${seg('team',[['form','Đội hình'],['tac','Chiến thuật']],SUB.team)}
- ${SUB.team==='tac'?tacView():`<div class="form"><div class="lab">Hàng sau</div><div class="lab">Hàng trước</div>${[0,1,2].map(i=>slot(i+3)+slot(i)).join('')}</div>
+ return`<h2>Bố trận</h2>${seg('team',[['form','Đội hình'],['tran','Trận pháp'],['tac','Chiến thuật']],SUB.team)}
+ ${SUB.team==='tac'?tacView():SUB.team==='tran'?tranView():`${trLine}<div class="form"><div class="lab">Hàng sau</div><div class="lab">Hàng trước</div>${[0,1,2].map(i=>slot(i+3)+slot(i)).join('')}</div>
  <p class="mut">Lực chiến <b>${fmt(teamPow())}</b> · ${n}/5 người · ${selSlot>=0?'Chạm hiệp khách để đặt vào ô đã chọn; chạm lại ô để gỡ.':'Chạm hiệp khách để thêm/bớt, hoặc chọn ô trước.'}</p>
  <div class="tiles">${Object.keys(S.owned).sort((a,b)=>S.team.includes(b)-S.team.includes(a)||pow(full(b))-pow(full(a))).map(id=>tile(id,`data-pick="${id}"`,S.team.includes(id)?'on':'')).join('')}</div>`}`}
+const tfx=o=>Object.entries(o).map(([k,v])=>`${TKEY[k]} +${Math.round(v*10)/10}${k==='mpR'?'':'%'}`).join(', ');
+let trSel='';
+function tranView(){const cur=S.trp.cur;if(!TRAN[trSel])trSel=TRAN[cur]?cur:'tamtai';const k=trSel,T=TRAN[k],op=tranOpen(k),lv=tranLv(k),m=tranMul(lv||1),ck=tranCheck(k,S.team),c=tranCost(k),on=cur===k;
+ const sc=o=>Object.fromEntries(Object.entries(o).map(([a,v])=>[a,v*m]));
+ const chip=([q,X])=>{const ok=tranCheck(q,S.team).ok;return`<button class="trb ${q===k?'sel':''} ${q===cur?'on':''}" data-trv="${q}">${tranOpen(q)?'':'🔒 '}${X.n.replace(' Trận','').replace(' Đại','')}${tranOpen(q)?`<small>${TGIAI[X.g].replace(" giai","")} · c${tranLv(q)}${ok?' ✓':''}</small>`:`<small>${TGIAI[X.g].replace(" giai","")}</small>`}</button>`};
+ return`<div class="card trc ${on?'on':''}"><div class="row sb"><b>${T.n}</b><span class="mut">${TGIAI[T.g]}${op?' · cấp '+lv+'/'+TMAX:''}</span></div>
+ <small>${T.d}</small><small>Cả đội: <b>${tfx(sc(T.b))}</b></small><small>Trận nhãn ◎ ${slotName(T.eye)}: <b>${tfx(sc(T.e))}</b></small>
+ ${op?`<small style="color:${ck.ok?'#2a7a2a':'#b02a1a'}">${ck.ok?'✓ Đội hiện tại bày được trận này':'✗ '+ck.why}</small><div class="row"><button class="${on?'gold':'pri'}" data-trs="${on?'':k}">${on?'Đang dùng · bỏ trận':'Bày trận'}</button>${c?`<button data-tru="${k}" ${S.gold<c?'disabled':''}>Lên cấp · ${fmt(c)}💰</button>`:'<span class="mut">Đã tối đa</span>'}</div>`:`<small class="mut">🔒 ${ck.why}</small>`}</div>
+<div class="trl">${Object.entries(TRAN).map(chip).join('')}</div>
+`}
 function tacView(){const mem=S.team.map((id,slot)=>id&&{id,slot,cls:HD[id].c,ph:HD[id].ph,name:HD[id].n}).filter(Boolean);if(!mem.length)return'<p>Chưa có ai trong đội.</p>';
  const fm=formation(mem);
  return mem.map(m=>{const t=tacOf(m.id),n=fm[m.slot].notes;return`<div class="card tacc"><b>${HD[m.id].n} <span class="mut">· ${m.slot<3?'hàng trước':'hàng sau'}</span></b>
@@ -1724,6 +1786,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.aall!==undefined){artAll=!artAll}
  else if(d.st){selSt=+d.st;selHd=false}
  else if(d.hst){selSt=+d.hst;selHd=true}
+ else if(d.trv){trSel=d.trv}
+ else if(d.trs!==undefined){tranSet(d.trs);save()}
+ else if(d.tru){if(tranUp(d.tru)){toast(TRAN[d.tru].n+' lên cấp '+tranLv(d.tru));tone(880,.1,'triangle')}save()}
  else if(d.tac){const [id,t]=d.tac.split(':');if(S.owned[id]&&TAC[t]){S.owned[id].tac=t;save()}}
  else if(d.slot!==undefined){const i=+d.slot;if(selSlot===i&&S.team[i]){S.team[i]=null;selSlot=-1;save()}else selSlot=i}
  else if(d.pick){const id=d.pick,cur=S.team.indexOf(id);let tgt=selSlot;

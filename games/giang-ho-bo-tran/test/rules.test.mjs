@@ -306,3 +306,20 @@ test('độ khó: Dễ < Thường < Khó, địch đổi theo, giá trị lạ 
  S.diff=2;assert.ok(Math.abs(g.stageTarget(10)/h-1)<.2);
  const s2=g.importCode(g.exportCode({...S,diff:9})).state;assert.equal(s2.diff,1);
 });
+
+test('trận pháp: điều kiện, trận nhãn, nâng cấp, lưu', () => {
+ const g=loadGame(),S=g.getS();assert.equal(S.trp.cur,'tamtai');
+ const T=S.team.slice();assert.ok(g.tranCheck('tamtai',T).ok);
+ const b0=g.full('tieuho'),b1=g.full('tieuho',g.tranB(0,T)),eye=g.full('luckiem',g.tranB(1,T));
+ assert.ok(b1.sl>b0.sl&&b1.db>b0.db,'cộng chỉ số');assert.ok(g.tranB(1,T).dbP>g.tranB(0,T).dbP,'trận nhãn cộng nhiều hơn');assert.ok(eye.db>0);
+ const bt=g.newBattle(0,T,true),u=bt.units.find(x=>x.id==='tieuho');assert.equal(u.mhp,b1.sl,'áp dụng trong trận');
+ assert.ok(!g.tranCheck('nguhanh',T).ok,'chưa mở / thiếu người');
+ S.cleared=20;assert.match(g.tranCheck('nguhanh',T).why,/5 người/);
+ const D=['luckiem','tieuho',null,'daihai',null,null];assert.ok(!g.tranCheck('dacau',D).ok,'trận nhãn ô 0 phải Cái Bang');
+ const D2=['tieuho','daihai',null,'luckiem',null,null];assert.ok(g.tranCheck('dacau',D2).ok);
+ S.gold=1e9;const c=g.tranCost('tamtai');assert.ok(g.tranUp('tamtai'));assert.equal(g.tranLv('tamtai'),2);assert.equal(S.gold,1e9-c);
+ assert.ok(g.tranB(0,T).slP>6);for(let i=0;i<9;i++)g.tranUp('tamtai');assert.equal(g.tranLv('tamtai'),5);assert.equal(g.tranCost('tamtai'),0);
+ assert.ok(g.tranSet('nguhanh'));assert.ok(!g.tranSet('chuthien'),'chưa mở');
+ const s2=g.importCode(g.exportCode({...S,trp:{cur:'xx',lv:{tamtai:99,abc:3,luongnghi:-2}}})).state;
+ assert.equal(s2.trp.cur,'tamtai');assert.equal(s2.trp.lv.tamtai,5);assert.equal(s2.trp.lv.abc,undefined);assert.equal(s2.trp.lv.luongnghi,undefined);
+});

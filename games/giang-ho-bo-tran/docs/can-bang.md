@@ -98,3 +98,9 @@ Lý do: lần chạy đầu bot qua cả game trong 90 phút. Cuối game vàng 
 
 Cài đặt có 3 mức độ khó, nhân lên sức mạnh địch: Dễ ×0.6, Thường ×0.78 (mặc định), Khó ×1.0 (bằng bảng trên).
 Ải tinh anh giảm từ ×1.8 xuống ×1.5. Bot ở mức Thường: 7 / 23 / 50 / 47 / 112 / 103 / 84 / 62 phút mỗi chương (≈8 giờ cho cả 8 chương, trước đây ≈15 giờ).
+
+## Trận pháp
+
+10 trận pháp chia 4 bậc (Sơ, Trung, Cao, Tuyệt giai), mở theo tiến độ ải. Mỗi trận cộng chỉ số cho cả đội, người đứng ở trận nhãn ◎ được cộng thêm; nâng tối đa cấp 5 (gấp đôi cấp 1).
+Một số trận cần điều kiện: đủ số người, hàng trước bằng hàng sau (Lưỡng Nghi), hoặc trận nhãn phải là người của môn phái (Đả Cẩu – Cái Bang, La Hán – Thiếu Lâm, Chân Võ – Võ Đang).
+Bot tự chọn trận mạnh nhất bày được và nâng cấp bằng vàng dư: 7 / 25 / 52 / 50 / 111 / 79 / 122 / 29 phút mỗi chương ở mức Thường.

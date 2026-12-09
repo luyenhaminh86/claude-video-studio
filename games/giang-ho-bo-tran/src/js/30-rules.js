@@ -13,8 +13,8 @@ const addFx=(o,f)=>{for(const k in f)o[k]=(o[k]||0)+f[k];return o};
 const GROW={sl:'cc',db:'cc',ng:'ld',tp:'lm',nc:'nt'},GR0={sl:.06,db:.05,ng:.06,tp:.05,nc:.06};
 function skillOf(aid,t,m,st,cls){const a=AD[aid],sk=skill0(a,t,m,st,cls),ms=msOf(a);if(t>=5)applyMod(sk,ms[0]);if(t>=10)applyMod(sk,ms[1]);return sk}
 function skill0(a,t,m,st,cls){const aid=a.id;return{a:aid,n:a.n,t,mp:a.mp,tg:a.tg,ty:a.ty,x:a.x,pw:Object.entries(a.f).reduce((s,[k,v])=>s+v*st[k],0)*(1+.12*(t-1))*m,pj:a.ty!=='ng'||cls==='cham'||a.tg==='all'||a.tg==='rand'}}
-function full(id){const h=HD[id],o=S.owned[id],ap=apt(id),R=REALMS[o.rl],rm=RAR[h.r].m,L=o.lv-1,b=CLS[h.c].b;
- const pas={},M=merB(),G=gearOf(id);['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});addFx(pas,talFx(id,o.aw));addFx(pas,pillStat(o));if(o.aw)for(const k of['sl','ng','nc','tp','db'])pas[k+'P']=(pas[k+'P']||0)+10;
+function full(id,tb){const h=HD[id],o=S.owned[id],ap=apt(id),R=REALMS[o.rl],rm=RAR[h.r].m,L=o.lv-1,b=CLS[h.c].b;
+ const pas=tb?{...tb}:{},M=merB(),G=gearOf(id);['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});addFx(pas,talFx(id,o.aw));addFx(pas,pillStat(o));if(o.aw)for(const k of['sl','ng','nc','tp','db'])pas[k+'P']=(pas[k+'P']||0)+10;
  const nP=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!k.endsWith('P'))),st={cls:h.c,fx:addFx(addFx(nP(pas),nP(M)),G.fx),parts:{},sets:G.sets};
  for(const k in b){const base=b[k]*rm,lv=base*(1+L*(GR0[k]+.012*ap[GROW[k]])),wP=pas[k+'P']||0,mP=M[k+'P']||0,gF=G.flat[k]||0,gP=G.P[k+'P']||0;st[k]=Math.round((lv*R.m+gF)*(1+(wP+mP+gP)/100));st.parts[k]=[base,lv,lv*R.m,wP,mP,gF,gP]}
  const rb=1+(o.rl>=3?.1:0)+(o.rl>=4?.1:0);
@@ -31,7 +31,7 @@ function foeFull(f,si){const b=CLS[f.c].b,bo=!!f.boss,st={cls:f.c,fx:{},parts:{}
  const t=Math.min(10,1+Math.floor(si/4));if(f.pas){const pf=pasFx(f.pas,null,t);for(const k of['sl','ng','nc','tp','db'])if(pf[k+'P'])st[k]=Math.round(st[k]*(1+pf[k+'P']/100));addFx(st.fx,Object.fromEntries(Object.entries(pf).filter(([k])=>!k.endsWith('P'))))}
  st.sk=(f.sk||[]).map(a=>skillOf(a,t,1,st,f.c));return st}
 const pow=s=>Math.round(s.sl*.25+(s.ng+s.nc)*2.2+s.tp*2+s.db*2)*(1+.08*s.sk.length)|0;
-const teamPow=()=>S.team.filter(Boolean).reduce((a,id)=>a+pow(full(id)),0);
+const teamPow=()=>S.team.reduce((a,id,i)=>a+(id?pow(full(id,tranB(i,S.team))):0),0);
 /* tương quan thuộc tính giữa hai bên */
 /* Tương quan giữa hai bên. ty: loại đòn 'ng' (ngoại công) hoặc 'nc' (nội công).
    Thân pháp né đòn ngoại công; đòn nội công là kình lực lan tỏa nên chỉ né được một nửa.

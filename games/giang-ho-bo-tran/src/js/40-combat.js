@@ -37,7 +37,7 @@ function pickFoe(u,pool,foes){const rnd=a=>a[Math.floor(Math.random()*a.length)]
    spec (tùy chọn) cho các chế độ khác ải thường: {kind,title,ci,limit,foes:[{f,st}],mul}
    f: hình dáng/tên kẻ địch (có slot, boss); st: thuộc tính đã tính. */
 function newBattle(si,team,auto,spec){const us=[];spec=spec||{};
- team.forEach((id,slot)=>{if(id)us.push(unit('a',slot,full(id),lookOf(id),false,HD[id].n,HD[id].c,false,id))});
+ team.forEach((id,slot)=>{if(id)us.push(unit('a',slot,full(id,spec.noTran?null:tranB(slot,team)),lookOf(id),false,HD[id].n,HD[id].c,false,id))});
  if(!us.length)return null;
  us.forEach(u=>{u.tac=tacOf(u.id);u.ph=HD[u.id].ph});
  const foes=spec.foes||stageFoes(si).map(f=>({f,st:foeFull(f,si)}));
