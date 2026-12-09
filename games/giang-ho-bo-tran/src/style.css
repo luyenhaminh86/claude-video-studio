@@ -239,3 +239,6 @@ body.inb header .hq{display:none}
 .trc .row{flex-wrap:nowrap}.trc .row button{flex:1 1 0;min-height:38px!important;padding:2px 6px;font-size:13.5px}.trc{gap:1px}.trc small{font-size:12.5px;line-height:1.3}
 .trb{min-height:38px!important}
 .trb{flex:1 1 30%;font-size:12px}
+
+.sigh{margin:4px 0 2px;font-size:14px}.vslot.sig{border-left:4px solid #c89a2a}
+.sigs{display:flex;flex-direction:column;gap:3px;margin-bottom:6px}.sigr{border-left:4px solid #c89a2a;background:#fff8e4;padding:3px 7px;font-size:13px;line-height:1.3}.sigr p{margin:0}.sigr.lock{opacity:.6;border-left-color:#aaa}

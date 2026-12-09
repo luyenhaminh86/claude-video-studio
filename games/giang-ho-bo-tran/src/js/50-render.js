@@ -76,7 +76,7 @@ function deco(d){
  if(d==='pine'){for(let i=0;i<9;i++){const x=i*38+12;if(x>140&&x<180)continue;for(let s=0;s<5;s++){const w=4+s*3;ctx.fillStyle='#2f5a4a';ctx.fillRect(x-w/2,52+s*6,w,6);ctx.fillStyle='#f4f8ff';ctx.fillRect(x-w/2,52+s*6,w,2)}ctx.fillStyle='#5a3a2a';ctx.fillRect(x-1,82,3,2)}}}
 function snow(){ctx.fillStyle='#fff';for(let i=0;i<40;i++){const x=(i*53+T*12)%W,y=(i*37+T*(18+i%5*4))%H;ctx.fillRect(Math.round(x),Math.round(y),1,1)}}
 function drawU(u){const sc=u.sc,w=16*sc;let a=1;if(u.dead){a=Math.max(0,1-Math.max(0,u.dt-.35)*1.6);if(a<=0)return}
- const ev=u.ev>0?Math.sin(Math.min(1,(.45-u.ev)/.45)*Math.PI):0,bob=0,x=Math.round(u.x+u.ox+ev*(u.side==='a'?-8:8)),y=Math.round(u.y+bob+ev*u.evd*7);
+ const ev=u.ev>0?Math.sin(Math.min(1,(.45-u.ev)/.45)*Math.PI):0,bob=0,x=Math.round(u.x+u.ox+ev*(u.side==='a'?-8:8)),y=Math.round(u.y+bob+ev*(u.evd||0)*7);
  if(ev>.05&&!u.dead){const gs=spr(u.look,u.mask,0),gw=16*sc;for(let i=1;i<=2;i++){ctx.globalAlpha=a*.28/i;ctx.save();ctx.translate(Math.round(u.x+u.ox+(x-u.x-u.ox)*(1-i*.4)),Math.round(u.y+(y-u.y)*(1-i*.4))-gw);if(u.side==='e')ctx.scale(-1,1);ctx.drawImage(gs.w,-gw/2,0,gw,gw);ctx.restore()}ctx.globalAlpha=a}
  ctx.globalAlpha=a*.3;ctx.fillStyle='#000';ctx.fillRect(x-6*sc,u.y-1,12*sc,2);ctx.globalAlpha=a;
  if(u.sh>0){ctx.globalAlpha=a*(.25+.1*Math.sin(T*6));ctx.fillStyle='#9ad8ff';ctx.fillRect(x-7*sc,y-w-1,14*sc,w+2);ctx.globalAlpha=a}

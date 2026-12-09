@@ -323,3 +323,16 @@ test('trận pháp: điều kiện, trận nhãn, nâng cấp, lưu', () => {
  const s2=g.importCode(g.exportCode({...S,trp:{cur:'xx',lv:{tamtai:99,abc:3,luongnghi:-2}}})).state;
  assert.equal(s2.trp.cur,'tamtai');assert.equal(s2.trp.lv.tamtai,5);assert.equal(s2.trp.lv.abc,undefined);assert.equal(s2.trp.lv.luongnghi,undefined);
 });
+
+test('tuyệt kỹ bản mệnh: mỗi người 3 môn, mở theo cấp', () => {
+ const g=loadGame(),S=g.getS();
+ for(const h of g.HEROES){const L=g.SIG[h.id];assert.equal(L.length,3,h.id);assert.equal(L.filter(a=>g.AD[a].k==='chieu').length,2);assert.equal(g.AD[L[2]].k,'noi');
+  for(const a of L.slice(0,2))assert.ok(g.VFXM[a],'có hoạt ảnh '+a)}
+ assert.ok(!g.ARTS.some(a=>a.sig),'không lẫn vào kho võ công');
+ const o=S.owned.tieuho,n0=g.full('tieuho').sk.length;o.lv=1;assert.equal(g.sigOpen('tieuho',1).length,0);
+ o.lv=5;const s5=g.full('tieuho');assert.equal(s5.sk.length,n0+1);assert.ok(s5.sk.some(k=>k.a==='s_tieuho0'));
+ o.lv=14;const sl14=g.full('tieuho').sl;o.lv=15;assert.ok(g.full('tieuho').sl>sl14*1.01,'tâm pháp cộng sinh lực');
+ o.rl=1;o.lv=30;const s30=g.full('tieuho');assert.equal(s30.sk.filter(k=>k.a.startsWith('s_')).length,2);
+ const b=g.newBattle(0,S.team,true);assert.ok(b.units.find(u=>u.id==='tieuho').sk.some(k=>k.a==='s_tieuho1'));
+ const r=g.runBattle(b);assert.ok(r.over);
+});

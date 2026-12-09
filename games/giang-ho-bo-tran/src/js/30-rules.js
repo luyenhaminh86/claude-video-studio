@@ -14,11 +14,12 @@ const GROW={sl:'cc',db:'cc',ng:'ld',tp:'lm',nc:'nt'},GR0={sl:.06,db:.05,ng:.06,t
 function skillOf(aid,t,m,st,cls){const a=AD[aid],sk=skill0(a,t,m,st,cls),ms=msOf(a);if(t>=5)applyMod(sk,ms[0]);if(t>=10)applyMod(sk,ms[1]);return sk}
 function skill0(a,t,m,st,cls){const aid=a.id;return{a:aid,n:a.n,t,mp:a.mp,tg:a.tg,ty:a.ty,x:a.x,pw:Object.entries(a.f).reduce((s,[k,v])=>s+v*st[k],0)*(1+.12*(t-1))*m,pj:a.ty!=='ng'||cls==='cham'||a.tg==='all'||a.tg==='rand'}}
 function full(id,tb){const h=HD[id],o=S.owned[id],ap=apt(id),R=REALMS[o.rl],rm=RAR[h.r].m,L=o.lv-1,b=CLS[h.c].b;
- const pas=tb?{...tb}:{},M=merB(),G=gearOf(id);['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});addFx(pas,talFx(id,o.aw));addFx(pas,pillStat(o));if(o.aw)for(const k of['sl','ng','nc','tp','db'])pas[k+'P']=(pas[k+'P']||0)+10;
+ const pas=tb?{...tb}:{},M=merB(),G=gearOf(id);['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});addFx(pas,talFx(id,o.aw));{const t=SIG_T(o.lv);for(const a of sigOpen(id,o.lv))if(AD[a].k==='noi'){const f=AD[a].fx(t),sm=artMult(a,id);for(const k in f)pas[k]=(pas[k]||0)+(k==='poiImm'?f[k]:f[k]*sm)}}addFx(pas,pillStat(o));if(o.aw)for(const k of['sl','ng','nc','tp','db'])pas[k+'P']=(pas[k+'P']||0)+10;
  const nP=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!k.endsWith('P'))),st={cls:h.c,fx:addFx(addFx(nP(pas),nP(M)),G.fx),parts:{},sets:G.sets};
  for(const k in b){const base=b[k]*rm,lv=base*(1+L*(GR0[k]+.012*ap[GROW[k]])),wP=pas[k+'P']||0,mP=M[k+'P']||0,gF=G.flat[k]||0,gP=G.P[k+'P']||0;st[k]=Math.round((lv*R.m+gF)*(1+(wP+mP+gP)/100));st.parts[k]=[base,lv,lv*R.m,wP,mP,gF,gP]}
  const rb=1+(o.rl>=3?.1:0)+(o.rl>=4?.1:0);
  st.sk=['c1','c2'].map(s=>o.eq[s]).filter(a=>a&&S.arts[a]&&S.arts[a].t).map(a=>skillOf(a,S.arts[a].t,artMult(a,id)*rb,st,h.c));
+ for(const a of sigOpen(id,o.lv))if(AD[a].k==='chieu')st.sk.push(skillOf(a,SIG_T(o.lv),artMult(a,id)*rb,st,h.c));
  st.selfCombo=[];for(const c of COMBO)if(c.t==='self'&&o.eq.noi===c.a[0]&&S.arts[c.a[0]]&&S.arts[c.a[0]].t){const sk=st.sk.find(k=>k.a===c.a[1]);if(sk){applyMod(sk,c.mod);st.selfCombo.push(c.id)}}
  return st}
 /* Tăng cường một chiêu theo tương hợp nội công – chiêu thức */

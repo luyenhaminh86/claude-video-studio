@@ -104,3 +104,8 @@ Cài đặt có 3 mức độ khó, nhân lên sức mạnh địch: Dễ ×0.6,
 10 trận pháp chia 4 bậc (Sơ, Trung, Cao, Tuyệt giai), mở theo tiến độ ải. Mỗi trận cộng chỉ số cho cả đội, người đứng ở trận nhãn ◎ được cộng thêm; nâng tối đa cấp 5 (gấp đôi cấp 1).
 Một số trận cần điều kiện: đủ số người, hàng trước bằng hàng sau (Lưỡng Nghi), hoặc trận nhãn phải là người của môn phái (Đả Cẩu – Cái Bang, La Hán – Thiếu Lâm, Chân Võ – Võ Đang).
 Bot tự chọn trận mạnh nhất bày được và nâng cấp bằng vàng dư: 7 / 25 / 52 / 50 / 111 / 79 / 122 / 29 phút mỗi chương ở mức Thường.
+
+## Tuyệt kỹ bản mệnh
+
+Mỗi hiệp khách có 3 tuyệt kỹ riêng theo nguyên tác (2 chiêu sát thương, 1 tâm pháp), mở ở cấp 5 / 15 / 30, tầng tăng theo cấp (1 + cấp/10, tối đa 10).
+Bot ở mức Thường sau khi thêm tuyệt kỹ: 5 / 19 / 32 / 38 / 86 / 81 / 87 / 25 phút mỗi chương (≈6 giờ).
