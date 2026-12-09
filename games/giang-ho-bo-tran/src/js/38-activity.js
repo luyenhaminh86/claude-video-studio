@@ -40,7 +40,7 @@ function defenseSim(){const a=S.act,log=[];for(let i=0;i<3&&a.rank<=100;i++){con
  a.dlog=[...log,...a.dlog].slice(0,10);return log}
 
 /* ===== PHÓ BẢN NGÀY ===== */
-const DUN=[{n:'Kim Khố',k:'gold',d:'Kho vàng của tham quan — nhiều vàng.'},{n:'Linh Tuyền',k:'qi',d:'Suối linh khí — nhiều chân khí.'},{n:'Tàng Thư Lâu',k:'pg',d:'Lầu sách bỏ hoang — tàn quyển võ công.'},{n:'Dược Cốc',k:'mat',d:'Thung lũng dược thảo — nguyên liệu cường hóa và dược liệu.'}];
+const DUN=[{n:'Kim Khố',k:'gold',d:'Kho vàng của tham quan — nhiều vàng.'},{n:'Linh Tuyền',k:'qi',d:'Suối linh khí — nhiều chân khí.'},{n:'Tàng Thư Lâu',k:'pg',d:'Lầu sách bỏ hoang — tàn quyển võ công.'},{n:'Binh Khí Phổ',k:'mat',d:'Kho binh khí bỏ hoang — trang bị phẩm Lam trở lên và dược liệu.'}];
 const dunToday=()=>DUN[new Date().getDay()%4];
 const dunMax=()=>Math.max(1,Math.min(10,Math.floor((S.cleared+1)/4)+1));
 const dunSi=lv=>Math.min(NST-1,(lv-1)*4+2);
@@ -49,7 +49,7 @@ function dunReward(lv){const D=dunToday(),si=dunSi(lv),o={};
  if(D.k==='gold'){o.g=stageGold(si)*6;S.gold+=o.g}
  if(D.k==='qi'){o.q=stageQi(si)*6;S.qi+=o.q}
  if(D.k==='pg'){o.pg={};for(let i=0;i<2+Math.floor(lv/2);i++){const a=pickArt(.05+lv*.02);addPg(a.id,1);o.pg[a.id]=(o.pg[a.id]||0)+1}}
- if(D.k==='mat'){o.m=3+lv*2;S.mat+=o.m;o.herb=herbDrop(si);const h=herbDrop(si);for(const k in h)o.herb[k]=(o.herb[k]||0)+h[k]}
+ if(D.k==='mat'){o.gear=[rollItem(si,Math.random()<.15+lv*.02?3:2)];o.gear.forEach(addItem);o.herb=herbDrop(si);const h=herbDrop(si);for(const k in h)o.herb[k]=(o.herb[k]||0)+h[k]}
  qInc('dun');return o}
 
 /* ===== BOSS THẾ GIỚI ===== mỗi tuần một lượt, sát thương cộng dồn, thưởng theo mốc phần trăm sinh lực */
@@ -71,10 +71,10 @@ function dqClaim(i){const q=S.act.dq;if(i===5){if(q.got.includes(5)||!DQ.every((
  if(q.got.includes(i)||!dqDone(i))return null;q.got.push(i);S.gems+=15;const g=stageGold(Math.max(0,S.cleared))*2;S.gold+=g;return{gem:15,g}}
 
 /* ===== ĐIỂM DANH 7 NGÀY ===== */
-const CI=[{g:500},{gem:30},{herb:{lc:2,ns:2,tl:1}},{gem:50},{pill:'tieuhoan'},{m:10},{gem:150,sh:10}];
-const ciText=r=>[r.g&&`${fmt(r.g)} vàng`,r.gem&&`${r.gem} ngọc`,r.herb&&'dược liệu',r.pill&&PILL[r.pill].n,r.m&&`${r.m} nguyên liệu`,r.sh&&`${r.sh} mảnh hồn`].filter(Boolean).join(', ');
+const CI=[{g:500},{gem:30},{herb:{lc:2,ns:2,tl:1}},{gem:50},{pill:'tieuhoan'},{g:1500},{gem:150,sh:10}];
+const ciText=r=>[r.g&&`${fmt(r.g)} vàng`,r.gem&&`${r.gem} ngọc`,r.herb&&'dược liệu',r.pill&&PILL[r.pill].n,r.sh&&`${r.sh} mảnh hồn`].filter(Boolean).join(', ');
 function checkIn(){const c=S.act.ci,d=dayKey();if(c.last===d)return null;const r=CI[c.n%7];c.n=c.n%7+1;c.last=d;
- if(r.g)S.gold+=r.g;if(r.gem)S.gems+=r.gem;if(r.herb)for(const k in r.herb)S.herb[k]=(S.herb[k]||0)+r.herb[k];if(r.pill)S.pill[r.pill]=(S.pill[r.pill]||0)+1;if(r.m)S.mat+=r.m;
+ if(r.g)S.gold+=r.g;if(r.gem)S.gems+=r.gem;if(r.herb)for(const k in r.herb)S.herb[k]=(S.herb[k]||0)+r.herb[k];if(r.pill)S.pill[r.pill]=(S.pill[r.pill]||0)+1;
  if(r.sh){const ids=Object.keys(S.owned);S.owned[ids[Math.floor(Math.random()*ids.length)]].sh+=r.sh}return{day:c.n,r}}
 
 /* ===== THÀNH TỰU & DANH HIỆU ===== */

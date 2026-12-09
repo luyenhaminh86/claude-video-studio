@@ -36,7 +36,7 @@ function achView(){const a=S.act;
 /* Kết thúc các trận hoạt động */
 function actEnd(o){const k=B.kind,sp=B.spec;let msg='';
  if(k==='arena'){const r0=S.act.rank,r=arenaResult(sp.rank,o.win);msg=`<h2>${o.win?'Thắng luận kiếm!':'Thua luận kiếm'}</h2><p>${o.win&&r<r0?`Bạn lên <b>hạng ${r}</b> · ${rankTitle(r)}.`:`Hạng của bạn: ${r>100?'chưa xếp hạng':r}.`}</p>`}
- else if(k==='dungeon'){const rw=o.win?dunReward(sp.lv):null;msg=`<h2>${o.win?'Phá phó bản!':'Phó bản thất bại'}</h2>${rw?`<p>${[rw.g&&`${fmt(rw.g)} vàng`,rw.q&&`${fmt(rw.q)} chân khí`,rw.m&&`${rw.m} nguyên liệu`,rw.pg&&'tàn quyển: '+Object.entries(rw.pg).map(([a,n])=>`${AD[a].n} ×${n}`).join(', '),rw.herb&&'dược liệu: '+Object.entries(rw.herb).map(([h,n])=>`${HERB[h].n} ×${n}`).join(', ')].filter(Boolean).join(' · ')}</p>`:''}`}
+ else if(k==='dungeon'){const rw=o.win?dunReward(sp.lv):null;msg=`<h2>${o.win?'Phá phó bản!':'Phó bản thất bại'}</h2>${rw?`<p>${[rw.g&&`${fmt(rw.g)} vàng`,rw.q&&`${fmt(rw.q)} chân khí`,rw.gear&&rw.gear.map(iname).join(", "),rw.pg&&'tàn quyển: '+Object.entries(rw.pg).map(([a,n])=>`${AD[a].n} ×${n}`).join(', '),rw.herb&&'dược liệu: '+Object.entries(rw.herb).map(([h,n])=>`${HERB[h].n} ×${n}`).join(', ')].filter(Boolean).join(' · ')}</p>`:''}`}
  else if(k==='wboss'){const bo=B.units.find(u=>u.side==='e'),d=bo.rec.tak,tot=wbRecord(d);msg=`<h2>Kết thúc khiêu chiến boss</h2><p>Gây <b>${fmt(d)}</b> sát thương · tổng tuần ${fmt(tot)} (${wbPct().toFixed(1)}%).</p>`}
  save();setTimeout(()=>{bbar.style.display='none';panel.style.display='block';panel.innerHTML=msg+battleReport(B)+`<div class="row"><button class="pri" data-home data-totab="act">Về Hoạt động</button></div>`;res()},900)}
 function actClick(d){const a=S.act;

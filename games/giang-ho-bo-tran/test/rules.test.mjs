@@ -155,15 +155,19 @@ test('nội công cao hóa giải đòn nội công nhiều hơn, có trần 40%
  assert.ok(nc>20&&ib/nc>.2&&ib/nc<.6,`hóa giải ${ib}/${nc}, trần 40%`);
 });
 
-test('trang bị: rơi đồ, mặc vào tăng thuộc tính, cường hóa, phân giải, bộ', ()=>{
+test('trang bị: 8 ô, mặc vào tăng thuộc tính, đặc tính theo ô, phân giải ra vàng, bộ', ()=>{
  const g=loadGame(),S=g.getS();
  const before=g.full('tieuho').ng,it=g.rollItem(10,3,'vk');it.m=['ng',50];S.inv.push(it);g.equipItem('tieuho',it.u);
  assert.ok(g.full('tieuho').ng>before+40,'vũ khí cộng ngoại công');
- S.gold=1e6;S.mat=100;assert.ok(g.enhance(it.u));assert.equal(it.en,1);assert.equal(g.mainVal(it),54);
+ assert.equal(g.GSLOT.length,8);assert.equal(g.enhance,undefined,'không còn cường hóa');
+ for(const [s] of g.GSLOT){const x=g.rollItem(12,2,s);assert.ok(g.GTRAIT[s][0]===g.trVal(x)[0]);assert.ok(g.trVal(x)[1]>0)}
+ const hi=g.rollItem(40,4,'hai'),lo=g.rollItem(2,0,'hai');assert.ok(g.trVal(hi)[1]>g.trVal(lo)[1]*3,'phẩm và bậc cao, đặc tính mạnh hơn');assert.equal(g.gTier(hi),6);
+ const ring=g.rollItem(10,3,'nhan');ring.m=['ngP',5];S.inv.push(ring);g.equipItem('tieuho',ring.u);assert.ok(g.gearOf('tieuho').P.ngP>=5);assert.ok(g.gearOf('tieuho').fx.iblock>0,'nhẫn cộng hóa giải');
  assert.equal(g.dismantle(it.u),0,'đồ đang mặc không phân giải được');
- const sets=['vk','ya','hai','ngoc'].map(s=>{const x=g.rollItem(5,2,s);x.set='huyetsat';S.inv.push(x);g.equipItem('luckiem',x.u);return x});
+ const sets=['vk','mu','hai','ngoc'].map(s=>{const x=g.rollItem(5,2,s);x.set='huyetsat';S.inv.push(x);g.equipItem('luckiem',x.u);return x});
  const G=g.gearOf('luckiem');assert.equal(G.sets.length,2,'đủ 2 và 4 món cùng bộ');assert.ok(G.fx.crit>=10);
- const free=g.rollItem(3,1,'hai');S.inv.push(free);const m=S.mat;assert.ok(g.dismantle(free.u)>0);assert.ok(S.mat>m);
+ const free=g.rollItem(3,1,'hai');S.inv.push(free);const gd=S.gold;assert.ok(g.dismantle(free.u)>0);assert.ok(S.gold>gd);
+ const old=g.importCode(g.exportCode({...S,inv:[{u:'x1',s:'vk',q:2,il:5,m:['ng',100],sub:[],en:5}]})).state.inv[0];assert.equal(old.en,undefined);assert.equal(old.m[1],140,'cường hóa cũ quy vào chỉ số');
 });
 
 test('ải trùm luôn rơi trang bị, lần đầu thêm món Tím trở lên', ()=>{

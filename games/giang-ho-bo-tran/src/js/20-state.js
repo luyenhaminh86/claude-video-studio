@@ -31,7 +31,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
  s.arts={};for(const a in d.arts||{})if(AD[a])s.arts[a]=d.arts[a];
  for(const id in s.owned)if(s.owned[id].tac!==undefined&&!TAC[s.owned[id].tac])delete s.owned[id].tac;
  for(const id in s.owned)for(const k in s.owned[id].eq){const a=s.owned[id].eq[k];if(a&&!AD[a])s.owned[id].eq[k]=null}
- s.inv=Array.isArray(d.inv)?d.inv.filter(it=>it&&GSN[it.s]&&QUAL[it.q]&&Array.isArray(it.m)&&Array.isArray(it.sub)):[];if(typeof s.mat!=='number')s.mat=0;
+ s.inv=Array.isArray(d.inv)?d.inv.filter(it=>it&&GSN[it.s]&&QUAL[it.q]&&Array.isArray(it.m)&&Array.isArray(it.sub)):[];s.inv.forEach(it=>{if(it.en>0&&!String(it.m[0]).endsWith('P'))it.m=[it.m[0],+(it.m[1]*(1+.08*it.en)).toFixed(1)];delete it.en});if(typeof s.mat!=='number')s.mat=0;
  const us=new Set(s.inv.map(it=>it.u));for(const id in s.owned){const g=s.owned[id].gear;if(g)for(const k in g)if(g[k]&&!us.has(g[k]))g[k]=null}
  s.mer=Math.max(0,Math.min(MERN,Math.floor(s.mer)));if(typeof s.thn!=='number')s.thn=0;
  s.herb={lc:0,ns:0,tl:0};for(const k in s.herb){const v=(d.herb||{})[k];if(typeof v==='number'&&v>=0)s.herb[k]=Math.floor(v)}

@@ -109,3 +109,8 @@ Bot tự chọn trận mạnh nhất bày được và nâng cấp bằng vàng 
 
 Mỗi hiệp khách có 3 tuyệt kỹ riêng theo nguyên tác (2 chiêu sát thương, 1 tâm pháp), mở ở cấp 5 / 15 / 30, tầng tăng theo cấp (1 + cấp/10, tối đa 10).
 Bot ở mức Thường sau khi thêm tuyệt kỹ: 5 / 19 / 32 / 38 / 86 / 81 / 87 / 25 phút mỗi chương (≈6 giờ).
+
+## Trang bị 8 ô (bản 12/2026)
+
+Vũ khí, mũ, áo, bao tay, giày, ngọc bội, nhẫn, vòng cổ. Mỗi ô có chỉ số chính riêng và một đặc tính cố định (bạo kích, kháng hiệu ứng, đỡ đòn, hút máu, né tránh, hồi nội lực, hóa giải nội công, hồi máu) tăng theo phẩm (Phàm → Cam) và bậc (Nhất → Bát giai theo chương). Bỏ cường hóa và tẩy luyện; phân giải đồ ra vàng; đồ cường hóa cũ được quy thẳng vào chỉ số.
+Bot ở mức Thường: 4 / 20 / 37 / 27 / 70 / 53 / 76 / 22 phút mỗi chương.
