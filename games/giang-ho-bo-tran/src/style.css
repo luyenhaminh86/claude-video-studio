@@ -76,3 +76,11 @@ details summary{cursor:pointer;font-weight:700;margin:6px 0}
 @media(max-width:600px){.screen{margin:4px 4px 18px}.stat{grid-template-columns:repeat(2,minmax(0,1fr))}.attr{grid-template-columns:repeat(3,minmax(0,1fr))}.stages{grid-template-columns:repeat(3,minmax(0,1fr))}.tw{grid-template-columns:minmax(0,1fr)}#mer{max-width:240px;margin:0 auto}.vslot{grid-template-columns:minmax(0,1fr)}}
 textarea{width:100%;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;border:3px solid #000;background:#fff;color:#140f1c;padding:8px;word-break:break-all;resize:vertical}
 textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* báo cáo trận */
+.hint ul{margin:6px 0 0;padding-left:20px}.hint li{margin:3px 0}
+table.rep td{font-variant-numeric:tabular-nums}table.rep tr.dd td:first-child{opacity:.55;text-decoration:line-through}
+.rb{display:inline-block;width:56px;height:8px;background:#0001;margin-right:6px;vertical-align:middle}.rb i{display:block;height:100%}
+.log{max-height:260px;overflow:auto;background:#1c1a26;color:#e8e0d0;font:13px/1.45 ui-monospace,monospace;padding:8px;border:3px solid #000}
+.lg span{color:#8a8498}.lg.a{color:#bfe3ff}.lg.e{color:#ffc4b0}
+@media(max-width:520px){.rb{display:none}table.rep{font-size:13px}}

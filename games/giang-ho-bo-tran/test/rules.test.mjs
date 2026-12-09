@@ -95,3 +95,18 @@ test('đột phá cảnh giới cần đủ cấp, sao, chân khí và vàng', (
  o.rl=1;o.lv=40;o.st=1;assert.ok(g.realmReq(o).every(Boolean),'Tông sư cần 1 sao');
  o.rl=2;o.lv=60;assert.equal(g.realmReq(o)[1],false,'Đại tông sư cần 2 sao');
 });
+
+test('báo cáo trận: số liệu khớp nhau và luôn có gợi ý', ()=>{
+ const g=loadGame(),S=g.getS();
+ for(const si of [0,15]){const b=g.runBattle(g.newBattle(si,S.team,true)),r=g.analyze(b);
+  assert.equal(r.win,!!b.over.win);assert.ok(r.hints.length>=1&&r.hints.length<=4);
+  assert.ok(r.a.dmg<=r.e.tak+1&&r.e.dmg<=r.a.tak+1,'sát thương gây ra không vượt sát thương bên kia nhận');
+  assert.ok(r.a.miss<=r.a.atk&&r.a.blkd<=r.a.ngAtk);
+  if(!r.win)assert.ok(r.hints.some(h=>/sinh lực địch|Hết|gục|né|đỡ|bạo kích/.test(h)),r.hints.join(' | '))}
+});
+
+test('gợi ý thân pháp khi đội bị né nhiều', ()=>{
+ const g=loadGame(),S=g.getS(),b=g.newBattle(0,S.team,true);
+ b.units.filter(u=>u.side==='e').forEach(u=>u.fx={...u.fx,dodge:40});g.runBattle(b);
+ assert.ok(g.analyze(b).hints.some(h=>h.includes('thân pháp')),g.analyze(b).hints.join(' | '));
+});

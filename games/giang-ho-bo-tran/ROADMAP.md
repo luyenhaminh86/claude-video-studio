@@ -58,10 +58,10 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 
 **Xong khi:** nhìn hiệu ứng là nhận ra chiêu nào mà không cần đọc chữ.
 
-### 7. Nhật ký trận đấu và thống kê — S
-- [ ] Bảng nhật ký từng lượt: ai đánh ai, chiêu gì, né, đỡ, bạo kích
-- [ ] Thống kê cuối trận: sát thương gây ra, nhận vào, hồi máu của từng người
-- [ ] Gợi ý: "Đội bạn bị né 40% đòn — hãy tăng thân pháp"
+### 7. Nhật ký trận đấu và thống kê — S ✅ xong 09/12/2026
+- [x] Bảng nhật ký từng lượt: ai đánh ai, chiêu gì, né, đỡ, bạo kích
+- [x] Thống kê cuối trận: sát thương gây ra, nhận vào, hồi máu của từng người
+- [x] Gợi ý: "Đội bạn bị né 40% đòn — hãy tăng thân pháp"
 
 **Xong khi:** thua trận là biết ngay vì sao thua.
 

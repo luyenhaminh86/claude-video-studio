@@ -12,7 +12,15 @@ function battleEnd(){const si=B.si,o=B.over;let msg;
  save();const nx=o.win&&si+1<NST;
  setTimeout(()=>{bbar.style.display='none';panel.style.display='block';
   panel.innerHTML=msg+battleReport(B)+`<div class="row">${nx?`<button class="pri" data-go="${si+1}">Ải tiếp theo · ${stName(si+1)}</button>`:''}<button data-go="${si}">Đánh lại</button><button data-home>Về doanh trại</button></div>`;res()},900)}
-function battleReport(b){return''}
+function battleReport(b){const r=analyze(b),mx=Math.max(1,...r.units.map(u=>Math.max(u.rec.dmg,u.rec.tak,u.rec.heal)));
+ const bar=(v,c)=>`<span class="rb"><i style="width:${Math.round(100*v/mx)}%;background:${c}"></i></span>${fmt(Math.round(v))}`;
+ const row=u=>`<tr class="${u.dead?'dd':''}"><td>${esc(u.name)}${u.boss?' 👑':''}</td><td>${bar(u.rec.dmg,'#d0452a')}</td><td>${bar(u.rec.tak,'#5a6a8a')}</td><td>${bar(u.rec.heal,'#3a9a4a')}</td><td>${u.rec.kills}</td><td>${u.rec.atk?pct(u.rec.miss,u.rec.atk)+'%':'—'}</td><td>${u.rec.crit}</td></tr>`;
+ const tb=(side,t)=>`<h3>${t}</h3><div class="scroll"><table class="rep"><tr><th>Nhân vật</th><th>Gây ra</th><th>Nhận vào</th><th>Hồi máu</th><th>Hạ</th><th>Bị né</th><th>Bạo</th></tr>${r.units.filter(u=>u.side===side).map(row).join('')}</table></div>`;
+ const lg=b.log.map(l=>`<div class="lg ${l.side}"><span>${l.t.toFixed(1)}s</span> ${esc(l.txt)}</div>`).join('');
+ return`<div class="card hint"><b>${r.win?'Nhận xét':'Vì sao thua?'}</b><ul>${r.hints.map(h=>`<li>${h}</li>`).join('')}</ul>
+  <p class="mut" style="margin:4px 0 0">Trận kéo dài ${Math.round(r.time)} giây · Đội bạn: ${r.rate.aMiss}% đòn bị né, ${r.rate.aCrit}% bạo kích, ${r.rate.aBlk}% bị đỡ · Địch: ${r.rate.eMiss}% bị né, ${r.rate.eCrit}% bạo kích, ${r.rate.eBlk}% bị đỡ</p></div>
+ <details><summary>Thống kê từng người</summary>${tb('a','Đội bạn')}${tb('e','Kẻ địch')}</details>
+ <details><summary>Nhật ký trận đấu (${b.log.length} dòng)</summary><div class="log">${lg}</div></details>`}
 function skillBar(){document.getElementById('skills').innerHTML=B.units.filter(u=>u.side==='a').map((u,i)=>`<button class="sk" data-sk="${i}"><span>${u.name}</span><span>${u.sk.length?u.sk.map(s=>s.n).join(' / '):'Chưa có chiêu thức'}</span><span class="en"><i></i></span></button>`).join('')}
 function renderBar(){document.getElementById('bAuto').textContent='Chiêu thức tự động: '+(S.auto?'Bật':'Tắt');document.getElementById('bSpd').textContent='Tốc độ ×'+S.spd}
 function updBar(){if(!B)return;const al=B.units.filter(u=>u.side==='a');document.querySelectorAll('.sk').forEach((b,i)=>{const u=al[i];b.querySelector('i').style.width=u.mp+'%';b.classList.toggle('ready',!u.dead&&!S.auto&&u.sk.some(s=>u.mp>=s.mp));b.classList.toggle('dead',u.dead)})}

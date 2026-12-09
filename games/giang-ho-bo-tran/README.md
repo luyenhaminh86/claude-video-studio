@@ -20,6 +20,7 @@ Game kiếm hiệp bố trận phong cách pixel, chạy offline trong trình du
 | `js/20-state.js` | Trạng thái người chơi, lưu, tải, chuyển bản lưu cũ |
 | `js/30-rules.js` | Công thức thuộc tính, tương quan hai bên, chi phí, kẻ địch, phần thưởng |
 | `js/40-combat.js` | Lõi trận đấu, không phụ thuộc giao diện (dùng được cho mô phỏng) |
+| `js/45-report.js` | Phân tích trận: gom số liệu từng bên, đưa ra gợi ý vì sao thua (không phụ thuộc giao diện) |
 | `js/50-render.js` | Âm thanh, vẽ màn hình chính |
 | `js/60-train.js` | Đồ hình kinh mạch, mini-game đả tọa |
 | `js/70-ui.js` | Các màn hình và xử lý nút bấm |
