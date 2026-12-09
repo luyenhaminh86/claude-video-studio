@@ -190,7 +190,7 @@ function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleR
  <p class="mut">Chọn tối đa 2 hiệp khách bế quan riêng: khi thu hoạch, mỗi người nhận thêm công lực bằng 60% số vàng bế quan, tự đổi thành cấp (đến giới hạn cảnh giới).</p>
  <div class="row">${Object.keys(S.owned).map(id=>{const on=(S.bq||[]).includes(id),o=S.owned[id];return`<button data-bq="${id}" class="${on?'gold':''}" ${!on&&(S.bq||[]).length>=2?'disabled':''}>${on?'✓ ':''}${HD[id].n} · cấp ${o.lv}/${REALMS[o.rl].cap}</button>`}).join('')}</div>
  <button class="gold" data-idle ${ia.g<1?'disabled':''} style="margin-top:8px">Thu hoạch ${fmt(ia.g)} vàng, ${fmt(ia.q)} chân khí</button>
- <h3>Cài đặt</h3><div class="row"><button data-snd>Âm thanh: ${S.snd?'Bật':'Tắt'}</button><button data-reset>${resetArm?'Chạm lần nữa để xóa hết':'Chơi lại từ đầu'}</button></div>
+ <h3>Cài đặt</h3><div class="row"><button data-snd>Âm thanh: ${S.snd?'Bật':'Tắt'}</button><label class="vol">Nhạc nền <input type="range" min="0" max="100" step="5" value="${Math.round(S.vm*100)}" data-vol="vm"></label><label class="vol">Hiệu ứng <input type="range" min="0" max="100" step="5" value="${Math.round(S.vs*100)}" data-vol="vs"></label><button data-reset>${resetArm?'Chạm lần nữa để xóa hết':'Chơi lại từ đầu'}</button></div>
  <h3>Sao lưu tiến trình</h3><p class="mut">Tiến trình chỉ nằm trong trình duyệt này. Xuất mã lưu để chuyển sang máy khác (ví dụ từ máy tính sang điện thoại), hoặc cất đi phòng khi mất dữ liệu.</p>
  <div class="row"><button class="gold" data-exp>Xuất mã lưu</button>${expCode?'<button data-copy>Sao chép mã</button>':''}</div>
  ${expCode?`<textarea id="expc" readonly rows="3" aria-label="Mã lưu">${expCode}</textarea><p class="mut">${expCode.length.toLocaleString('vi-VN')} ký tự. Dán mã này vào ô "Nhập mã lưu" trên máy kia.</p>`:''}
@@ -257,7 +257,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.idle!==undefined){const a=claimIdle(),l=Object.entries(a.lv).map(([id,n])=>`${HD[id].n} +${n} cấp`).join(', ');toast(`Thu hoạch ${fmt(a.g)} vàng, ${fmt(a.q)} chân khí${l?' · '+l:''}`);save()}
  else if(d.bq){toggleBq(d.bq);save()}
  else if(d.dzm){if(dzStyles().includes(d.dzm)){S.dzm=d.dzm;save()}}
- else if(d.snd!==undefined){S.snd=!S.snd;save()}
+ else if(d.snd!==undefined){S.snd=!S.snd;volSet();save()}
  else if(d.exp!==undefined){expCode=exportCode(S)}
  else if(d.copy!==undefined){const t=document.getElementById('expc');try{navigator.clipboard.writeText(expCode).then(()=>toast('Đã sao chép mã lưu'),()=>{t.select();toast('Hãy giữ vào ô mã và chọn Sao chép')})}catch(e){t.select();toast('Hãy giữ vào ô mã và chọn Sao chép')}return}
  else if(d.imp!==undefined){const r=importCode(impText);if(!r.ok){impOk=false;impMsg=r.err}

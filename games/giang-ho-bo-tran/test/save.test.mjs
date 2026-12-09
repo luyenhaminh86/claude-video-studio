@@ -40,3 +40,9 @@ test('bản dự phòng giữ tối đa 3 bản, không trùng lặp', ()=>{
  for(let i=0;i<5;i++){S.gold+=1;g.backupNow(S)}
  assert.equal(g.backups().length,3);assert.ok(g.importCode(g.backups()[0].code).ok);
 });
+
+test('âm lượng nhạc nền và hiệu ứng được giữ và kẹp trong 0..1', ()=>{
+ const g=loadGame(),S=g.getS();assert.equal(S.vm,.5);assert.equal(S.vs,.8);
+ S.vm=.25;S.vs=0;let r=g.importCode(g.exportCode(S));assert.ok(r.ok,r.err);assert.equal(r.state.vm,.25);assert.equal(r.state.vs,0);
+ S.vm=7;S.vs='x';r=g.importCode(g.exportCode(S));assert.equal(r.state.vm,1);assert.equal(r.state.vs,.8);
+});

@@ -7,6 +7,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  FL.forEach(f=>f.t+=ed);FL=FL.filter(f=>f.t<1);
  PT.forEach(p=>{p.t+=ed;p.x+=p.vx*ed;p.y+=p.vy*ed;p.vy+=160*ed});PT=PT.filter(p=>p.t<.6);
  shake=Math.max(0,shake-dt*4);if(B)tickVfx(ed);
+ bgm(B&&!B.over?(B.units.some(u=>u.boss&&u.side==='e')||B.kind==='wboss'?'boss':'battle'):'camp');
  draw();updBar();if(!B&&tab==='train'){drawMer();drawDz(dt)}requestAnimationFrame(loop)}
 /* Nút Back của Android (chỉ có khi chạy trong vỏ Capacitor). Nhấn hai lần mới rút lui khỏi trận hoặc thoát game. */
 const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;let backArm=0;
@@ -25,7 +26,8 @@ async function schedNotes(){if(!LN)return;try{const p=await LN.checkPermissions(
  const full=S.idle+8*36e5;if(full>now+6e4)list.push({id:2,title:'Bế quan đủ 8 giờ',body:'Đội đã tích lũy tối đa vàng và chân khí, hãy vào thu hoạch.',schedule:{at:new Date(full),allowWhileIdle:true}});
  if(list.length)await LN.schedule({notifications:list})}catch(e){}}
 if(CapApp)CapApp.addListener('pause',schedNotes);if(LN)schedNotes();
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.vol;if(!k)return;S[k]=+e.target.value/100;volSet();if(k==='vs')tone(660,.08);save()});
 fit();render();requestAnimationFrame(loop);
 /* Chế độ nhà phát triển: chỉ bật khi địa chỉ có ?dev — dùng cho kiểm thử tự động và chụp màn hình. */
-if(/[?&]dev\b/.test(location.search))window.GHDEV={get S(){return S},set S(v){S=v},get B(){return B},startBattle,render,save,full,HD,AD,VFXM,rollItem,addItem,autoGear,grantWin,setTab,
+if(/[?&]dev\b/.test(location.search))window.GHDEV={get S(){return S},set S(v){S=v},get B(){return B},startBattle,render,save,full,HD,AD,VFXM,rollItem,addItem,autoGear,grantWin,setTab,get au(){return{mode:BM.mode,step:BM.step,st:AC&&AC.state,mg:MG&&MG.gain.value,sg:SG&&SG.gain.value}},
  snap(aid,k){if(!B)return null;const u=B.units.find(x=>x.side==='a'),tg=B.units.filter(x=>x.side==='e');const sk={a:aid,ty:AD[aid].ty};VF=[];FLASH=0;vfx(u,AD[aid].tg==='ally'?[u]:tg,sk);FLASH=0;VF[0].t=VF[0].dur*k;draw();return cv.toDataURL()}};

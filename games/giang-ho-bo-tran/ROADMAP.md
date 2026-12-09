@@ -192,9 +192,9 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 - [x] Biểu tượng "?" giải thích ở mỗi màn hình
 
 ### 23. Âm thanh và nhạc nền — M
-- [ ] Nhạc nền 8-bit riêng cho doanh trại, trận đánh, trùm (tạo bằng code, không cần file nhạc)
-- [ ] Âm thanh riêng cho từng loại chiêu
-- [ ] Chỉnh âm lượng nhạc và hiệu ứng riêng
+- [x] Nhạc nền 8-bit riêng cho doanh trại, trận đánh, trùm (tạo bằng code, không cần file nhạc)
+- [x] Âm thanh riêng cho từng loại chiêu
+- [x] Chỉnh âm lượng nhạc và hiệu ứng riêng
 
 ### 24. Kiểm thử và sửa lỗi tổng thể — M
 - [ ] Chạy thử trên nhiều điện thoại và trình duyệt

@@ -132,6 +132,7 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 #help{position:fixed;inset:0;background:#000a;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}#help>div{background:#f3e6c8;color:#2a2018;border:3px solid #000;max-width:520px;max-height:80vh;overflow:auto;padding:14px 16px;box-shadow:6px 6px 0 #000}
 @media (max-width:600px){#tut{left:8px;right:8px;max-width:none;bottom:calc(76px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){.tut-hl{animation:none}}
+.vol{display:flex;align-items:center;gap:6px;font-weight:700}.vol input{width:110px;accent-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -434,7 +435,7 @@ function pickArt(boost){const r=Math.random(),rr=r<boost?2:r<.38?1:0,pool=ARTS.f
 function fresh(){const o={tieuho:newHero(),luckiem:newHero(),dinhthao:newHero()};o.tieuho.eq.c1='thaito';o.luckiem.eq.c1='toanchan';o.luckiem.eq.noi='toanchantam';o.dinhthao.eq.c1='nhatduong';
  return{gold:300,gems:300,qi:100,mer:0,mfail:0,cleared:-1,owned:o,team:['tieuho','luckiem',null,null,'dinhthao',null],
   arts:{thaito:{t:1,pg:0},toanchan:{t:1,pg:0},toanchantam:{t:1,pg:0},nhatduong:{t:1,pg:0},kimchung:{t:0,pg:3},ngocphong:{t:0,pg:3},thaothuong:{t:0,pg:3},hoason:{t:0,pg:2}},
-  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu',hard:{},seen:{},rep:0,act:actFresh(),tut:0}}
+  shop:null,dz:null,idle:Date.now(),snd:true,vm:.5,vs:.8,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu',hard:{},seen:{},rep:0,act:actFresh(),tut:0}}
 function migrate(d,ver){const s=fresh();['gold','gems','qi','mer','mfail','cleared','team','idle','snd','auto','spd','dz'].forEach(k=>{if(d[k]!==undefined&&d[k]!==null)s[k]=d[k]});
  if(ver===1)s.qi+=(d.nl||0)*150;const f=fresh();s.owned={};
  for(const id in d.owned){if(!HD[id])continue;const o=d.owned[id];s.owned[id]={...newHero(),lv:o.lv||1,st:o.st||1,sh:o.sh||0,rl:o.rl!==undefined?o.rl:Math.min(4,Math.floor(((o.lv||1)-1)/20))};if(f.owned[id])s.owned[id].eq={...f.owned[id].eq}}
@@ -470,6 +471,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
  if(typeof s.rep!=='number'||!isFinite(s.rep))s.rep=0;s.rep=Math.max(-100,Math.min(100,s.rep));
  {const A=actFresh(),x=d.act&&typeof d.act==='object'?d.act:{};s.act={...A,...x,dq:{...A.dq,...(x.dq||{})},ci:{...A.ci,...(x.ci||{})},wb:{...A.wb,...(x.wb||{})},stat:{...A.stat,...(x.stat||{})},ach:{...(x.ach||{})}};
   if(!(s.act.rank>=1&&s.act.rank<=101))s.act.rank=101;s.act.rank=Math.floor(s.act.rank);s.act.def=Array.from({length:6},(_,i)=>Array.isArray(x.def)&&s.owned[x.def[i]]?x.def[i]:null);s.act.dlog=Array.isArray(x.dlog)?x.dlog.slice(0,10):[]}
+ for(const k of['vm','vs'])s[k]=typeof s[k]==='number'&&isFinite(s[k])?Math.max(0,Math.min(1,s[k])):fresh()[k];
  if(typeof s.tut!=='number')s.tut=s.cleared>=2?99:0;
  s.combos={};for(const c in d.combos||{})if(CD[c])s.combos[c]=1;
  s.team=Array.from({length:6},(_,i)=>s.owned[d.team[i]]?d.team[i]:null);s.shop=null;
@@ -1024,10 +1026,8 @@ function analyze(b){const A=b.units.filter(u=>u.side==='a'),E=b.units.filter(u=>
  if(!H.length)add(0,win?'Trận đấu suôn sẻ, không có điểm yếu rõ rệt.':'Hai bên khá cân sức — thử đổi vị trí đội hình hoặc bồi dưỡng thêm một chút.');
  H.sort((x,y)=>y.w-x.w);
  return{win,time:b.time,a,e,rate:{aMiss,eMiss,aCrit,eCrit,aBlk,eBlk,aIb,eIb},units:b.units,hints:H.slice(0,4).map(h=>h.txt)}}
-/* ---- AUDIO ---- */
+
 const W=320,H=180;
-let AC=null;
-function tone(f,d=.08,type='square',v=.035){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
 /* ---- MAIN CANVAS ---- */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -1104,6 +1104,56 @@ function draw(){ctx.save();if(shake>0)ctx.translate(Math.round((Math.random()-.5
  if(B){const hy=Math.round(4+8*TXS);text(B.title,6,hy,8,'#fff6d8','left');text(`${Math.max(0,Math.ceil(B.limit-B.time))}s`,W-6,hy,8,'#fff6d8','right');
   if(B.over){ctx.fillStyle='#000a';ctx.fillRect(0,56,W,40);text(B.over.win?'CHIẾN THẮNG':'THẤT BẠI',W/2,84,22/TXS*Math.min(TXS,1.2),B.over.win?'#ffd84a':'#ff7a6a')}}
  else{const hy=Math.round(4+8*TXS);text('Doanh trại',6,hy,8,'#fff6d8','left');text(`Lực chiến ${fmt(teamPow())}`,W-6,hy,8,'#ffd84a','right')}}
+/* ---- ÂM THANH ----
+   Đồ thị: nguồn → kênh nhạc (S.vm) / kênh hiệu ứng (S.vs) → master (S.snd) → loa. Không dùng file âm thanh: mọi thứ tạo bằng oscillator và nhiễu. */
+let AC=null,MG=null,SG=null,NB=null;
+function audio(){if(AC)return AC;try{AC=new(window.AudioContext||window.webkitAudioContext)();const M=AC.createGain();M.connect(AC.destination);
+ MG=AC.createGain();SG=AC.createGain();MG.connect(M);SG.connect(M);volSet();
+ NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null}return AC}
+function volSet(){if(!AC)return;const on=S.snd?1:0;MG.gain.value=on*(S.vm??.5)*.6;SG.gain.value=on*(S.vs??.8)}
+/* Một nốt: tần số f (có thể trượt tới f2), dài d giây, dạng sóng, âm lượng, bắt đầu sau t giây, đích (kênh) */
+function note(f,d,type='square',v=.035,t=0,f2=0,dst){const A=audio();if(!A||!S.snd)return;try{const t0=A.currentTime+t,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+ g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(dst||SG);o.start(t0);o.stop(t0+d+.02)}catch(e){}}
+function tone(f,d=.08,type='square',v=.035){note(f,d,type,v)}
+/* Nhiễu lọc băng thông (tiếng gió kiếm, trống, tiếng nổ) */
+function noise(d,v=.05,f=1200,f2=0,t=0,q=1,dst){const A=audio();if(!A||!S.snd)return;try{const t0=A.currentTime+t,s=A.createBufferSource(),bp=A.createBiquadFilter(),g=A.createGain();s.buffer=NB;bp.type='bandpass';bp.Q.value=q;
+ bp.frequency.setValueAtTime(f,t0);if(f2)bp.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(bp).connect(g).connect(dst||SG);s.start(t0);s.stop(t0+d+.02)}catch(e){}}
+/* Âm thanh riêng cho từng kiểu chiêu (theo kiểu hoạt ảnh VFXM); r = bậc hiếm làm tiếng dày hơn */
+const SKS={
+ fist:r=>{note(160,.18,'sine',.09,0,50);noise(.08,.06,400)},
+ arc:r=>{noise(.22,.06,3000,600,0,2);note(1400,.06,'square',.02,.05)},stab:r=>{noise(.12,.06,4000,1500,0,3);note(1800,.05,'square',.02,.08)},
+ slash9:r=>{for(let i=0;i<5;i++)noise(.08,.05,3500,900,i*.05,3)},twin:r=>{noise(.18,.05,3000,700,0,2);noise(.18,.05,2400,500,.09,2);note(1320,.12,'triangle',.03,.12)},
+ needles:r=>{for(let i=0;i<4+r;i++)note(1800+i*150,.03,'triangle',.03,i*.04)},pebbles:r=>{for(let i=0;i<5;i++)note(900+((i*7)%5)*180,.04,'square',.025,i*.05)},
+ finger:r=>note(1600,.25,'square',.03,0,300),beams6:r=>{for(let i=0;i<6;i++)note(2000-i*120,.12,'square',.02,i*.05,500)},
+ ice:r=>{[1568,1976,2349,2637].forEach((f,i)=>note(f,.3,'sine',.025,i*.05));noise(.3,.03,6000)},
+ petals:r=>[784,880,1047,1175,1319].forEach((f,i)=>note(f,.2,'triangle',.025,i*.06)),plum:r=>[1047,1319,1568].forEach((f,i)=>note(f,.25,'triangle',.03,i*.08)),
+ taiji:r=>{note(392,.5,'sine',.05,0,523);note(523,.5,'sine',.04,.2,392)},staff:r=>{note(320,.06,'triangle',.06);note(260,.06,'triangle',.06,.09);noise(.05,.05,800,0,.09)},
+ claw:r=>{note(300,.2,'sawtooth',.04,0,90);noise(.15,.05,2000,400)},ghost:r=>{note(600,.35,'sawtooth',.03,0,150);note(610,.35,'sawtooth',.02,.03,140)},
+ seal:r=>{note(220,.4,'sine',.06,0,440);note(330,.3,'triangle',.03,.15)},sorrow:r=>[659,587,523,440].forEach((f,i)=>note(f,.25,'triangle',.035,i*.09)),
+ dragon:r=>{note(110,.6,'sawtooth',.06,0,70);noise(.6,.07,300,120,0,.7);note(55,.5,'sine',.1,.1)},seven:r=>{for(let i=0;i<3;i++){note(140,.15,'sawtooth',.05,i*.1,60);noise(.1,.05,500,0,i*.1)}},
+ heal:r=>[523,659,784,1047].forEach((f,i)=>note(f,.25,'triangle',.035,i*.07))};
+function sfx(sk){const m=VFXM[sk.a],k=m?m[0]:sk.ty==='heal'?'heal':sk.ty==='nc'?'finger':'fist',r=AD[sk.a]?AD[sk.a].r:CD[sk.a]?3:0;(SKS[k]||SKS.fist)(r);
+ if(r>=2){note(70,.4,'sine',.09,.12,40);noise(.35,.05,200,80,.12,.8)}if(CD[sk.a])[523,659,784].forEach((f,i)=>note(f*2,.2,'square',.02,.2+i*.05))}
+/* ---- NHẠC NỀN ---- ngũ cung, bộ lập lịch đọc trước 0,3 giây */
+const PENTA=[0,2,4,7,9];
+const midi=n=>440*Math.pow(2,(n-69)/12);
+function tune(seed,len,root,minor){const g=rng(seed),sc=minor?[0,3,5,7,10]:PENTA,mel=[];let p=2;for(let i=0;i<len;i++){p=Math.max(0,Math.min(9,p+Math.floor(g()*5)-2));mel.push(g()<.18?null:root+12+sc[p%5]+12*Math.floor(p/5))}return mel}
+const BGM={
+ camp:{bpm:84,lead:'triangle',bass:'sine',mel:tune(11,32,60,false),chord:[48,45,41,43],v:.05,drum:0},
+ battle:{bpm:132,lead:'square',bass:'triangle',mel:tune(23,32,57,true),chord:[45,41,43,40],v:.035,drum:1},
+ boss:{bpm:150,lead:'sawtooth',bass:'sawtooth',mel:tune(37,32,52,true),chord:[40,40,43,38],v:.03,drum:2}};
+let BM={mode:'',step:0,next:0,timer:null};
+function bgm(mode){if(BM.mode===mode)return;BM.mode=mode;BM.step=0;const A=audio();if(!A)return;BM.next=A.currentTime+.1;if(!BM.timer)BM.timer=setInterval(bgmTick,100)}
+function bgmTick(){const A=AC;if(!A||!BM.mode||!S.snd||(S.vm??.5)<=0||A.state!=='running')return;const T0=BGM[BM.mode],sp=60/T0.bpm/2;
+ while(BM.next<A.currentTime+.3){const i=BM.step,t=BM.next-A.currentTime,m=T0.mel[i%T0.mel.length],ch=T0.chord[Math.floor(i/8)%4];
+  if(m)note(midi(m),sp*.9,T0.lead,T0.v,t,0,MG);
+  if(i%2===0)note(midi(ch-12+(i%4===2?7:0)),sp*1.6,T0.bass,T0.v*1.4,t,0,MG);
+  if(T0.drum){if(i%4===0)note(90,.12,'sine',.12,t,40,MG);if(i%4===2)noise(.06,.05,2500,0,t,1,MG);if(T0.drum>1&&i%2===1)noise(.03,.03,7000,0,t,1,MG)}
+  else if(i%8===0)noise(.3,.012,900,0,t,.5,MG);
+  BM.step++;BM.next+=sp}}
+/* Trình duyệt chỉ cho phát âm thanh sau lần chạm đầu tiên */
+document.addEventListener('pointerdown',()=>{const A=audio();if(A&&A.state==='suspended')A.resume()},{capture:true});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 /* ---- HOẠT ẢNH CHIÊU THỨC, CHỚP SÁNG, ÂM THANH, BIỂU TƯỢNG TRẠNG THÁI ----
    Mỗi chiêu có một kiểu hoạt ảnh (VFXM trong 00-data.js). Hiệu ứng sống trong VF, thời gian chạy theo tốc độ trận. */
 let VF=[],FLASH=0;
@@ -1145,11 +1195,6 @@ function vfx(u,tg,sk){const m=VFXM[sk.a]||[VTYPE[sk.ty]||'fist','#ffffff','#ffd8
 function drawVfx(){VF.forEach(v=>{const k=clamp(v.t/v.dur,0,1);try{(VFXD[v.k]||VFXD.fist)(v,k)}catch(e){}});
  if(FLASH>0){ctx.globalAlpha=Math.min(.5,FLASH*3);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
 function tickVfx(ed){VF.forEach(v=>v.t+=ed);VF=VF.filter(v=>v.t<v.dur);FLASH=Math.max(0,FLASH-ed)}
-/* Âm thanh theo kiểu chiêu và độ mạnh (phẩm chất, nội lực tiêu hao). */
-const SFXW={dragon:'sawtooth',seven:'sawtooth',fist:'square',claw:'sawtooth',ice:'triangle',seal:'triangle',beams6:'square',slash9:'square',heal:'triangle',finger:'triangle',taiji:'sine',twin:'triangle',ghost:'sawtooth'};
-function sfx(sk){const m=VFXM[sk.a],k=m?m[0]:'fist',w=SFXW[k]||'square',r=AD[sk.a]?AD[sk.a].r:CD[sk.a]?3:0,base=sk.ty==='heal'?660:sk.ty==='nc'?440:330;
- const n=2+r;for(let i=0;i<n;i++)setTimeout(()=>tone(base*Math.pow(1.26,i)*(k==='dragon'?.5:1),.08+r*.03,w,.03+r*.01),i*70);
- if(r>=2)setTimeout(()=>tone(80,.35,'sawtooth',.05),n*70)}
 /* Biểu tượng trạng thái 5×5 trên đầu nhân vật */
 const ICON={poison:['#9be05a','.x...','.xx..','xxxx.','xxxx.','.xx..'],frz:['#a8e0ff','x.x.x','.xxx.','xxxxx','.xxx.','x.x.x'],shield:['#9ad8ff','xxxxx','x...x','x...x','.x.x.','..x..'],
  ctr:['#ffd84a','x...x','.x.x.','..x..','.x.x.','x...x'],stun:['#ffd84a','..x..','.xxx.','xxxxx','.xxx.','..x..'],rage:['#ff4a3a','..x..','.xx..','.xxx.','xxxxx','.xxx.'],combo:['#ff9ad0','x...x','xx.xx','x.x.x','x...x','x...x']};
@@ -1390,7 +1435,7 @@ function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleR
  <p class="mut">Chọn tối đa 2 hiệp khách bế quan riêng: khi thu hoạch, mỗi người nhận thêm công lực bằng 60% số vàng bế quan, tự đổi thành cấp (đến giới hạn cảnh giới).</p>
  <div class="row">${Object.keys(S.owned).map(id=>{const on=(S.bq||[]).includes(id),o=S.owned[id];return`<button data-bq="${id}" class="${on?'gold':''}" ${!on&&(S.bq||[]).length>=2?'disabled':''}>${on?'✓ ':''}${HD[id].n} · cấp ${o.lv}/${REALMS[o.rl].cap}</button>`}).join('')}</div>
  <button class="gold" data-idle ${ia.g<1?'disabled':''} style="margin-top:8px">Thu hoạch ${fmt(ia.g)} vàng, ${fmt(ia.q)} chân khí</button>
- <h3>Cài đặt</h3><div class="row"><button data-snd>Âm thanh: ${S.snd?'Bật':'Tắt'}</button><button data-reset>${resetArm?'Chạm lần nữa để xóa hết':'Chơi lại từ đầu'}</button></div>
+ <h3>Cài đặt</h3><div class="row"><button data-snd>Âm thanh: ${S.snd?'Bật':'Tắt'}</button><label class="vol">Nhạc nền <input type="range" min="0" max="100" step="5" value="${Math.round(S.vm*100)}" data-vol="vm"></label><label class="vol">Hiệu ứng <input type="range" min="0" max="100" step="5" value="${Math.round(S.vs*100)}" data-vol="vs"></label><button data-reset>${resetArm?'Chạm lần nữa để xóa hết':'Chơi lại từ đầu'}</button></div>
  <h3>Sao lưu tiến trình</h3><p class="mut">Tiến trình chỉ nằm trong trình duyệt này. Xuất mã lưu để chuyển sang máy khác (ví dụ từ máy tính sang điện thoại), hoặc cất đi phòng khi mất dữ liệu.</p>
  <div class="row"><button class="gold" data-exp>Xuất mã lưu</button>${expCode?'<button data-copy>Sao chép mã</button>':''}</div>
  ${expCode?`<textarea id="expc" readonly rows="3" aria-label="Mã lưu">${expCode}</textarea><p class="mut">${expCode.length.toLocaleString('vi-VN')} ký tự. Dán mã này vào ô "Nhập mã lưu" trên máy kia.</p>`:''}
@@ -1457,7 +1502,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.idle!==undefined){const a=claimIdle(),l=Object.entries(a.lv).map(([id,n])=>`${HD[id].n} +${n} cấp`).join(', ');toast(`Thu hoạch ${fmt(a.g)} vàng, ${fmt(a.q)} chân khí${l?' · '+l:''}`);save()}
  else if(d.bq){toggleBq(d.bq);save()}
  else if(d.dzm){if(dzStyles().includes(d.dzm)){S.dzm=d.dzm;save()}}
- else if(d.snd!==undefined){S.snd=!S.snd;save()}
+ else if(d.snd!==undefined){S.snd=!S.snd;volSet();save()}
  else if(d.exp!==undefined){expCode=exportCode(S)}
  else if(d.copy!==undefined){const t=document.getElementById('expc');try{navigator.clipboard.writeText(expCode).then(()=>toast('Đã sao chép mã lưu'),()=>{t.select();toast('Hãy giữ vào ô mã và chọn Sao chép')})}catch(e){t.select();toast('Hãy giữ vào ô mã và chọn Sao chép')}return}
  else if(d.imp!==undefined){const r=importCode(impText);if(!r.ok){impOk=false;impMsg=r.err}
@@ -1602,6 +1647,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  FL.forEach(f=>f.t+=ed);FL=FL.filter(f=>f.t<1);
  PT.forEach(p=>{p.t+=ed;p.x+=p.vx*ed;p.y+=p.vy*ed;p.vy+=160*ed});PT=PT.filter(p=>p.t<.6);
  shake=Math.max(0,shake-dt*4);if(B)tickVfx(ed);
+ bgm(B&&!B.over?(B.units.some(u=>u.boss&&u.side==='e')||B.kind==='wboss'?'boss':'battle'):'camp');
  draw();updBar();if(!B&&tab==='train'){drawMer();drawDz(dt)}requestAnimationFrame(loop)}
 /* Nút Back của Android (chỉ có khi chạy trong vỏ Capacitor). Nhấn hai lần mới rút lui khỏi trận hoặc thoát game. */
 const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;let backArm=0;
@@ -1620,9 +1666,10 @@ async function schedNotes(){if(!LN)return;try{const p=await LN.checkPermissions(
  const full=S.idle+8*36e5;if(full>now+6e4)list.push({id:2,title:'Bế quan đủ 8 giờ',body:'Đội đã tích lũy tối đa vàng và chân khí, hãy vào thu hoạch.',schedule:{at:new Date(full),allowWhileIdle:true}});
  if(list.length)await LN.schedule({notifications:list})}catch(e){}}
 if(CapApp)CapApp.addListener('pause',schedNotes);if(LN)schedNotes();
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.vol;if(!k)return;S[k]=+e.target.value/100;volSet();if(k==='vs')tone(660,.08);save()});
 fit();render();requestAnimationFrame(loop);
 /* Chế độ nhà phát triển: chỉ bật khi địa chỉ có ?dev — dùng cho kiểm thử tự động và chụp màn hình. */
-if(/[?&]dev\b/.test(location.search))window.GHDEV={get S(){return S},set S(v){S=v},get B(){return B},startBattle,render,save,full,HD,AD,VFXM,rollItem,addItem,autoGear,grantWin,setTab,
+if(/[?&]dev\b/.test(location.search))window.GHDEV={get S(){return S},set S(v){S=v},get B(){return B},startBattle,render,save,full,HD,AD,VFXM,rollItem,addItem,autoGear,grantWin,setTab,get au(){return{mode:BM.mode,step:BM.step,st:AC&&AC.state,mg:MG&&MG.gain.value,sg:SG&&SG.gain.value}},
  snap(aid,k){if(!B)return null;const u=B.units.find(x=>x.side==='a'),tg=B.units.filter(x=>x.side==='e');const sk={a:aid,ty:AD[aid].ty};VF=[];FLASH=0;vfx(u,AD[aid].tg==='ally'?[u]:tg,sk);FLASH=0;VF[0].t=VF[0].dur*k;draw();return cv.toDataURL()}};
 }
 </script>

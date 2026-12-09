@@ -39,11 +39,6 @@ function vfx(u,tg,sk){const m=VFXM[sk.a]||[VTYPE[sk.ty]||'fist','#ffffff','#ffd8
 function drawVfx(){VF.forEach(v=>{const k=clamp(v.t/v.dur,0,1);try{(VFXD[v.k]||VFXD.fist)(v,k)}catch(e){}});
  if(FLASH>0){ctx.globalAlpha=Math.min(.5,FLASH*3);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
 function tickVfx(ed){VF.forEach(v=>v.t+=ed);VF=VF.filter(v=>v.t<v.dur);FLASH=Math.max(0,FLASH-ed)}
-/* Âm thanh theo kiểu chiêu và độ mạnh (phẩm chất, nội lực tiêu hao). */
-const SFXW={dragon:'sawtooth',seven:'sawtooth',fist:'square',claw:'sawtooth',ice:'triangle',seal:'triangle',beams6:'square',slash9:'square',heal:'triangle',finger:'triangle',taiji:'sine',twin:'triangle',ghost:'sawtooth'};
-function sfx(sk){const m=VFXM[sk.a],k=m?m[0]:'fist',w=SFXW[k]||'square',r=AD[sk.a]?AD[sk.a].r:CD[sk.a]?3:0,base=sk.ty==='heal'?660:sk.ty==='nc'?440:330;
- const n=2+r;for(let i=0;i<n;i++)setTimeout(()=>tone(base*Math.pow(1.26,i)*(k==='dragon'?.5:1),.08+r*.03,w,.03+r*.01),i*70);
- if(r>=2)setTimeout(()=>tone(80,.35,'sawtooth',.05),n*70)}
 /* Biểu tượng trạng thái 5×5 trên đầu nhân vật */
 const ICON={poison:['#9be05a','.x...','.xx..','xxxx.','xxxx.','.xx..'],frz:['#a8e0ff','x.x.x','.xxx.','xxxxx','.xxx.','x.x.x'],shield:['#9ad8ff','xxxxx','x...x','x...x','.x.x.','..x..'],
  ctr:['#ffd84a','x...x','.x.x.','..x..','.x.x.','x...x'],stun:['#ffd84a','..x..','.xxx.','xxxxx','.xxx.','..x..'],rage:['#ff4a3a','..x..','.xx..','.xxx.','xxxxx','.xxx.'],combo:['#ff9ad0','x...x','xx.xx','x.x.x','x...x','x...x']};
