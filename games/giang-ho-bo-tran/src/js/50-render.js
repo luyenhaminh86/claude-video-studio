@@ -67,12 +67,13 @@ function text(s,x,y,size,col,al='center'){size=Math.round(size*TXS);ctx.font=`bo
 function draw(){ctx.save();if(shake>0)ctx.translate(Math.round((Math.random()-.5)*shake*4),0);
  const ci=B?B.ci:Math.min(CH.length-1,Math.floor(Math.max(0,S.cleared+1)/6));bg(ci);if(!B)camp();
  (B?B.units:CAMP).slice().sort((a,b)=>a.y-b.y).forEach(drawU);
+ if(B&&CAST&&!CAST.u.dead){drawCastBack();drawU(CAST.u)}
  if(B&&B.act&&B.act.pj&&B.act.t<B.act.dur*.5){const A=B.act,k=A.t/(A.dur*.5);ctx.fillStyle=A.heal?'#7dff9a':A.ty==='nc'?'#b8e8ff':(HD[A.u.id]?HD[A.u.id].w:'#ddd');
   A.tg.forEach(v=>{const px=A.u.x+(v.x-A.u.x)*k,py=A.u.y-8*A.u.sc+(v.y-A.u.y)*k-Math.sin(k*Math.PI)*12;ctx.fillRect(Math.round(px),Math.round(py),A.heal?2:4,2)})}
  PT.forEach(p=>{ctx.fillStyle=p.col;ctx.fillRect(Math.round(p.x),Math.round(p.y),2,2)});
  if(B)drawVfx();
  FL.forEach(f=>{ctx.globalAlpha=Math.max(0,Math.min(1,2-f.t*2));text(f.txt,f.x,Math.round(f.y-f.t*18),f.big?10:8,f.col);ctx.globalAlpha=1});
- if(ci===3)snow();ctx.restore();
+ if(ci===3)snow();if(B)drawCastFront();ctx.restore();
  if(B){const hy=Math.round(4+8*TXS);text(B.title,6,hy,8,'#fff6d8','left');text(`${Math.max(0,Math.ceil(B.limit-B.time))}s`,W-6,hy,8,'#fff6d8','right');
   if(B.over){ctx.fillStyle='#000a';ctx.fillRect(0,56,W,40);text(B.over.win?'CHIẾN THẮNG':'THẤT BẠI',W/2,84,22/TXS*Math.min(TXS,1.2),B.over.win?'#ffd84a':'#ff7a6a')}}
  else{const hy=Math.round(4+8*TXS);text('Doanh trại',6,hy,8,'#fff6d8','left');text(`Lực chiến ${fmt(teamPow())}`,W-6,hy,8,'#ffd84a','right')}}

@@ -1,6 +1,6 @@
 /* ---- HOẠT ẢNH CHIÊU THỨC, CHỚP SÁNG, ÂM THANH, BIỂU TƯỢNG TRẠNG THÁI ----
    Mỗi chiêu có một kiểu hoạt ảnh (VFXM trong 00-data.js). Hiệu ứng sống trong VF, thời gian chạy theo tốc độ trận. */
-let VF=[],FLASH=0;
+let VF=[],FLASH=0,CAST=null,SLOW=0;
 const cen=u=>({x:u.x+u.ox,y:u.y-8*u.sc});
 const px=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
 const lerp=(a,b,k)=>a+(b-a)*k;
@@ -34,14 +34,32 @@ const VFXD={
  ghost(v,k){v.tg.forEach(t=>{const p=cen(t),o=cen(v.u);for(let i=0;i<4;i++){const kk=clamp(k*1.5-i*.1,0,1);ctx.globalAlpha=.5-i*.1;const sp=spr(v.u.look,v.u.mask).w,w=16*v.u.sc;ctx.drawImage(sp,Math.round(lerp(o.x,p.x,kk)-w/2),Math.round(lerp(o.y,p.y,kk)-w/2),w,w)}ctx.globalAlpha=1;if(k>.5)for(let i=0;i<3;i++)line(p.x-10,p.y-6+i*6,p.x+10,p.y-8+i*6,1,v.c1)})},
  heal(v,k){v.tg.forEach(t=>{if(!t)return;const p=cen(t);for(let i=0;i<6;i++)px(p.x-8+i*3,p.y+8-k*20-(i%2)*4,2,2,v.c1)})}};
 const VTYPE={ng:'stab',nc:'sorrow',heal:'heal'};
+/* Màu môn phái của người ra chiêu (địch: màu điểm nhấn trang phục) */
+const castCol=u=>HD[u.id]&&u.side==='a'?PHAI[HD[u.id].ph][1]:(u.look&&u.look.a)||'#ffd84a';
+const castPh=u=>HD[u.id]&&u.side==='a'?PHAI[HD[u.id].ph][0]:u.boss?'Trùm':'';
 function vfx(u,tg,sk){const m=VFXM[sk.a]||[VTYPE[sk.ty]||'fist','#ffffff','#ffd84a'],r=AD[sk.a]?AD[sk.a].r:CD[sk.a]?2:0;
+ FL=FL.filter(f=>!(f.big&&f.x===u.x));CAST={u,n:sk.n,t:0,dur:1.15,c:castCol(u),ph:castPh(u),r,combo:!!sk.combo};SLOW=r>=2||sk.combo?.45:.28;
  VF.push({k:m[0],c1:m[1],c2:m[2],u,tg:tg.filter(Boolean),t:0,dur:m[0]==='dragon'?1:.85});if(r>=2)FLASH=.18}
 function drawVfx(){VF.forEach(v=>{const k=clamp(v.t/v.dur,0,1);try{(VFXD[v.k]||VFXD.fist)(v,k)}catch(e){}});
  if(FLASH>0){ctx.globalAlpha=Math.min(.5,FLASH*3);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
-function tickVfx(ed){VF.forEach(v=>v.t+=ed);VF=VF.filter(v=>v.t<v.dur);FLASH=Math.max(0,FLASH-ed)}
+/* Xuất chiêu: tối màn, hào quang màu môn phái quanh người ra chiêu, băng rôn tên chiêu + chân dung */
+function drawCastBack(){if(!CAST)return;const C=CAST,k=C.t/C.dur,u=C.u,o=cen(u),fade=k<.1?k/.1:k>.7?Math.max(0,(1-k)/.3):1;
+ ctx.globalAlpha=.42*fade;ctx.fillStyle='#05030a';ctx.fillRect(0,0,W,H);
+ ctx.globalAlpha=.22*fade;ctx.fillStyle=C.c;const pw=10*u.sc;ctx.fillRect(Math.round(o.x-pw/2),0,Math.round(pw),Math.round(u.y));ctx.globalAlpha=1;
+ for(let i=0;i<3;i++){const r=(k*30+i*9)%26+4;ctx.globalAlpha=fade*(1-r/30);ring(o.x,u.y-2,r*u.sc/2,C.c,2,24)}ctx.globalAlpha=1}
+function drawCastFront(){if(!CAST)return;const C=CAST,k=C.t/C.dur,u=C.u,o=cen(u),fade=k<.1?k/.1:k>.7?Math.max(0,(1-k)/.3):1;
+ for(let i=0;i<10;i++){const a=i*.63+T*3,h=((T*40+i*11)%30);ctx.globalAlpha=fade*(1-h/30);px(o.x+Math.cos(a)*7*u.sc/2,o.y+8*u.sc/2-h,2,2,i%3?C.c:'#fff')}ctx.globalAlpha=1;
+ const bh=Math.round(14+14*TXS),by=Math.round(10+8*TXS),left=u.side==='a',sl=Math.min(1,k/.12),bw=Math.round(W*.62),bx=left?Math.round(-bw+bw*sl):Math.round(W-bw*sl);
+ ctx.globalAlpha=fade;ctx.fillStyle='#000c';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=C.c;ctx.fillRect(bx,by,bw,2);ctx.fillRect(bx,by+bh-2,bw,2);
+ ctx.globalAlpha=fade*.35;ctx.fillRect(bx+(left?0:bw-bh-6),by,bh+6,bh);ctx.globalAlpha=fade;
+ const ps=bh-4,sp=spr(u.look,u.mask,2).c,sx=left?bx+bw-ps-6:bx+6;ctx.save();ctx.translate(left?bx+3:bx+bw-3-ps,by+2);if(!left){ctx.translate(ps,0);ctx.scale(-1,1)}ctx.drawImage(sp,0,0,ps,ps);ctx.restore();
+ const tx=left?bx+ps+10:bx+bw-ps-10,al=left?'left':'right';
+ text(C.n,tx,by+Math.round(bh*.5),11,C.r>=3||C.combo?'#ffd84a':'#ffffff',al);
+ text(u.name+(C.ph?' · '+C.ph:''),tx,by+bh-4,7,C.c,al);ctx.globalAlpha=1}
+function tickVfx(ed,rd){if(CAST){CAST.t+=rd===undefined?ed:rd;if(CAST.t>=CAST.dur)CAST=null}VF.forEach(v=>v.t+=ed);VF=VF.filter(v=>v.t<v.dur);FLASH=Math.max(0,FLASH-ed)}
 /* Biểu tượng trạng thái 5×5 trên đầu nhân vật */
 const ICON={poison:['#9be05a','.x...','.xx..','xxxx.','xxxx.','.xx..'],frz:['#a8e0ff','x.x.x','.xxx.','xxxxx','.xxx.','x.x.x'],shield:['#9ad8ff','xxxxx','x...x','x...x','.x.x.','..x..'],
  ctr:['#ffd84a','x...x','.x.x.','..x..','.x.x.','x...x'],stun:['#ffd84a','..x..','.xxx.','xxxxx','.xxx.','..x..'],rage:['#ff4a3a','..x..','.xx..','.xxx.','xxxxx','.xxx.'],combo:['#ff9ad0','x...x','xx.xx','x.x.x','x...x','x...x']};
 function statusIcons(u,x,y){const on=[u.poison&&'poison',u.frz&&'frz',u.stun&&'stun',u.sh>0&&'shield',u.ctrN>0&&'ctr',u.rage&&'rage'].filter(Boolean);
  on.forEach((k,i)=>{const [c,...rows]=ICON[k],ox=Math.round(x-on.length*3.5+i*7);ctx.fillStyle='#000';ctx.fillRect(ox-1,y-1,7,7);rows.forEach((r,j)=>r.split('').forEach((ch,q)=>{if(ch==='x'){ctx.fillStyle=c;ctx.fillRect(ox+q,y+j,1,1)}}))})}
-Object.assign(HOOK,{vfx,sfx,start(){VF=[];FLASH=0}});
+Object.assign(HOOK,{vfx,sfx,start(){VF=[];FLASH=0;CAST=null;SLOW=0}});
