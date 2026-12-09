@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadGame} from './harness.mjs';
+
+const unitLike=(o)=>({sl:100,ng:20,nc:20,tp:20,db:20,fx:{},...o});
+
+test('né tránh tăng khi thân pháp cao hơn đối thủ', ()=>{
+ const g=loadGame();
+ const a=unitLike({tp:20}),same=unitLike({tp:20}),fast=unitLike({tp:40});
+ assert.equal(g.R_.dodge(same,a),8);
+ assert.ok(g.R_.dodge(fast,a)>g.R_.dodge(same,a));
+ assert.equal(g.R_.dodge(fast,a),28);
+ assert.ok(g.R_.dodge(unitLike({tp:1000}),a)<=45,'né có trần 45%');
+});
+
+test('bạo kích tăng theo thân pháp người đánh', ()=>{
+ const g=loadGame();
+ assert.ok(g.R_.crit(unitLike({tp:40}),unitLike({tp:20}))>g.R_.crit(unitLike({tp:20}),unitLike({tp:20})));
+});
+
+test('độ bền giảm sát thương ngoại gia, nội công giảm nội gia', ()=>{
+ const g=loadGame();
+ assert.ok(g.R_.dmg(50,'ng',unitLike({db:60}))<g.R_.dmg(50,'ng',unitLike({db:10})));
+ assert.ok(g.R_.dmg(50,'nc',unitLike({nc:60}))<g.R_.dmg(50,'nc',unitLike({nc:10})));
+ assert.ok(g.R_.dmg(50,'ng',unitLike({nc:500,db:10}))===g.R_.dmg(50,'ng',unitLike({nc:10,db:10})),'nội công không chống sát thương ngoại gia');
+});
+
+test('độ bền tăng đỡ đòn và kháng hiệu ứng', ()=>{
+ const g=loadGame(),att=unitLike({ng:30,nc:30});
+ assert.ok(g.R_.block(unitLike({db:60}),att)>g.R_.block(unitLike({db:10}),att));
+ assert.ok(g.R_.res(unitLike({db:60}),att)>g.R_.res(unitLike({db:10}),att));
+});
+
+test('thăng cấp và cảnh giới làm thuộc tính tăng', ()=>{
+ const g=loadGame(),S=g.getS();
+ const before=g.full('tieuho');S.owned.tieuho.lv=20;const lv20=g.full('tieuho');S.owned.tieuho.rl=1;const r1=g.full('tieuho');
+ for(const k of['sl','ng','nc','tp','db']){assert.ok(lv20[k]>before[k],k);assert.ok(r1[k]>lv20[k],k)}
+});
+
+test('võ công bản môn mạnh hơn võ công khác phái', ()=>{
+ const g=loadGame(),S=g.getS();
+ S.arts.hanglong={t:1,pg:0};S.arts.thatthuong={t:1,pg:0};
+ const st=g.full('tieuho'); // Cái Bang
+ S.owned.tieuho.eq.c1='hanglong';const own=g.full('tieuho').sk[0].pw;
+ const expected=(1.5*st.ng+.8*st.nc);
+ assert.ok(own>expected*1.29,'Hàng Long là võ Cái Bang nên được ×1.3');
+});
+
+test('trận đấu luôn kết thúc và người thắng được thưởng', ()=>{
+ const g=loadGame(),S=g.getS();
+ for(let i=0;i<20;i++){const b=g.runBattle(g.newBattle(0,S.team,true));assert.ok(b.over);assert.ok(b.time<=g.BATTLE_LIMIT+1)}
+ const gold=S.gold,r=g.grantWin(0);assert.equal(S.gold,gold+r.g);assert.equal(S.cleared,0);assert.equal(r.gem,20);
+});
+
+test('đội ban đầu thắng ải 1-1 gần như chắc chắn', ()=>{
+ const g=loadGame(),S=g.getS();let w=0;
+ for(let i=0;i<50;i++)if(g.runBattle(g.newBattle(0,S.team,true)).over.win)w++;
+ assert.ok(w>=45,`thắng ${w}/50`);
+});
+
+test('đội trống không vào trận', ()=>{
+ const g=loadGame();assert.equal(g.newBattle(0,[null,null,null,null,null,null],true),null);
+});
+
+test('chuyển bản lưu cũ v1 và v2 sang bản mới', ()=>{
+ const v1=loadGame({'ghbt-save-v1':JSON.stringify({gold:5000,gems:500,nl:3,cleared:2,owned:{tieuho:{lv:25,st:2,sh:0}},team:['tieuho',null,null,null,null,null]})});
+ let S=v1.getS();assert.equal(S.gold,5000);assert.equal(S.owned.tieuho.rl,1);assert.equal(S.qi,100+450);assert.equal(S.owned.tieuho.eq.c1,'thaito');
+ const v2=loadGame({'ghbt-save-v2':JSON.stringify({gold:10,gems:1,qi:7,mer:9,cleared:4,owned:{luckiem:{lv:3,st:1,sh:0,rl:0,eq:{noi:'thanhmoc'}}},team:['luckiem',null,null,null,null,null],arts:{thanhmoc:{t:2,pg:1}}})});
+ S=v2.getS();assert.equal(S.mer,9);assert.ok(Object.keys(S.arts).every(a=>v2.AD[a]),'chỉ còn võ công hợp lệ');
+ const pages=Object.values(S.arts).reduce((a,x)=>a+x.pg,0),freshPages=Object.values(v2.fresh().arts).reduce((a,x)=>a+x.pg,0);
+ assert.equal(pages-freshPages,7,'võ công cũ đổi thành tàn quyển (2 tầng×3 + 1 trang)');
+});
+
+test('mọi võ công đều có dữ liệu hợp lệ', ()=>{
+ const g=loadGame();
+ for(const a of g.ARTS){assert.ok(a.n&&a.ph&&a.by&&a.d,a.id);
+  if(a.k==='chieu'){assert.ok(a.mp>0&&a.mp<=100,a.id);assert.ok(a.cls.length,a.id)}else{const f=a.fx(1);assert.ok(Object.keys(f).length,a.id)}}
+});

@@ -1,0 +1,48 @@
+/* ---- STATS ---- */
+function apt(id){const a=HD[id].apt,s=S.owned[id].st-1;return{cc:a[0]+s,ld:a[1]+s,lm:a[2]+s,nt:a[3]+s}}
+const sect=(aid,hid)=>AD[aid].ph===HD[hid].ph;
+function artMult(aid,hid){return(sect(aid,hid)?1.3:1)*(1+apt(hid).nt*.02)}
+function pasFx(aid,hid,t){const a=AD[aid];t=t||(S.arts[aid]?S.arts[aid].t:0);if(!t)return{};const m=hid?artMult(aid,hid):1,f=a.fx(t),o={};for(const k in f)o[k]=k==='poiImm'?f[k]:f[k]*m;return o}
+function merB(){const o={};for(let k=0;k<S.mer;k++){const m=MER[Math.floor(k/8)];o[m.k]=(o[m.k]||0)+m.v}const c=Math.floor(S.mer/8)*2;if(c)['slP','ngP','ncP','tpP','dbP'].forEach(k=>o[k]=(o[k]||0)+c);return o}
+const addFx=(o,f)=>{for(const k in f)o[k]=(o[k]||0)+f[k];return o};
+const GROW={sl:'cc',db:'cc',ng:'ld',tp:'lm',nc:'nt'},GR0={sl:.06,db:.05,ng:.06,tp:.05,nc:.06};
+function skillOf(aid,t,m,st,cls){const a=AD[aid];return{a:aid,n:a.n,t,mp:a.mp,tg:a.tg,ty:a.ty,x:a.x,pw:Object.entries(a.f).reduce((s,[k,v])=>s+v*st[k],0)*(1+.12*(t-1))*m,pj:a.ty!=='ng'||cls==='cham'||a.tg==='all'||a.tg==='rand'}}
+function full(id){const h=HD[id],o=S.owned[id],ap=apt(id),R=REALMS[o.rl],rm=RAR[h.r].m,L=o.lv-1,b=CLS[h.c].b;
+ const pas={},M=merB();['noi','khinh'].forEach(s=>{if(o.eq[s])addFx(pas,pasFx(o.eq[s],id))});
+ const nP=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!k.endsWith('P'))),st={cls:h.c,fx:addFx(nP(pas),nP(M)),parts:{}};
+ for(const k in b){const base=b[k]*rm,lv=base*(1+L*(GR0[k]+.012*ap[GROW[k]])),wP=pas[k+'P']||0,mP=M[k+'P']||0;st[k]=Math.round(lv*R.m*(1+(wP+mP)/100));st.parts[k]=[base,lv,lv*R.m,wP,mP]}
+ const rb=1+(o.rl>=3?.1:0)+(o.rl>=4?.1:0);
+ st.sk=['c1','c2'].map(s=>o.eq[s]).filter(a=>a&&S.arts[a]&&S.arts[a].t).map(a=>skillOf(a,S.arts[a].t,artMult(a,id)*rb,st,h.c));
+ return st}
+function foeFull(f,si){const b=CLS[f.c].b,bo=!!f.boss,st={cls:f.c,fx:{},parts:{}},bm={sl:3.2,ng:1.4,nc:1.4,tp:1.15,db:1.2};
+ for(const k in b)st[k]=Math.round(b[k]*f.p*(bo?bm[k]:1)*(k==='tp'?1:1));
+ const t=1+Math.floor(si/4);if(f.pas){const pf=pasFx(f.pas,null,t);for(const k of['sl','ng','nc','tp','db'])if(pf[k+'P'])st[k]=Math.round(st[k]*(1+pf[k+'P']/100));addFx(st.fx,Object.fromEntries(Object.entries(pf).filter(([k])=>!k.endsWith('P'))))}
+ st.sk=(f.sk||[]).map(a=>skillOf(a,t,1,st,f.c));return st}
+const pow=s=>Math.round(s.sl*.25+(s.ng+s.nc)*2.2+s.tp*2+s.db*2)*(1+.08*s.sk.length)|0;
+const teamPow=()=>S.team.filter(Boolean).reduce((a,id)=>a+pow(full(id)),0);
+/* tương quan thuộc tính giữa hai bên */
+const R_={dodge:(d,a)=>clamp(8+20*(d.tp/a.tp-1),2,45)+(d.fx.dodge||0),crit:(a,d)=>clamp(5+12*(a.tp/d.tp-1),2,40)+(a.fx.crit||0),block:(d,a)=>Math.min(40,30*d.db/(d.db+a.ng)+(d.fx.block||0)),res:(d,a)=>clamp(50*d.db/(d.db+a.nc)+(d.fx.res||0),0,75),
+ dmg:(pw,ty,d)=>ty==='ng'?pw*pw/(pw+d.db*1.2):pw*pw/(pw+d.nc*.6+d.db*.4)};
+const lvCost=lv=>Math.floor(8+1.2*Math.pow(lv,1.5));
+const artCost=(a,t)=>({pg:t?2*t:5,g:t?80*t*t*(a.r+1):0});
+const merCost=k=>Math.floor(30+12*Math.pow(k,1.5));
+const merChance=()=>Math.min(100,60+15*S.mfail);
+const idleRate=()=>({g:120+60*(S.cleared+1),q:30+10*(S.cleared+1)});
+const idleAmt=()=>{const h=Math.min(8,(Date.now()-S.idle)/36e5),r=idleRate();return{g:Math.floor(h*r.g),q:Math.floor(h*r.q)}};
+function rng(seed){let s=seed*7919+13;return()=>(s=(s*9301+49297)%233280)/233280}
+function stageFoes(si){const r=rng(si+3),boss=si%6===5,p=.55*(1+si*.35)*Math.pow(1.05,si),front=[0,1,2],back=[3,4,5],out=[];
+ if(boss){out.push({...CH[Math.floor(si/6)].boss,slot:1,boss:true,p});front.splice(1,1)}
+ const n=boss?Math.min(4,1+Math.floor(si/6)):Math.min(5,2+Math.floor(si/3));
+ for(let i=0;i<n;i++){const f=FOES[Math.floor(r()*FOES.length)],rg=f.c==='cham'||f.c==='y';const arr=rg?(back.length?back:front):(front.length?front:back);out.push({...f,slot:arr.shift(),p})}
+ return out}
+function avgFoe(si){const fs=stageFoes(si).map(f=>foeFull(f,si)),o={fx:{}};['sl','ng','nc','tp','db'].forEach(k=>o[k]=fs.reduce((a,f)=>a+f[k],0)/fs.length);return o}
+const stageGold=si=>Math.round(60+40*si)*(si%6===5?3:1);
+const stageQi=si=>(10+3*si)*(si%6===5?2:1);
+const stName=si=>`Ải ${Math.floor(si/6)+1}-${si%6+1}`;
+const addPg=(aid,n)=>{S.arts[aid]=S.arts[aid]||{t:0,pg:0};S.arts[aid].pg+=n};
+/* Phần thưởng khi thắng ải si; ghi thẳng vào S. */
+function grantWin(si){const g=stageGold(si),q=stageQi(si),first=si>S.cleared,gem=first?(si%6===5?100:20):0,drops={};
+ const n=1+(Math.random()<.35?1:0);for(let i=0;i<n;i++){const a=pickArt(si>=12?.08:.03);drops[a.id]=(drops[a.id]||0)+1}
+ if(first&&si%6===5){let a;do a=pickArt(.25);while(a.r<1);drops[a.id]=(drops[a.id]||0)+5}
+ for(const a in drops)addPg(a,drops[a]);S.gold+=g;S.qi+=q;S.gems+=gem;if(first)S.cleared=si;return{g,q,gem,first,drops}}
+

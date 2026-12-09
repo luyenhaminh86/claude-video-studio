@@ -1,0 +1,156 @@
+/* ---- BATTLE UI ---- */
+const bbar=document.getElementById('bbar'),panel=document.getElementById('panel');
+function startBattle(si){const b=newBattle(si,S.team,S.auto);
+ if(!b){toast('Hãy xếp ít nhất một hiệp khách vào Bố trận.');setTab('team');return}
+ B=b;FL=[];PT=[];tone(330,.12);tone(495,.18);
+ document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
+function battleEnd(){const si=B.si,o=B.over;let msg;
+ if(o.win){const r=grantWin(si);
+  msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>`;
+  tone(523,.1);setTimeout(()=>tone(659,.1),110);setTimeout(()=>tone(784,.25),220)}
+ else{msg=`<h2>${o.timeout?'Hết giờ':o.quit?'Rút lui':'Thất bại'}</h2><p>${o.timeout?`Trận đấu kéo dài quá ${BATTLE_LIMIT} giây.`:o.quit?'Đội đã rút khỏi trận.':'Cả đội đã gục ngã.'} Hãy thăng cấp, học chiêu thức mới, đả thông kinh mạch, hoặc xem tab Hiệp khách để biết thuộc tính nào đang thua kém kẻ địch.</p>`;tone(220,.3,'triangle')}
+ save();const nx=o.win&&si+1<NST;
+ setTimeout(()=>{bbar.style.display='none';panel.style.display='block';
+  panel.innerHTML=msg+battleReport(B)+`<div class="row">${nx?`<button class="pri" data-go="${si+1}">Ải tiếp theo · ${stName(si+1)}</button>`:''}<button data-go="${si}">Đánh lại</button><button data-home>Về doanh trại</button></div>`;res()},900)}
+function battleReport(b){return''}
+function skillBar(){document.getElementById('skills').innerHTML=B.units.filter(u=>u.side==='a').map((u,i)=>`<button class="sk" data-sk="${i}"><span>${u.name}</span><span>${u.sk.length?u.sk.map(s=>s.n).join(' / '):'Chưa có chiêu thức'}</span><span class="en"><i></i></span></button>`).join('')}
+function renderBar(){document.getElementById('bAuto').textContent='Chiêu thức tự động: '+(S.auto?'Bật':'Tắt');document.getElementById('bSpd').textContent='Tốc độ ×'+S.spd}
+function updBar(){if(!B)return;const al=B.units.filter(u=>u.side==='a');document.querySelectorAll('.sk').forEach((b,i)=>{const u=al[i];b.querySelector('i').style.width=u.mp+'%';b.classList.toggle('ready',!u.dead&&!S.auto&&u.sk.some(s=>u.mp>=s.mp));b.classList.toggle('dead',u.dead)})}
+bbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!B)return;
+ if(b.id==='bAuto'){S.auto=!S.auto;B.auto=S.auto;save();renderBar()}
+ else if(b.id==='bSpd'){S.spd=S.spd===1?2:S.spd===2?3:1;save();renderBar()}
+ else if(b.id==='bQuit'){if(!B.over){B.over={win:false,quit:true};battleEnd()}}
+ else if(b.dataset.sk){const u=B.units.filter(v=>v.side==='a')[+b.dataset.sk];if(u&&!u.dead&&u.sk.some(s=>u.mp>=s.mp)){u.q=true;u.atb=Math.max(u.atb,100)}}});
+/* ---- UI ---- */
+const TABS=[['map','Giang hồ'],['team','Bố trận'],['heroes','Hiệp khách'],['arts','Võ công'],['train','Tu luyện'],['gacha','Chiêu mộ']];
+let tab='map',selSt=Math.min(NST-1,S.cleared+1),selSlot=-1,selHero=Object.keys(S.owned)[0],eqPick=null,pulls=[],resetArm=false,artF='chieu';
+function res(){document.getElementById('res').innerHTML=`<span class="chip">Vàng <b>${fmt(S.gold)}</b></span><span class="chip">Ngọc <b>${fmt(S.gems)}</b></span><span class="chip">Chân khí <b>${fmt(S.qi)}</b></span>`}
+function setTab(t){tab=t;eqPick=null;render()}
+function heroBtn(id,attr,extra=''){const h=HD[id],o=S.owned[id];
+ return`<button class="hero ${extra}" ${attr}><img class="pt" alt="" src="${portrait(id)}"><span><span class="r${h.r}">${h.n}</span><span>${CLS[h.c].n} ${phc(h.ph)}</span><span>${o?`Cấp ${o.lv} · ${REALMS[o.rl].n}`:'Chưa có'}</span>${o?`<span class="stars">${'★'.repeat(o.st)}</span>`:''}</span></button>`}
+const owner=aid=>Object.keys(S.owned).find(id=>Object.values(S.owned[id].eq).includes(aid));
+function artLine(a,hid){const s=S.arts[a.id]||{t:0},t=s.t||1;
+ if(a.k==='chieu'){const st=hid?full(hid):null,sk=st?skillOf(a.id,t,artMult(a.id,hid),st,st.cls):null;
+  return`Tốn <b>${a.mp}</b> nội lực · Mục tiêu: ${TGN[a.tg]} · ${a.ty==='heal'?'Hồi máu':a.ty==='ng'?'Ngoại gia':'Nội gia'}: ${fText(a.f)}${t>1?` (+${12*(t-1)}% theo tầng)`:''}${sk?` = <b>${fmt(sk.pw)}</b> uy lực`:''}${xText(a.x)?'<br>Hiệu ứng: '+xText(a.x):''}`}
+ return fxText(hid?pasFx(a.id,hid):a.fx(t))}
+function mapView(){let h=`<h2>Giang hồ</h2><p class="mut">Chọn một ải để xem kẻ địch. Ải cuối mỗi chương là trận đánh trùm.</p>`+CH.map((c,ci)=>`<h3>Chương ${ci+1} · ${c.n}</h3><div class="stages">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,lock=si>S.cleared+1;
+  return`<button data-st="${si}" ${lock?'disabled':''} class="${si<=S.cleared?'done':si===S.cleared+1?'cur':''} ${si===selSt?'sel':''}">${n===5?'Trùm':`${ci+1}-${n+1}`}</button>`}).join('')}</div>`).join('');
+ const fs=stageFoes(selSt),ff=fs.map(f=>foeFull(f,selSt)),ep=ff.reduce((a,f)=>a+pow(f),0),tp=teamPow(),av=avgFoe(selSt);
+ return h+`<div class="card"><h3 style="margin-top:0">${stName(selSt)} · ${CH[Math.floor(selSt/6)].n}</h3>
+ <p>Kẻ địch: ${fs.map((f,i)=>`${f.boss?'<b>'+f.n+'</b>':f.n} <span class="mut">(${ff[i].sk.map(s=>s.n).join(', ')})</span>`).join(' · ')}</p>
+ <p class="mut">Thuộc tính trung bình của địch: ${ATTR.map(([k,n])=>`${n} ${fmt(av[k])}`).join(' · ')}</p>
+ <p>Lực chiến địch <b>${fmt(ep)}</b> · Đội của bạn <b style="color:${tp>=ep?'#2a7a2a':'#b02a1a'}">${fmt(tp)}</b></p>
+ <p>Thưởng: ${fmt(stageGold(selSt))} vàng, ${stageQi(selSt)} chân khí, tàn quyển võ công${selSt>S.cleared?` · lần đầu: ${selSt%6===5?'100 ngọc + 5 tàn quyển thượng phẩm trở lên':'20 ngọc'}`:''}</p><button class="pri" data-go="${selSt}">Xuất chiến</button></div>`}
+function teamView(){const slot=i=>{const id=S.team[i];return`<button class="slot ${selSlot===i?'sel':''}" data-slot="${i}">${id?`<img class="pt" alt="" src="${portrait(id)}" style="width:40px;height:40px"><span>${HD[id].n}</span>`:'<span>Trống</span>'}</button>`};
+ return`<h2>Bố trận</h2><p class="mut">Hàng trước chịu đòn trước; hàng sau chỉ bị đánh khi hàng trước đã gục. Người độ bền cao nên đứng trước, ám khí và lang y đứng sau. Chọn một ô rồi chọn hiệp khách; chạm lại ô đang chọn để gỡ. Tối đa 5 người.</p>
+ <div class="form"><div class="lab">Hàng sau</div><div class="lab">Hàng trước</div>${[0,1,2].map(i=>slot(i+3)+slot(i)).join('')}</div>
+ <p>Lực chiến đội: <b>${fmt(teamPow())}</b> · ${S.team.filter(Boolean).length}/5 người</p><h3>Hiệp khách của bạn</h3>
+ <div class="grid">${Object.keys(S.owned).map(id=>heroBtn(id,`data-pick="${id}"`,S.team.includes(id)?'on':'')).join('')}</div>`}
+function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
+ const id=selHero,h=HD[id],o=S.owned[id],st=full(id),R=REALMS[o.rl],ap=apt(id),cap=R.cap,need=10*o.st,c=lvCost(o.lv),av=avgFoe(selSt);
+ let c5=0;for(let l=o.lv;l<Math.min(cap,o.lv+5);l++)c5+=lvCost(l);
+ const NR=REALMS[o.rl+1],rReq=NR?[o.lv>=cap,o.st>=o.rl+1,S.qi>=NR.qi,S.gold>=NR.g]:null;
+ const bs=CLS[h.c].basic,bpw=Object.entries(bs.f).reduce((s,[k,v])=>s+v*st[k],0);
+ const rel=[['Né đòn của địch',R_.dodge(st,av).toFixed(0)+'%','Thân pháp của bạn so với thân pháp địch'],['Địch né đòn bạn',R_.dodge(av,st).toFixed(0)+'%','Thân pháp địch so với của bạn'],['Bạo kích',R_.crit(st,av).toFixed(0)+'%','Thân pháp, ×1.6 sát thương'],['Đỡ đòn ngoại gia',R_.block(st,av).toFixed(0)+'%','Độ bền của bạn so với ngoại công địch'],['Kháng hiệu ứng',R_.res(st,av).toFixed(0)+'%','Độ bền của bạn so với nội công địch'],['Đòn thường gây ra',fmt(R_.dmg(bpw,bs.ty,av)),`${fText(bs.f)}, trừ độ bền${bs.ty==='nc'?' và nội công':''} địch`],['Đòn thường địch gây ra',fmt(R_.dmg(av.ng,'ng',st)),'Ngoại công địch trừ độ bền của bạn'],['Tốc độ so với địch',(Math.sqrt(st.tp/av.tp)).toFixed(2)+'×','Thân pháp quyết định ai ra đòn trước']];
+ const sp=Object.entries(st.fx).filter(([,v])=>v);
+ const slots=SLOTS.map(([s,n,k,rl])=>{const lock=o.rl<rl,a=o.eq[s];
+  return`<div class="vslot ${lock?'lock':''}"><span class="t">${n}</span><p>${lock?`Mở khi đạt cảnh giới ${REALMS[rl].n}`:a?`<b class="r${AD[a].r}">${AD[a].n}</b> tầng ${S.arts[a].t} ${phc(AD[a].ph)}${sect(a,id)?' <b>Bản môn ×1.3</b>':''}<br><span class="mut">${artLine(AD[a],id)}</span>`:'Trống'}</p>
+  ${lock?'':`<button data-eq="${s}">${a?'Đổi':'Trang bị'}</button>`}</div>`}).join('');
+ let pick='';if(eqPick){const k=SLOTS.find(x=>x[0]===eqPick)[2],list=ARTS.filter(a=>a.k===k&&S.arts[a.id]&&S.arts[a.id].t>0&&(k!=='chieu'||a.cls.includes(h.c)));
+  pick=`<div class="card"><h3 style="margin-top:0">Chọn ${KIND[k].toLowerCase()} cho ${h.n}</h3>${list.length?`<div class="arts">${list.map(a=>{const ow=owner(a.id);return`<div class="art"><h4 class="r${a.r}">${a.n} · tầng ${S.arts[a.id].t}</h4><p>${phc(a.ph)} ${sect(a.id,id)?'<b>Bản môn ×1.3</b>':''}</p><p class="mut">${artLine(a,id)}</p>${ow&&ow!==id?`<p class="mut">Đang dùng: ${HD[ow].n}</p>`:''}<button data-equip="${a.id}" ${Object.values(o.eq).includes(a.id)?'disabled':''}>${Object.values(o.eq).includes(a.id)?'Đang dùng':'Chọn'}</button></div>`}).join('')}</div>`:`<p>Chưa lĩnh ngộ môn ${KIND[k].toLowerCase()} nào ${k==='chieu'?'hợp với '+CLS[h.c].n.toLowerCase():''}. Thu thập tàn quyển ở Giang hồ hoặc Tàng Kinh Các.</p>`}
+  <div class="row" style="margin-top:8px">${o.eq[eqPick]?'<button data-equip="">Tháo ra</button>':''}<button data-eqclose>Đóng</button></div></div>`}
+ const pr=k=>{const a=st.parts[k];return`<tr><td>${AN[k]}</td><td>${fmt(a[0])}</td><td>${fmt(a[1])}</td><td>${fmt(a[2])}</td><td>+${a[3].toFixed(1)}%</td><td>+${a[4].toFixed(1)}%</td><td><b>${fmt(st[k])}</b></td></tr>`};
+ const ids=HEROES.map(x=>x.id).sort((a,b)=>(!!S.owned[b]-!!S.owned[a]));
+ return`<h2>Hiệp khách</h2><div class="card big"><div class="row"><img class="pt" alt="" src="${portrait(id)}"><div><h3 style="margin:0" class="r${h.r}">${h.n}</h3>
+ <div>${RAR[h.r].n} · ${CLS[h.c].n} · ${phc(h.ph)} · <span class="stars">${'★'.repeat(o.st)}${'☆'.repeat(5-o.st)}</span></div>
+ <div class="mut">Cảnh giới <b>${R.n}</b> · Cấp ${o.lv}/${cap} · Mảnh hồn ${o.sh}/${o.st<5?need:'—'} · Lực chiến ${fmt(pow(st))}</div></div></div>
+ <h3>Thuộc tính</h3><div class="attr">${ATTR.map(([k,n])=>`<div>${n}<b>${fmt(st[k])}</b></div>`).join('')}</div>
+ <details><summary>Mỗi thuộc tính làm gì</summary><div class="scroll"><table>${ATTR.map(([k,n,d])=>`<tr><td><b>${n}</b></td><td class="w">${d}</td></tr>`).join('')}<tr><td><b>Nội lực</b></td><td class="w">Thanh 0–100 trong trận. Hồi mỗi lượt theo nội công (so với cả trận), +8 khi đánh thường, +5 khi trúng đòn. Chiêu thức tiêu hao nội lực.</td></tr></table></div></details>
+ <h3>Tương quan với ${stName(selSt)}</h3><p class="mut" style="margin:0">So với thuộc tính trung bình của kẻ địch ở ải đang chọn trong tab Giang hồ.</p>
+ <div class="stat">${rel.map(([n,v,d])=>`<div>${n}<b>${v}</b><span class="mut" style="font-size:12px">${d}</span></div>`).join('')}</div>
+ ${sp.length?`<p class="mut">Đặc hiệu từ võ công và kinh mạch: ${fxText(st.fx)}</p>`:''}
+ <details><summary>Nguồn thuộc tính</summary><div class="scroll"><table><tr><th>Thuộc tính</th><th>Gốc</th><th>Theo cấp</th><th>× Cảnh giới</th><th>Võ công</th><th>Kinh mạch</th><th>Tổng</th></tr>${ATTR.map(a=>pr(a[0])).join('')}</table></div></details>
+ <h3>Tư chất</h3><p class="mut" style="margin:0">Tư chất quyết định thuộc tính tăng nhanh hay chậm mỗi cấp. Mỗi sao +1 cả bốn tư chất.</p>${APTN.map(([k,n,d])=>`<div class="apt"><b>${n}</b><span class="bar"><i style="width:${Math.min(100,ap[k]*7)}%"></i></span><b>${ap[k]}</b><small>${d}</small></div>`).join('')}
+ <h3>Võ học</h3><p class="mut" style="margin:0">Đòn thường: ${bs.ty==='ng'?'ngoại gia':'nội gia'} ${fText(bs.f)} = ${fmt(bpw)} uy lực.${o.rl>=3?` Cảnh giới cao: chiêu thức +${o.rl>=4?20:10}%.`:''}</p><div class="vs">${slots}</div>${pick}
+ <h3>Bồi dưỡng</h3><div class="row"><button class="pri" data-lv="1" ${o.lv>=cap||S.gold<c?'disabled':''}>Thăng cấp · ${fmt(c)} vàng</button><button data-lv="5" ${o.lv>=cap||S.gold<c5?'disabled':''}>+5 cấp · ${fmt(c5)} vàng</button><button class="gold" data-star ${o.st>=5||o.sh<need?'disabled':''}>Đột phá sao</button></div>
+ ${NR?`<div class="card"><b>Đột phá cảnh giới: ${R.n} → ${NR.n}</b><p class="mut" style="margin:4px 0">${['Cấp '+cap,'★'+(o.rl+1),fmt(NR.qi)+' chân khí',fmt(NR.g)+' vàng'].map((t,i)=>`<span style="color:${rReq[i]?'#2a7a2a':'#b02a1a'}">${rReq[i]?'✓':'✗'} ${t}</span>`).join(' · ')}</p>
+ <p class="mut" style="margin:4px 0">Thuộc tính ×${NR.m} (hiện ×${R.m}), giới hạn cấp ${NR.cap}${SLOTS.filter(x=>x[3]===o.rl+1).map(x=>`, mở ô ${x[1].toLowerCase()}`).join('')}${o.rl+1>=3?', chiêu thức +10%':''}.</p>
+ <button class="pri" data-realm ${rReq.every(Boolean)?'':'disabled'}>Đột phá</button></div>`:'<p class="mut">Đã đạt cảnh giới tối cao.</p>'}</div>
+ <h3>Danh sách</h3><div class="grid">${ids.map(i=>heroBtn(i,S.owned[i]?`data-hero="${i}"`:'disabled',(S.owned[i]?'':'off')+(i===id?' on':''))).join('')}</div>`}
+function shopGet(){if(!S.shop||Date.now()-S.shop.t>3*36e5||S.shop.items.some(it=>!AD[it.a]))shopRoll();return S.shop}
+function shopRoll(){const items=[];for(let i=0;i<4;i++){const a=pickArt(i===3?.5:.06),q=1+Math.floor(Math.random()*3),gem=a.r===2;
+ items.push({a:a.id,q,gem,p:gem?q*30:Math.round(q*(80+120*a.r)*(1+Math.max(0,S.cleared)*.08)),b:false})}S.shop={t:Date.now(),items};save()}
+function artsView(){const sh=shopGet(),left=Math.max(0,3*36e5-(Date.now()-sh.t)),hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4);
+ const list=ARTS.filter(a=>a.k===artF);
+ return`<h2>Võ công · Tàng Kinh Các</h2><p class="mut">Gom tàn quyển để lĩnh ngộ (5 trang) rồi tăng tầng, tối đa 10; mỗi tầng chiêu thức mạnh thêm 12%. Võ công cùng môn phái với hiệp khách được <b>Bản môn ×1.3</b>, ngộ tính cao tăng thêm 2% mỗi điểm. Chiêu thức chỉ hợp với một số lối đánh. Mỗi môn chỉ một người dùng cùng lúc.</p>
+ <div class="row" role="tablist">${Object.entries(KIND).map(([k,n])=>`<button data-af="${k}" class="${artF===k?'gold':''}">${n}</button>`).join('')}</div>
+ <div class="arts" style="margin-top:10px">${list.map(a=>{const s=S.arts[a.id]||{t:0,pg:0},cs=artCost(a,s.t),mx=s.t>=10,ow=owner(a.id);
+  return`<div class="art ${s.t?'':'none'}"><h4 class="r${a.r}">${a.n}</h4><p>${RARV[a.r]} · ${phc(a.ph)}${a.cls?' · '+a.cls.map(c=>CLS[c].n).join(', '):''}</p>
+  <p class="by">Truyền thừa: ${a.by}</p><p>${a.d}</p>
+  <p>${s.t?`Tầng <b>${s.t}</b>/10`:'Chưa lĩnh ngộ'} · Tàn quyển ${s.pg}${mx?'':'/'+cs.pg}</p>
+  <p class="mut">${artLine(a)}${a.k!=='chieu'&&!mx?'<br>Tầng '+(s.t+1)+': '+fxText(a.fx(s.t+1)):''}</p>${ow?`<p class="mut">Đang dùng: ${HD[ow].n}</p>`:''}
+  ${mx?'<p><b>Đã viên mãn</b></p>':`<button class="${s.t?'':'pri'}" data-art="${a.id}" ${s.pg<cs.pg||S.gold<cs.g?'disabled':''}>${s.t?`Tăng tầng · ${fmt(cs.g)} vàng`:'Lĩnh ngộ'}</button>`}</div>`}).join('')}</div>
+ <h3>Tàng Kinh Các · hàng mới sau ${hh} giờ ${mm} phút</h3><div class="arts">${sh.items.map((it,i)=>{const a=AD[it.a];return`<div class="art"><h4 class="r${a.r}">${a.n}</h4><p>${KIND[a.k]} · ${phc(a.ph)} · ${it.q} tàn quyển</p>
+  <button class="${it.gem?'gold':''}" data-buy="${i}" ${it.b||(it.gem?S.gems:S.gold)<it.p?'disabled':''}>${it.b?'Đã mua':`Mua · ${fmt(it.p)} ${it.gem?'ngọc':'vàng'}`}</button></div>`}).join('')}</div>
+ <div class="row" style="margin-top:10px"><button data-reroll ${S.gems<20?'disabled':''}>Làm mới ngay · 20 ngọc</button></div>`}
+function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleRate(),n=dzAvail(),MB=merB();
+ const nxt=k<96?MER[m]:null,cost=k<96?merCost(k):0,brk=p===7;
+ const wait=n<5?Math.max(0,Math.ceil((12e5-(Date.now()-S.dz.t))/6e4)):0;
+ return`<h2>Tu luyện</h2><div class="tw"><canvas id="mer" aria-label="Đồ hình thập nhị kinh mạch"></canvas><div>
+ <h3 style="margin-top:0">Thập nhị kinh mạch · ${k}/96 huyệt</h3>
+ ${nxt?`<p>Đang đả thông <b style="color:#000;background:${nxt.c};padding:0 4px">${nxt.n}</b>, huyệt ${p+1}/8.</p><p>Huyệt kế tiếp: <b>${fxText({[nxt.k]:nxt.v})}</b> cho cả đội.${brk?` Đây là huyệt cuối: thành công thì cả kinh mạch thông suốt, thêm <b>+2% cả năm thuộc tính</b>. Tỉ lệ thành công <b>${merChance()}%</b>; thất bại mất chân khí nhưng lần sau dễ hơn 15%.`:''}</p>
+ <button class="pri" data-mer ${S.qi<cost?'disabled':''}>${brk?'Xung quan':'Đả thông huyệt'} · ${fmt(cost)} chân khí</button>`:'<p><b>Đã đả thông toàn bộ thập nhị kinh mạch.</b></p>'}
+ <p class="mut" style="margin-top:10px">Tổng hiệu quả cho cả đội: ${fxText(MB)}</p></div></div>
+ <h3>Đả tọa vận khí</h3><div class="tw"><canvas id="dz" aria-label="Vòng vận khí"></canvas><div>
+ <p>Chấm đỏ chạy quanh vòng. Chạm vào vòng (hoặc nút bên dưới) đúng lúc chấm nằm trong cung vàng để thu chân khí. Trúng liên tiếp tăng 25% mỗi nhịp, nhưng cung hẹp lại và chấm chạy nhanh hơn. Mỗi lượt 8 nhịp.</p>
+ <p>Tâm cảnh: <b>${n}/5</b>${n<5?` · hồi 1 lượt sau ${wait} phút`:''} · Mỗi nhịp gốc ${dzBase()} chân khí</p>
+ <div class="row">${DZ.on?'<button class="pri" data-dztap>Vận khí!</button>':`<button class="pri" data-dz ${n<1?'disabled':''}>Đả tọa</button>`}</div></div></div>
+ <h3>Bế quan</h3><p>Khi bạn rời game, đội vẫn tích lũy: <b>${fmt(ir.g)} vàng</b> và <b>${fmt(ir.q)} chân khí</b> mỗi giờ, tối đa 8 giờ.</p>
+ <button class="gold" data-idle ${ia.g<1?'disabled':''}>Thu hoạch ${fmt(ia.g)} vàng, ${fmt(ia.q)} chân khí</button>
+ <h3>Cài đặt</h3><div class="row"><button data-snd>Âm thanh: ${S.snd?'Bật':'Tắt'}</button><button data-reset>${resetArm?'Chạm lần nữa để xóa hết':'Chơi lại từ đầu'}</button></div>`}
+function gachaView(){return`<h2>Chiêu mộ</h2><p>Mời hiệp khách gia nhập đội. Tỉ lệ: Lam 70%, Tím 25%, Vàng 5%. Hiệp khách trùng đổi thành <b>10 mảnh hồn</b> để đột phá sao (mỗi sao +1 tư chất, cần cho đột phá cảnh giới).</p>
+ <div class="row"><button class="pri" data-pull="1" ${S.gems<100?'disabled':''}>Chiêu mộ 1 lần · 100 ngọc</button><button class="gold" data-pull="10" ${S.gems<900?'disabled':''}>Chiêu mộ 10 lần · 900 ngọc</button></div>
+ <p class="mut">Ngọc có được khi vượt ải lần đầu (20 ngọc, trùm 100 ngọc).</p>
+ ${pulls.length?`<h3>Vừa chiêu mộ</h3><div class="grid">${pulls.map(p=>heroBtn(p.id,`data-hero="${p.id}"`,'')).join('')}</div><p class="mut">${pulls.map(p=>`${HD[p.id].n}: ${p.dup?'+10 mảnh hồn':'gia nhập mới'}`).join(' · ')}</p>`:''}`}
+function render(){res();campUnits();
+ const tb=document.getElementById('tabs');tb.style.display='flex';panel.style.display='block';
+ tb.innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${n}</button>`).join('');
+ panel.innerHTML={map:mapView,team:teamView,heroes:heroView,arts:artsView,train:trainView,gacha:gachaView}[tab]()}
+function pull(n){const cost=n===10?900:100;if(S.gems<cost)return;S.gems-=cost;pulls=[];
+ for(let i=0;i<n;i++){const r=Math.random(),rr=r<.05?2:r<.3?1:0,pool=HEROES.filter(x=>x.r===rr),hh=pool[Math.floor(Math.random()*pool.length)];
+  const dup=!!S.owned[hh.id];if(dup)S.owned[hh.id].sh+=10;else S.owned[hh.id]=newHero();pulls.push({id:hh.id,dup})}
+ tone(784,.1);setTimeout(()=>tone(1046,.2,'triangle'),120);save();render()}
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2400)}
+const keepScroll=f=>{const y=window.scrollY;f();window.scrollTo(0,y)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.closest('#bbar'))return;const d=b.dataset;
+ if(d.tab){resetArm=false;setTab(d.tab);return}
+ if(d.go!==undefined){startBattle(+d.go);return}
+ if(d.home!==undefined){B=null;render();return}
+ keepScroll(()=>{
+ if(d.st){selSt=+d.st}
+ else if(d.slot!==undefined){const i=+d.slot;if(selSlot===i&&S.team[i]){S.team[i]=null;selSlot=-1;save()}else selSlot=i}
+ else if(d.pick){const id=d.pick,cur=S.team.indexOf(id);let tgt=selSlot;
+  if(tgt<0){if(cur>=0){S.team[cur]=null;save();render();return}tgt=[0,1,2,3,4,5].find(i=>!S.team[i]);if(tgt===undefined){toast('Đội đã đủ 5 người.');return}}
+  if(!S.team[tgt]&&cur<0&&S.team.filter(Boolean).length>=5){toast('Đội đã đủ 5 người.');return}
+  if(cur>=0)S.team[cur]=S.team[tgt];S.team[tgt]=id;selSlot=-1;save()}
+ else if(d.hero){selHero=d.hero;tab='heroes';eqPick=null}
+ else if(d.lv){const o=S.owned[selHero];for(let i=0;i<+d.lv&&o.lv<REALMS[o.rl].cap&&S.gold>=lvCost(o.lv);i++){S.gold-=lvCost(o.lv);o.lv++}tone(700,.08);save()}
+ else if(d.star!==undefined){const o=S.owned[selHero];if(o.sh>=10*o.st&&o.st<5){o.sh-=10*o.st;o.st++;tone(523,.1);setTimeout(()=>tone(1046,.25,'triangle'),100);toast(`${HD[selHero].n} đạt ${o.st} sao! Tư chất +1`);save()}}
+ else if(d.realm!==undefined){const o=S.owned[selHero],NR=REALMS[o.rl+1];if(NR&&o.lv>=REALMS[o.rl].cap&&o.st>=o.rl+1&&S.qi>=NR.qi&&S.gold>=NR.g){S.qi-=NR.qi;S.gold-=NR.g;o.rl++;tone(392,.15,'triangle');setTimeout(()=>tone(784,.3,'triangle'),150);toast(`${HD[selHero].n} đột phá ${NR.n}!`);save()}}
+ else if(d.eq){eqPick=eqPick===d.eq?null:d.eq}
+ else if(d.eqclose!==undefined){eqPick=null}
+ else if(d.equip!==undefined){const a=d.equip,o=S.owned[selHero];if(a){const ow=owner(a);if(ow){const e=S.owned[ow].eq;for(const t in e)if(e[t]===a)e[t]=null}}o.eq[eqPick]=a||null;eqPick=null;tone(600,.08);save()}
+ else if(d.af){artF=d.af}
+ else if(d.art){const a=AD[d.art],s=S.arts[a.id],c=artCost(a,s.t);if(s.pg>=c.pg&&S.gold>=c.g&&s.t<10){s.pg-=c.pg;S.gold-=c.g;s.t++;tone(660,.1,'triangle');setTimeout(()=>tone(990,.15,'triangle'),90);toast(s.t===1?`Lĩnh ngộ ${a.n}!`:`${a.n} đạt tầng ${s.t}`);save()}}
+ else if(d.buy!==undefined){const it=S.shop.items[+d.buy];if(!it.b&&(it.gem?S.gems:S.gold)>=it.p){if(it.gem)S.gems-=it.p;else S.gold-=it.p;it.b=true;addPg(it.a,it.q);toast(`Nhận ${it.q} tàn quyển ${AD[it.a].n}`);save()}}
+ else if(d.reroll!==undefined){if(S.gems>=20){S.gems-=20;shopRoll()}}
+ else if(d.mer!==undefined){const k=S.mer,c=merCost(k);if(k<96&&S.qi>=c){S.qi-=c;if(k%8===7){if(Math.random()*100<merChance()){S.mer++;S.mfail=0;toast(`Đả thông ${MER[Math.floor(k/8)].n}!`);tone(523,.1);setTimeout(()=>tone(1046,.3,'triangle'),120)}else{S.mfail++;toast('Xung quan thất bại, khí huyết đảo lộn. Lần sau dễ hơn.');tone(150,.3,'sawtooth')}}else{S.mer++;tone(700+k%8*60,.08,'triangle')}save()}}
+ else if(d.dz!==undefined){dzStart();return}
+ else if(d.dztap!==undefined){dzTap();return}
+ else if(d.pull){pull(+d.pull);return}
+ else if(d.idle!==undefined){const a=idleAmt();S.gold+=a.g;S.qi+=a.q;S.idle=Date.now();toast(`Thu hoạch ${fmt(a.g)} vàng, ${fmt(a.q)} chân khí`);save()}
+ else if(d.snd!==undefined){S.snd=!S.snd;save()}
+ else if(d.reset!==undefined){if(resetArm){S=fresh();save();resetArm=false;selSt=0;pulls=[];selHero='tieuho';toast('Đã bắt đầu lại từ đầu.')}else{resetArm=true}}
+ render()})});
+setInterval(()=>{if(!B&&tab==='train'&&!DZ.on)keepScroll(render)},20000);
+

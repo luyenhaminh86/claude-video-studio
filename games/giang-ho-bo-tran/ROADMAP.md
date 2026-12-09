@@ -8,11 +8,11 @@ Mỗi đầu mục làm riêng một lượt. Xong mục nào thì đánh dấu 
 
 ## Giai đoạn 1 — Nền móng (nên làm trước)
 
-### 1. Tách code thành nhiều file — M
+### 1. Tách code thành nhiều file — M — ✅ xong 09/12/2026
 Toàn bộ game hiện nằm trong một file `index.html` khoảng 500 dòng, càng thêm tính năng càng khó sửa.
-- [ ] Tách thành các file riêng: `data/` (hiệp khách, võ công, ải), `combat.js`, `ui.js`, `render.js`, `save.js`
-- [ ] Thêm bước build gộp lại thành một file HTML duy nhất để vẫn chơi được offline
-- [ ] Viết test tự động cho công thức sát thương, né, đỡ, kháng
+- [x] Tách thành các file riêng: `data/` (hiệp khách, võ công, ải), `combat.js`, `ui.js`, `render.js`, `save.js`
+- [x] Thêm bước build gộp lại thành một file HTML duy nhất để vẫn chơi được offline
+- [x] Viết test tự động cho công thức sát thương, né, đỡ, kháng
 
 **Xong khi:** game chạy y hệt bản hiện tại và lệnh build ra được một file HTML.
 

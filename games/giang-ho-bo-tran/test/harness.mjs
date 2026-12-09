@@ -1,0 +1,11 @@
+// Nạp phần logic thuần (dữ liệu, trạng thái, quy tắc, lõi trận đấu) vào một sandbox Node, không cần trình duyệt.
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {jsFiles} from '../build.mjs';
+const PURE=['00-data','20-state','30-rules','40-combat'];
+const EXPORTS='HD,CLS,ARTS,AD,CH,FOES,REALMS,MER,NST,fresh,migrate,load,setS,getS:()=>S,full,foeFull,pow,teamPow,R_,stageFoes,avgFoe,stageGold,stageQi,grantWin,newBattle,step,runBattle,lvCost,artCost,merCost,merChance,pickArt,addPg,newHero,clamp,HOOK,BATTLE_LIMIT,KEY';
+export function loadGame(store={}){
+ const localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
+ const code=jsFiles().filter(f=>PURE.some(p=>f.includes(p))).map(f=>readFileSync(f,'utf8')).join('\n')+`\n;({${EXPORTS}})`;
+ const g=vm.runInNewContext(code,{localStorage,console,Math,Date,JSON},{filename:'game-logic.js'});
+ g.store=store;return g}
