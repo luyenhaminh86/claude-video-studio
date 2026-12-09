@@ -30,11 +30,14 @@ function deco(d){
  if(d==='rocks'){ctx.fillStyle='#120e20';for(let i=0;i<7;i++){const x=i*48+10,h=30+(i*17)%28;for(let s=0;s<h;s+=4){const w=Math.max(2,14-s/3);ctx.fillRect(x-w/2,84-s-4,w,4)}}ctx.fillStyle='#b04aff';for(let i=0;i<4;i++)if(Math.sin(T*2+i)>.2){ctx.fillRect(30+i*80,70,1,1);ctx.fillRect(33+i*80,70,1,1)}}
  if(d==='pine'){for(let i=0;i<9;i++){const x=i*38+12;if(x>140&&x<180)continue;for(let s=0;s<5;s++){const w=4+s*3;ctx.fillStyle='#2f5a4a';ctx.fillRect(x-w/2,52+s*6,w,6);ctx.fillStyle='#f4f8ff';ctx.fillRect(x-w/2,52+s*6,w,2)}ctx.fillStyle='#5a3a2a';ctx.fillRect(x-1,82,3,2)}}}
 function snow(){ctx.fillStyle='#fff';for(let i=0;i<40;i++){const x=(i*53+T*12)%W,y=(i*37+T*(18+i%5*4))%H;ctx.fillRect(Math.round(x),Math.round(y),1,1)}}
-function drawU(u){const sc=u.sc,w=16*sc;let a=1;if(u.dead){a=Math.max(0,1-u.dt*2);if(a<=0)return}
- const bob=u.dead?0:Math.round(Math.sin(T*5+u.slot)*.7),x=Math.round(u.x+u.ox),y=Math.round(u.y+bob+(u.dead?u.dt*6:0));
+function drawU(u){const sc=u.sc,w=16*sc;let a=1;if(u.dead){a=Math.max(0,1-Math.max(0,u.dt-.35)*1.6);if(a<=0)return}
+ const bob=0,x=Math.round(u.x+u.ox),y=Math.round(u.y+bob);
  ctx.globalAlpha=a*.3;ctx.fillStyle='#000';ctx.fillRect(x-6*sc,u.y-1,12*sc,2);ctx.globalAlpha=a;
  if(u.sh>0){ctx.globalAlpha=a*(.25+.1*Math.sin(T*6));ctx.fillStyle='#9ad8ff';ctx.fillRect(x-7*sc,y-w-1,14*sc,w+2);ctx.globalAlpha=a}
- ctx.save();ctx.translate(x,y-w);if(u.side==='e')ctx.scale(-1,1);ctx.drawImage(u.fl>0?spr(u.look,u.mask).w:spr(u.look,u.mask).c,-w/2,0,w,w);ctx.restore();
+ const atk=B&&B.act&&B.act.u===u&&B.act.t<B.act.dur*.75,fr=u.dead||u.hk>0?3:atk?2:(Math.floor(T*2.2+u.slot*.7)%2),sp=spr(u.look,u.mask,fr);
+ ctx.save();ctx.translate(x,y-w);if(u.side==='e')ctx.scale(-1,1);
+ if(u.dead){const k=Math.min(1,u.dt*4);ctx.translate(0,w);ctx.rotate(-k*Math.PI/2);ctx.translate(0,-w)}
+ ctx.drawImage(u.fl>0?sp.w:sp.c,-w/2,0,w,w);ctx.restore();
  if(u.frz){ctx.globalAlpha=.45;ctx.fillStyle='#a8e0ff';ctx.fillRect(x-5*sc,y-w+2,10*sc,w-2);ctx.globalAlpha=a}
  if(u.stun){ctx.fillStyle='#ffd84a';for(let i=0;i<3;i++){const an=T*5+i*2.1;ctx.fillRect(Math.round(x+Math.cos(an)*7)-1,Math.round(y-w+2+Math.sin(an)*2),2,2)}}
  if(u.poison&&Math.random()<.05)PT.push({x:x+(Math.random()-.5)*10,y:y-w/2,vx:0,vy:-20,t:0,col:'#9be05a'});

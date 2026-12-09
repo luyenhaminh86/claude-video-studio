@@ -210,3 +210,9 @@ test('thiên phú, thức tỉnh và truyền công', ()=>{
  assert.equal(g.transfer('tieuho','luckiem'),null,'người trong đội không truyền công');
  const gold=S.gold,r=g.transfer('luckiem','dinhthao');assert.equal(S.owned.luckiem.lv,1);assert.ok(r.lv>=15&&S.owned.dinhthao.lv===1+r.lv);assert.equal(S.gold,gold+r.refund);
 });
+
+test('24 hiệp khách, ai cũng có tiểu sử, thiên phú và môn phái hợp lệ', ()=>{
+ const g=loadGame();assert.equal(g.HEROES.length,24);
+ for(const h of g.HEROES){assert.ok(g.BIO[h.id],'tiểu sử '+h.id);assert.ok(g.TAL[h.id],'thiên phú '+h.id);assert.equal(h.apt.length,4)}
+ for(const r of [0,1,2])assert.ok(g.HEROES.filter(h=>h.r===r).length>=4);
+});

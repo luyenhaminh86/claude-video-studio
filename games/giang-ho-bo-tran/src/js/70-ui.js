@@ -78,9 +78,10 @@ function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
   <div class="row" style="margin-top:8px">${o.eq[eqPick]?'<button data-equip="">Tháo ra</button>':''}<button data-eqclose>Đóng</button></div></div>`}
  const pr=k=>{const a=st.parts[k];return`<tr><td>${AN[k]}</td><td>${fmt(a[0])}</td><td>${fmt(a[1])}</td><td>${fmt(a[2])}</td><td>+${a[3].toFixed(1)}%</td><td>+${a[4].toFixed(1)}%</td><td>+${fmt(a[5])}, +${a[6].toFixed(1)}%</td><td><b>${fmt(st[k])}</b></td></tr>`};
  const ids=HEROES.map(x=>x.id).sort((a,b)=>(!!S.owned[b]-!!S.owned[a]));
- return`<h2>Hiệp khách</h2><div class="card big"><div class="row"><img class="pt" alt="" src="${portrait(id)}"><div><h3 style="margin:0" class="r${h.r}">${h.n}</h3>
+ return`<h2>Hiệp khách</h2><div class="card big"><div class="row"><img class="bpt" alt="Chân dung ${h.n}" src="${bigPortrait(id)}"><div><h3 style="margin:0" class="r${h.r}">${h.n}</h3>
  <div>${RAR[h.r].n} · ${CLS[h.c].n} · ${phc(h.ph)} · <span class="stars">${'★'.repeat(o.st)}${'☆'.repeat(5-o.st)}</span></div>
  <div class="mut">Cảnh giới <b>${R.n}</b> · Cấp ${o.lv}/${cap} · Mảnh hồn ${o.sh}/${o.st<5?need:o.aw?'—':AW_COST.sh} · Lực chiến ${fmt(pow(st))}${o.aw?' · <b style="color:#b8860b">Đã thức tỉnh</b>':''}</div></div></div>
+ <p class="bio">${BIO[id]||''}</p>
  <p class="tal"><b>Thiên phú · ${TAL[id].n}</b>${o.aw?' (thức tỉnh ×2)':''}: ${fxText(talFx(id,o.aw))}</p>
  <h3>Thuộc tính</h3><div class="attr">${ATTR.map(([k,n])=>`<div>${n}<b>${fmt(st[k])}</b></div>`).join('')}</div>
  <details><summary>Mỗi thuộc tính làm gì</summary><div class="scroll"><table>${ATTR.map(([k,n,d])=>`<tr><td><b>${n}</b></td><td class="w">${d}</td></tr>`).join('')}<tr><td><b>Nội lực</b></td><td class="w">Thanh 0–100 trong trận. Hồi mỗi lượt theo nội công (so với cả trận), +8 khi đánh thường, +5 khi trúng đòn. Chiêu thức tiêu hao nội lực.</td></tr></table></div></details>

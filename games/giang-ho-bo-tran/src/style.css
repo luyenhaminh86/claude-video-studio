@@ -105,3 +105,5 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 .item{border:3px solid #888;border-left-width:6px;background:#fffdf4;padding:6px 8px;margin:6px 0;font-size:14px}.item .row{margin-top:4px;gap:6px}.item button{min-height:38px;padding:3px 8px;font-size:13px}
 
 .tal{margin:6px 0 0;padding:6px 8px;background:#fff6dc;border-left:4px solid #d8a030}
+.bpt{width:112px;height:112px;image-rendering:pixelated;flex:none;margin-right:6px}
+.bio{margin:6px 0 0;font-style:italic;color:#5a4a3a}

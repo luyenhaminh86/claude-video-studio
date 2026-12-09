@@ -113,9 +113,9 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 **Xong khi:** mỗi hiệp khách có cá tính chiến đấu riêng.
 
 ### 13. Thêm hiệp khách và đồ họa nhân vật — L
-- [ ] Thêm 12 hiệp khách mới, mỗi người có tiểu sử ngắn
-- [ ] Sprite chibi pixel có hoạt ảnh đứng, đánh, trúng đòn, gục
-- [ ] Trang chân dung lớn trong màn Hiệp khách
+- [x] Thêm 12 hiệp khách mới, mỗi người có tiểu sử ngắn
+- [x] Sprite chibi pixel có hoạt ảnh đứng, đánh, trúng đòn, gục
+- [x] Trang chân dung lớn trong màn Hiệp khách
 
 **Xong khi:** 24 hiệp khách, mỗi người có hoạt ảnh riêng.
 

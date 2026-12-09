@@ -67,7 +67,7 @@ function strike(b,u,v,pw,ty,x,noProc){if(v.dead||u.dead)return 0;
  const bl=ty==='ng'&&!x.sure&&Math.random()*100<R_.block(v,u);if(bl){d*=.5;v.rec.blk++;u.rec.blkd++}
  const ib=ty==='nc'&&!x.sure&&Math.random()*100<R_.iblock(v,u);if(ib){d*=.5;v.rec.iblk++;u.rec.iblkd++}
  if(x.breakS&&v.sh>0){v.sh=0;HOOK.float(v,'Phá khiên','#cfefff')}
- d=Math.max(1,Math.round(d));hurt(b,v,d,u);v.fl=.12;v.mp=Math.min(100,v.mp+5);
+ d=Math.max(1,Math.round(d));hurt(b,v,d,u);v.fl=.12;v.hk=.3;v.mp=Math.min(100,v.mp+5);
  HOOK.float(v,(cr?'Bạo ':'')+(bl?'Đỡ ':'')+(ib?'Hóa giải ':'')+d,cr?'#ffd84a':ty==='nc'?'#b8e8ff':'#fff');HOOK.burst(v,ty==='nc'?'#b8e8ff':'#fff',3);
  blog(b,`${u.name} → ${v.name}: ${d}${cr?' (bạo kích)':''}${bl?' (bị đỡ)':''}${ib?' (bị hóa giải)':''}`,u.side);
  if(v.fx.refl&&!u.dead){const r=Math.round(d*v.fx.refl/100);if(r>0){hurt(b,u,r,v);HOOK.float(u,'Phản '+r,'#ffb04a')}}

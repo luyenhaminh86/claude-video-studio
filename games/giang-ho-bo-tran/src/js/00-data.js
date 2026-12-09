@@ -22,7 +22,45 @@ const HEROES=[
  {id:'luckiem',n:'Ngô Lục Kiếm',c:'kiem',r:0,ph:'toanchan',apt:[4,6,5,5],h:'#20202a',rb:'#4a8a5a',a:'#d8c890',w:'#c0ccd8',g:'m'},
  {id:'tieulinh',n:'Mai Tiểu Linh',c:'cham',r:0,ph:'como',apt:[3,4,8,5],h:'#2a1a20',rb:'#e07aa0',a:'#ffffff',w:'#dfe6ee',g:'f'},
  {id:'atu',n:'Vũ A Tứ',c:'kiem',r:0,ph:'hoason',apt:[5,6,5,4],h:'#302018',rb:'#8a6a4a',a:'#4a3a2a',w:'#a0a8b0',g:'m'},
- {id:'dinhthao',n:'Đinh Thảo',c:'y',r:0,ph:'minhgiao',apt:[5,4,4,7],h:'#3a2a1a',rb:'#b0c890',a:'#6a8a4a',w:'#8a5a2a',g:'f'}];
+ {id:'dinhthao',n:'Đinh Thảo',c:'y',r:0,ph:'minhgiao',apt:[5,4,4,7],h:'#3a2a1a',rb:'#b0c890',a:'#6a8a4a',w:'#8a5a2a',g:'f'},
+ /* ---- 12 hiệp khách bổ sung ---- */
+ {id:'thanhnha',n:'Liễu Thanh Nhã',c:'kiem',r:2,ph:'ngami',apt:[5,8,8,7],h:'#1a1420',rb:'#f0e0ec',a:'#b04070',w:'#e8f0f8',g:'f'},
+ {id:'lanhphong',n:'Tần Lãnh Phong',c:'kiem',r:2,ph:'huyetdao',apt:[6,10,7,5],h:'#100c10',rb:'#5a1a1a',a:'#e04a3a',w:'#d0a0a0',g:'m'},
+ {id:'tangcat',n:'Tang Cát',c:'quyen',r:2,ph:'mattong',apt:[10,9,3,6],h:'#4a2a10',rb:'#c07020',a:'#f0d040',w:'#f0d040',g:'m'},
+ {id:'khinhla',n:'Vân Khinh La',c:'cham',r:2,ph:'tieudao',apt:[5,6,10,7],h:'#202030',rb:'#a0e0e8',a:'#ffffff',w:'#e8f8ff',g:'f'},
+ {id:'vanphi',n:'Kha Vân Phi',c:'kiem',r:1,ph:'conlon',apt:[5,7,7,5],h:'#1a1a1a',rb:'#4a8a7a',a:'#e0e0c0',w:'#c8e0e0',g:'m'},
+ {id:'tumac',n:'Đường Tử Mặc',c:'cham',r:1,ph:'tinhtuc',apt:[4,5,8,7],h:'#202818',rb:'#4a6a2a',a:'#a0d050',w:'#c0e080',g:'m'},
+ {id:'thietnguu',n:'Âu Thiết Ngưu',c:'quyen',r:1,ph:'bachda',apt:[10,8,3,3],h:'#3a3020',rb:'#d8d0a8',a:'#6a5a3a',w:'#e0d8b0',g:'m'},
+ {id:'ngocsuong',n:'Bạch Ngọc Sương',c:'y',r:1,ph:'como',apt:[5,4,7,8],h:'#e8e8f0',rb:'#c8d8f0',a:'#7090c0',w:'#f0f0ff',g:'f'},
+ {id:'minhnguyet',n:'Tiết Minh Nguyệt',c:'y',r:1,ph:'daohoa',apt:[5,5,6,8],h:'#2a1a2a',rb:'#f8c8d8',a:'#40a0a0',w:'#d0a060',g:'f'},
+ {id:'phukiet',n:'Hoàng Phủ Kiệt',c:'quyen',r:1,ph:'thieulam',apt:[8,8,4,4],h:'#d8b090',rb:'#d8a040',a:'#8a3a1a',w:'#e0c080',g:'m'},
+ {id:'tieungu',n:'Lục Tiểu Ngư',c:'cham',r:0,ph:'gh',apt:[4,4,8,4],h:'#2a2018',rb:'#5a90c0',a:'#f0e0a0',w:'#dfe6ee',g:'f'},
+ {id:'daihai',n:'Phương Đại Hải',c:'quyen',r:0,ph:'caibang',apt:[7,7,3,3],h:'#2a1a10',rb:'#8a7a5a',a:'#c05030',w:'#d0b080',g:'m'}];
+/* Tiểu sử ngắn */
+const BIO={thanhphong:'Đệ tử chân truyền đời thứ mười bốn của Hoa Sơn, kiếm nhanh và kiêu ngạo, rời núi để tìm người thắng được mình.',
+ thienhung:'Trưởng lão chấp pháp Cái Bang, một đời sống bằng hai bàn tay và một vò rượu; ghét nhất kẻ ức hiếp dân nghèo.',
+ vanyen:'Thầy thuốc Đại Lý, học được Nhất Dương Chỉ từ một vị hòa thượng vô danh. Đi theo đội vì "giang hồ nhiều người bị thương".',
+ phiyen:'Tỳ nữ trốn khỏi Đào Hoa Đảo, ám khí tinh thông nhưng chưa bao giờ đánh trúng người mình không muốn đánh.',
+ doankhac:'Đạo sĩ Võ Đang trẻ tuổi, ít nói, giữ lời thề không giết người trước khi tìm ra kẻ đã thiêu đạo quán của sư phụ.',
+ bachtruc:'Hái thuốc trên Thiên Sơn từ bé, vô tình nhặt được một trang Tiêu Dao bí kíp kẹp trong quyển sách thuốc.',
+ thietthu:'Tục gia đệ tử Thiếu Lâm, mười năm gánh nước luyện Kim Chung Tráo; mạnh mẽ, chậm chạp và rất đáng tin.',
+ tieuho:'Ăn mày nhỏ ở chợ Tương Dương, đánh nhau từ năm sáu tuổi. Càng bị dồn vào đường cùng càng hăng.',
+ luckiem:'Đệ tử ngoại môn Toàn Chân, kiếm pháp không xuất sắc nhưng chưa từng bỏ một buổi luyện.',
+ tieulinh:'Con gái người nuôi ong dưới chân Chung Nam Sơn, thả ong ngọc như thả diều.',
+ atu:'Con thứ tư nhà họ Vũ, theo Hoa Sơn để đổi đời; kiếm vụng nhưng tính nhẫn nại hơn người.',
+ dinhthao:'Y nữ được Minh giáo cứu từ trận dịch, mang theo ngọn lửa thánh trong lòng và túi thảo dược bên hông.',
+ thanhnha:'Đệ tử út của Nga Mi, kiếm pháp lạnh lùng như sư phụ nhưng trong lòng vẫn mềm yếu với người hoạn nạn.',
+ lanhphong:'Thiếu niên lớn lên trong Huyết Đao môn, muốn rửa sạch danh tiếng tà phái bằng chính thanh đao uống máu.',
+ tangcat:'Lạt ma từ Tây Tạng xuống Trung Nguyên tìm kinh, sức lực như voi, tâm tính hiền như trẻ nhỏ.',
+ khinhla:'Truyền nhân bí ẩn của Tiêu Dao phái, đi không để lại dấu chân, cười nhiều hơn nói.',
+ vanphi:'Kiếm khách Côn Lôn mê cầm kỳ thi họa, coi mỗi trận đấu như một ván cờ.',
+ tumac:'Bị Tinh Túc phái bắt làm thử độc từ nhỏ, sống sót và mang trong người trăm loại độc.',
+ thietnguu:'Người chăn lạc đà ở Bạch Đà Sơn, học lỏm Linh Xà Quyền; khỏe như trâu, thật thà như đất.',
+ ngocsuong:'Ẩn cư trong mộ cổ, tóc bạc từ thuở đôi mươi; chữa thương bằng hàn khí của Hàn Ngọc Sàng.',
+ minhnguyet:'Cháu gái một lão nô Đào Hoa Đảo, thổi tiêu chữa bệnh và cũng thổi tiêu đánh người.',
+ phukiet:'Võ tăng hoàn tục, vẫn giữ thói quen tụng kinh trước mỗi trận đánh.',
+ tieungu:'Cô bé chèo đò trên sông Hán Thủy, ném đá lia mặt nước trúng cả chim bay.',
+ daihai:'Đệ tử Cái Bang mập mạp, uống rượu xong đánh còn hay hơn lúc tỉnh.'};
 const HD=Object.fromEntries(HEROES.map(h=>[h.id,h]));
 /* ---- THIÊN PHÚ riêng (fx ở mức thường; thức tỉnh nhân đôi) ---- */
 const TAL={
@@ -30,6 +68,10 @@ const TAL={
  phiyen:{n:'Yến Tử Xuyên Liêm',fx:{first:6,dodge:3}},doankhac:{n:'Dĩ Nhu Chế Cương',fx:{refl:6}},bachtruc:{n:'Tiêu Dao Du',fx:{mpR:2}},
  thietthu:{n:'Kim Cương Bất Hoại',fx:{res:10,slP:8}},tieuho:{n:'Hổ Khẩu Dư Sinh',fx:{lowAtk:20}},luckiem:{n:'Kiếm Ý Như Nhất',fx:{skillP:10}},
  tieulinh:{n:'Ong Ngọc Bầu Bạn',fx:{bpoi:20}},atu:{n:'Nhẫn Nại Luyện Kiếm',fx:{ngP:8}},dinhthao:{n:'Thánh Hỏa Hộ Thân',fx:{regen:.8}}};
+Object.assign(TAL,{thanhnha:{n:'Diệt Tuyệt Kiếm Tâm',fx:{crit:6,ngP:6}},lanhphong:{n:'Uống Máu Đao',fx:{ls:8}},tangcat:{n:'Long Tượng Thần Lực',fx:{ngP:8,dbP:6}},
+ khinhla:{n:'Lăng Ba Thân Ảnh',fx:{first:8,mpHit:1}},vanphi:{n:'Lưỡng Nghi Tâm Pháp',fx:{dodge:4,block:4}},tumac:{n:'Vạn Độc Chi Thể',fx:{bpoi:15,poiImm:1}},
+ thietnguu:{n:'Ngưu Lực',fx:{slP:12}},ngocsuong:{n:'Băng Tâm',fx:{res:12,healP:8}},minhnguyet:{n:'Bích Hải Dư Âm',fx:{mpR:1.5,skillP:5}},
+ phukiet:{n:'La Hán Hộ Pháp',fx:{block:6,refl:4}},tieungu:{n:'Lội Ngược Dòng',fx:{mpDodge:4,dodge:2}},daihai:{n:'Tửu Ý Quyền',fx:{regen:.6,lowAtk:10}}});
 const talFx=(id,aw)=>{const t=TAL[id];if(!t)return{};const o={};for(const k in t.fx)o[k]=t.fx[k]*(aw?2:1);return o};
 const AW_COST={sh:30,g:20000};
 /* ---- chiêu thức (dùng trong trận, tốn nội lực) ---- */
