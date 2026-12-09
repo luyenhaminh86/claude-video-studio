@@ -29,5 +29,6 @@ const BPC={};
 function bigPortrait(id){const L=lookOf(id),k=L.n;if(BPC[k])return BPC[k];const c=document.createElement('canvas');c.width=c.height=112;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
  const pc=PHAI[HD[id].ph][1];x.fillStyle='#1a1424';x.fillRect(0,0,112,112);for(let i=0;i<7;i++){x.globalAlpha=.10+i*.05;x.fillStyle=pc;x.fillRect(0,i*16,112,16)}x.globalAlpha=1;
  x.fillStyle='rgba(0,0,0,.35)';x.fillRect(22,100,68,6);x.drawImage(spr(L).c,8,8,96,96);x.strokeStyle=pc;x.lineWidth=4;x.strokeRect(2,2,108,108);return BPC[k]=c.toDataURL()}
+function lookPortrait(L){if(PTC[L.n])return PTC[L.n];const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(spr(L).c,0,0,32,32);return PTC[L.n]=c.toDataURL()}
 function portrait(id){const L=lookOf(id);if(PTC[L.n])return PTC[L.n];const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(spr(L).c,0,0,32,32);return PTC[L.n]=c.toDataURL()}
 

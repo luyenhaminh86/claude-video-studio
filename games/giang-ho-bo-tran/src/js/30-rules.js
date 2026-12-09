@@ -28,7 +28,7 @@ function teamCombos(team){const out=[],ids=team.filter(Boolean),has=(id,a)=>['c1
  for(const c of COMBO){if(c.t!=='pair')continue;const A=ids.find(id=>has(id,c.a[0])),Bq=ids.find(id=>id!==A&&has(id,c.a[1]));if(A&&Bq)out.push({c,a:A,b:Bq})}return out}
 function foeFull(f,si){const b=CLS[f.c].b,bo=!!f.boss,st={cls:f.c,fx:{},parts:{}},bm={sl:3.2,ng:1.4,nc:1.4,tp:1.15,db:1.2};
  for(const k in b)st[k]=Math.round(b[k]*f.p*(bo?bm[k]:1)*(k==='tp'?1:1));
- const t=1+Math.floor(si/4);if(f.pas){const pf=pasFx(f.pas,null,t);for(const k of['sl','ng','nc','tp','db'])if(pf[k+'P'])st[k]=Math.round(st[k]*(1+pf[k+'P']/100));addFx(st.fx,Object.fromEntries(Object.entries(pf).filter(([k])=>!k.endsWith('P'))))}
+ const t=Math.min(10,1+Math.floor(si/4));if(f.pas){const pf=pasFx(f.pas,null,t);for(const k of['sl','ng','nc','tp','db'])if(pf[k+'P'])st[k]=Math.round(st[k]*(1+pf[k+'P']/100));addFx(st.fx,Object.fromEntries(Object.entries(pf).filter(([k])=>!k.endsWith('P'))))}
  st.sk=(f.sk||[]).map(a=>skillOf(a,t,1,st,f.c));return st}
 const pow=s=>Math.round(s.sl*.25+(s.ng+s.nc)*2.2+s.tp*2+s.db*2)*(1+.08*s.sk.length)|0;
 const teamPow=()=>S.team.filter(Boolean).reduce((a,id)=>a+pow(full(id)),0);
@@ -74,11 +74,11 @@ function rng(seed){let s=seed*7919+13;return()=>(s=(s*9301+49297)%233280)/233280
 function rawFoes(si,p){const r=rng(si+3),boss=si%6===5,front=[0,1,2],back=[3,4,5],out=[];
  if(boss){out.push({...CH[Math.floor(si/6)].boss,slot:1,boss:true,p});front.splice(1,1)}
  const n=boss?Math.min(4,1+Math.floor(si/6)):Math.min(5,2+Math.floor(si/3));
- for(let i=0;i<n;i++){const f=FOES[Math.floor(r()*FOES.length)],rg=f.c==='cham'||f.c==='y';const arr=rg?(back.length?back:front):(front.length?front:back);out.push({...f,slot:arr.shift(),p})}
- if(!boss&&out.every(f=>f.slot>=3)){const mel=FOES.filter(f=>f.c!=='cham'&&f.c!=='y');out[0]={...mel[Math.floor(r()*mel.length)],slot:0,p}}
+ const FP=FOES.filter(f=>(f.ch||0)<=Math.floor(si/6));for(let i=0;i<n;i++){const f=FP[Math.floor(r()*FP.length)],rg=f.c==='cham'||f.c==='y';const arr=rg?(back.length?back:front):(front.length?front:back);out.push({...f,slot:arr.shift(),p})}
+ if(!boss&&out.every(f=>f.slot>=3)){const mel=FP.filter(f=>f.c!=='cham'&&f.c!=='y');out[0]={...mel[Math.floor(r()*mel.length)],slot:0,p}}
  return out}
 /* Lực chiến mục tiêu của ải: mỗi ải nhân thêm hệ số tăng trưởng của chương, ải trùm mạnh hơn ải thường. Chỉnh độ khó ở đây. */
-const STAGE_E0=900,STAGE_G=[1.19,1.18,1.14,1.10],BOSS_E=1.08;
+const STAGE_E0=900,STAGE_G=[1.19,1.18,1.14,1.10,1.08,1.07,1.06,1.06],BOSS_E=1.08;
 const stageTarget=si=>{if(si===0)return 400;/* ải nhập môn: đội mới lập, chưa bồi dưỡng vẫn thắng */let e=STAGE_E0;for(let i=0;i<si;i++)e*=STAGE_G[Math.floor(i/6)];return e*(si%6===5?BOSS_E:1)};
 /* Đội hình địch ngẫu nhiên theo ải, rồi co giãn để tổng lực chiến khớp đường cong mục tiêu. */
 const FOE_CACHE={};
@@ -90,6 +90,18 @@ const stageQi=si=>Math.round(12*Math.pow(1.13,si))*(si%6===5?2:1);
 const stName=si=>`Ải ${Math.floor(si/6)+1}-${si%6+1}`;
 const addPg=(aid,n)=>{S.arts[aid]=S.arts[aid]||{t:0,pg:0};S.arts[aid].pg+=n};
 /* Phần thưởng khi thắng ải si; ghi thẳng vào S. */
+/* ---- ẢI TINH ANH ----
+   Mở sau khi hạ trùm chương. Địch mạnh hơn: lực chiến ×1.8. Sao: 1 thắng · 2 không ai gục · 4 thắng dưới 30 giây (lưu dạng bit). */
+const HARD_P=1.8,HARD_T=30;
+const hardOpen=si=>S.cleared>=Math.floor(si/6)*6+5;
+const hardFoes=si=>stageFoes(si).map(f=>({...f,p:f.p*HARD_P}));
+function hardSpec(si){return{kind:'hard',title:`Tinh anh ${stName(si)} · ${CH[Math.floor(si/6)].n}`,foes:hardFoes(si).map(f=>({f,st:foeFull(f,si)}))}}
+const starN=m=>(m&1)+(m>>1&1)+(m>>2&1);
+function grantHard(si,b){const win=b.over&&b.over.win;if(!win)return null;const al=b.units.filter(u=>u.side==='a');
+ const m=1|(al.every(u=>!u.dead)?2:0)|(b.time<=HARD_T?4:0),old=S.hard[si]||0,nw=m&~old;S.hard[si]=old|m;
+ const gem=15*starN(nw),g=stageGold(si)*2,q=stageQi(si)*2;S.gold+=g;S.qi+=q;S.gems+=gem;
+ const herb=herbDrop(si),gear=[];if(Math.random()<.5){const it=rollItem(si+3);addItem(it);gear.push(it)}
+ return{m,nw,g,q,gem,herb,gear}}
 function grantWin(si){const g=stageGold(si),q=stageQi(si),first=si>S.cleared,gem=first?(si%6===5?100:20):(si%6===5?6:2),drops={};
  const n=1+(Math.random()<.35?1:0);for(let i=0;i<n;i++){const a=pickArt(si>=12?.08:.03);drops[a.id]=(drops[a.id]||0)+1}
  if(first&&si%6===5){let a;do a=pickArt(.25);while(a.r<1);drops[a.id]=(drops[a.id]||0)+5}

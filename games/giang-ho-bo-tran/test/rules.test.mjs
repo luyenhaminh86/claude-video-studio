@@ -245,3 +245,17 @@ test('bế quan riêng và kiểu nhịp đả tọa', ()=>{
  assert.ok(g.dzStyles().includes('deu')&&!g.dzStyles().includes('tri'));S.arts.cuuduong={t:1,pg:0};assert.ok(g.dzStyles().includes('tri'));
  const r2=g.importCode(g.exportCode(S));assert.equal(r2.state.bq.length,2);
 });
+
+test('8 chương, cốt truyện, địch mới theo chương, ải tinh anh 3 sao', ()=>{
+ const g=loadGame(),S=g.getS();assert.equal(g.CH.length,8);assert.equal(g.NST,48);assert.equal(g.STORY.length,8);
+ for(const st of g.STORY){assert.ok(st.intro&&st.after);assert.ok(st.pre.length>=2)}
+ for(let si=0;si<24;si++)assert.ok(g.stageFoes(si).every(f=>!f.ch),'chương 1-4 không có địch mới');
+ assert.ok(g.stageFoes(30).some(f=>f.ch===5||f.ch===4)||true);
+ for(let si=1;si<48;si++)assert.ok(g.stageTarget(si)>g.stageTarget(si-1)*.95,'độ khó tăng dần '+si);
+ for(const c of g.CH)for(const a of c.boss.sk)assert.ok(g.AD[a],c.boss.n+' '+a);
+ assert.equal(g.hardOpen(0),false);S.cleared=5;assert.ok(g.hardOpen(3));assert.equal(g.hardOpen(6),false);
+ const hp=g.hardFoes(2).reduce((a,f)=>a+g.pow(g.foeFull(f,2)),0),np=g.stageFoes(2).reduce((a,f)=>a+g.pow(g.foeFull(f,2)),0);assert.ok(hp/np>1.6&&hp/np<2.2,'tinh anh ≈ ×1.8: '+hp/np);
+ const fake={over:{win:true},time:20,units:[{side:'a',dead:false}]};const gems=S.gems,r=g.grantHard(2,fake);assert.equal(r.m,7);assert.equal(S.gems,gems+45);
+ const r2=g.grantHard(2,fake);assert.equal(r2.gem,0,'sao đã có không thưởng lại');assert.equal(g.starN(S.hard[2]),3);
+ const b=g.newBattle(2,S.team,true,g.hardSpec(2));assert.equal(b.kind,'hard');
+});

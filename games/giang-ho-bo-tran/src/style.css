@@ -108,3 +108,6 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 .bpt{width:112px;height:112px;image-rendering:pixelated;flex:none;margin-right:6px}
 .bio{margin:6px 0 0;font-style:italic;color:#5a4a3a}
 .thn{background:#3a1018;color:#ffb0a0;padding:6px 8px;border:2px solid #b02a1a}
+.story{font-style:italic;margin:2px 0 6px}
+.stages.hard{margin-top:6px}.stages.hard button{background:#3a2440;color:#f3d8ff;border-color:#8a4aa0}.stages.hard button.sel{outline:3px solid #ffd84a}.stages.hard small{display:block;color:#ffd84a;font-size:11px}
+.dlg{display:flex;gap:10px;align-items:flex-start}.dlg .pt{width:64px;height:64px;image-rendering:pixelated;flex:none}.dlg.b{border-color:#b02a1a}.dlg p{margin:4px 0 0}

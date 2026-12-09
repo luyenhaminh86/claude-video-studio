@@ -1,17 +1,28 @@
 /* ---- BATTLE UI ---- */
 const bbar=document.getElementById('bbar'),panel=document.getElementById('panel');
-function startBattle(si){const b=newBattle(si,S.team,S.auto);
+function startBattle(si,spec){const b=newBattle(si,S.team,S.auto,spec);
  if(!b){toast('Hãy xếp ít nhất một hiệp khách vào Bố trận.');setTab('team');return}
  B=b;FL=[];PT=[];tone(330,.12);tone(495,.18);
  document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
 function battleEnd(){const si=B.si,o=B.over;let msg;const nc=Object.keys(B.combos||{}).filter(c=>!S.combos[c]);nc.forEach(c=>S.combos[c]=1);if(nc.length)setTimeout(()=>toast('Lĩnh hội hợp kích: '+nc.map(c=>CD[c].n).join(', ')),1200);
+ if(B.kind==='hard'){hardEnd(si,o);return}
  if(o.win){const r=grantWin(si);if(r.first)backupNow(S);
-  msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>${r.gear.length?`<p>Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>${it.set?` (bộ ${GSET[it.set].n})`:''}`).join(', ')}</p>`:''}<p>Dược liệu: ${Object.entries(r.herb).map(([k,c])=>`${HERB[k].n} ×${c}`).join(', ')}</p>`;
+  msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>${r.gear.length?`<p>Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>${it.set?` (bộ ${GSET[it.set].n})`:''}`).join(', ')}</p>`:''}<p>Dược liệu: ${Object.entries(r.herb).map(([k,c])=>`${HERB[k].n} ×${c}`).join(', ')}</p>${r.first&&si%6===5?`<div class="card story"><b>Kết chương ${Math.floor(si/6)+1}</b><p>${STORY[Math.floor(si/6)].after}</p>${Math.floor(si/6)+1<CH.length?`<p class="mut">Mở chương ${Math.floor(si/6)+2}: ${CH[Math.floor(si/6)+1].n} · Mở ải tinh anh chương ${Math.floor(si/6)+1}.</p>`:''}</div>`:''}`;
   tone(523,.1);setTimeout(()=>tone(659,.1),110);setTimeout(()=>tone(784,.25),220)}
  else{msg=`<h2>${o.timeout?'Hết giờ':o.quit?'Rút lui':'Thất bại'}</h2><p>${o.timeout?`Trận đấu kéo dài quá ${BATTLE_LIMIT} giây.`:o.quit?'Đội đã rút khỏi trận.':'Cả đội đã gục ngã.'} Hãy thăng cấp, học chiêu thức mới, đả thông kinh mạch, hoặc xem tab Hiệp khách để biết thuộc tính nào đang thua kém kẻ địch.</p>`;tone(220,.3,'triangle')}
  save();const nx=o.win&&si+1<NST;
  setTimeout(()=>{bbar.style.display='none';panel.style.display='block';
   panel.innerHTML=msg+battleReport(B)+`<div class="row">${nx?`<button class="pri" data-go="${si+1}">Ải tiếp theo · ${stName(si+1)}</button>`:''}<button data-go="${si}">Đánh lại</button><button data-home>Về doanh trại</button></div>`;res()},900)}
+function hardEnd(si,o){const r=grantHard(si,B),al=B.units.filter(u=>u.side==='a'),c=[['Thắng trận',o.win],['Không ai gục',o.win&&al.every(u=>!u.dead)],[`Thắng trong ${HARD_T} giây`,o.win&&B.time<=HARD_T]];
+ const st=S.hard[si]||0,msg=`<h2>${o.win?'Chiến thắng ải tinh anh!':'Chưa vượt được ải tinh anh'}</h2><p>${c.map(([t,v])=>`<span style="color:${v?'#2a7a2a':'#b02a1a'}">${v?'★':'☆'} ${t}</span>`).join(' · ')}</p>
+ <p>Thành tích tốt nhất: <span class="stars">${'★'.repeat(starN(st))}${'☆'.repeat(3-starN(st))}</span></p>${r?`<p>Nhận <b>${fmt(r.g)} vàng</b>, <b>${fmt(r.q)} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> (sao mới)`:''}. Dược liệu: ${Object.entries(r.herb).map(([k,n])=>`${HERB[k].n} ×${n}`).join(', ')}${r.gear.length?`. Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>`).join(', ')}`:''}.</p>`:''}`;
+ if(o.win)tone(523,.1);save();
+ setTimeout(()=>{bbar.style.display='none';panel.style.display='block';panel.innerHTML=msg+battleReport(B)+`<div class="row"><button class="pri" data-hgo="${si}">Đánh lại</button><button data-home>Về doanh trại</button></div>`;res()},900)}
+/* Hội thoại trước trận trùm (lần đầu) */
+let dlg=null;
+function dlgView(){const ci=Math.floor(dlg.si/6),L=STORY[ci].pre,[w,t]=L[dlg.i],bo=CH[ci].boss,hid=S.team.find(Boolean);
+ return`<h2>${CH[ci].n} · ${bo.n}</h2><div class="card dlg ${w}"><img class="pt" alt="" src="${w==='b'?lookPortrait(bo):portrait(hid)}"><div><b>${w==='b'?bo.n:HD[hid].n}</b><p>${t}</p></div></div>
+ <div class="row"><button class="pri" data-dlg>${dlg.i<L.length-1?'Tiếp':'Vào trận'}</button><button data-dlgskip>Bỏ qua</button></div>`}
 function battleReport(b){const r=analyze(b),mx=Math.max(1,...r.units.map(u=>Math.max(u.rec.dmg,u.rec.tak,u.rec.heal)));
  const bar=(v,c)=>`<span class="rb"><i style="width:${Math.round(100*v/mx)}%;background:${c}"></i></span>${fmt(Math.round(v))}`;
  const row=u=>`<tr class="${u.dead?'dd':''}"><td>${esc(u.name)}${u.boss?' 👑':''}</td><td>${bar(u.rec.dmg,'#d0452a')}</td><td>${bar(u.rec.tak,'#5a6a8a')}</td><td>${bar(u.rec.heal,'#3a9a4a')}</td><td>${u.rec.kills}</td><td>${u.rec.atk?pct(u.rec.miss,u.rec.atk)+'%':'—'}</td><td>${u.rec.crit}</td></tr>`;
@@ -44,8 +55,17 @@ function artLine(a,hid){const s=S.arts[a.id]||{t:0},t=s.t||1;
  if(a.k==='chieu'){const st=hid?full(hid):null,sk=st?skillOf(a.id,t,artMult(a.id,hid),st,st.cls):null;
   return`Tốn <b>${a.mp}</b> nội lực · Mục tiêu: ${TGN[a.tg]} · ${a.ty==='heal'?'Hồi máu':a.ty==='ng'?'Ngoại gia':'Nội gia'}: ${fText(a.f)}${t>1?` (+${12*(t-1)}% theo tầng)`:''}${sk?` = <b>${fmt(sk.pw)}</b> uy lực`:''}${(x=>xText(x)?'<br>Hiệu ứng: '+xText(x):'')(sk?sk.x:t>=5?skillOf(a.id,t,1,{sl:0,ng:0,nc:0,tp:0,db:0},'').x:a.x)}`}
  return fxText(hid?pasFx(a.id,hid):a.fx(t))}
-function mapView(){let h=`<h2>Giang hồ</h2><p class="mut">Chọn một ải để xem kẻ địch. Ải cuối mỗi chương là trận đánh trùm.</p>`+CH.map((c,ci)=>`<h3>Chương ${ci+1} · ${c.n}</h3><div class="stages">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,lock=si>S.cleared+1;
-  return`<button data-st="${si}" ${lock?'disabled':''} class="${si<=S.cleared?'done':si===S.cleared+1?'cur':''} ${si===selSt?'sel':''}">${n===5?'Trùm':`${ci+1}-${n+1}`}</button>`}).join('')}</div>`).join('');
+let selHd=false;
+function mapView(){let h=`<h2>Giang hồ</h2><p class="mut">Chọn một ải để xem kẻ địch. Ải cuối mỗi chương là trận đánh trùm. Hạ trùm sẽ mở ải tinh anh của chương đó.</p>`+CH.map((c,ci)=>{const open=ci*6<=S.cleared+1;
+  return`<h3>Chương ${ci+1} · ${open?c.n:'？？？'}</h3>${open?`<p class="mut story">${STORY[ci].intro}</p>`:''}<div class="stages">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,lock=si>S.cleared+1;
+  return`<button data-st="${si}" ${lock?'disabled':''} class="${si<=S.cleared?'done':si===S.cleared+1?'cur':''} ${si===selSt&&!selHd?'sel':''}">${n===5?'Trùm':`${ci+1}-${n+1}`}</button>`}).join('')}</div>
+  ${hardOpen(ci*6)?`<div class="stages hard">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,m=S.hard[si]||0;return`<button data-hst="${si}" class="${si===selSt&&selHd?'sel':''}">Tinh anh ${n===5?'Trùm':`${ci+1}-${n+1}`}<small>${'★'.repeat(starN(m))}<span style="opacity:.3">${'★'.repeat(3-starN(m))}</span></small></button>`}).join('')}</div>`:''}`}).join('');
+ if(selHd&&hardOpen(selSt)){const fs=hardFoes(selSt),ff=fs.map(f=>foeFull(f,selSt)),ep=ff.reduce((a,f)=>a+pow(f),0),tp=teamPow(),m=S.hard[selSt]||0;
+  return h+`<div class="card"><h3 style="margin-top:0">Tinh anh ${stName(selSt)} · ${CH[Math.floor(selSt/6)].n}</h3>
+  <p>Kẻ địch: ${fs.map((f,i)=>`${f.boss?'<b>'+f.n+'</b>':f.n} <span class="mut">(${ff[i].sk.map(s=>s.n).join(', ')})</span>`).join(' · ')}</p>
+  <p>Lực chiến địch <b>${fmt(ep)}</b> · Đội của bạn <b style="color:${tp>=ep?'#2a7a2a':'#b02a1a'}">${fmt(tp)}</b></p>
+  <p>Điều kiện sao: ${[['Thắng',1],['Không ai gục',2],[`Thắng trong ${HARD_T} giây`,4]].map(([t,b])=>`<span style="color:${m&b?'#2a7a2a':'#7a6a5a'}">${m&b?'★':'☆'} ${t}</span>`).join(' · ')}</p>
+  <p>Thưởng mỗi lần thắng: ${fmt(stageGold(selSt)*2)} vàng, ${stageQi(selSt)*2} chân khí, dược liệu, 50% rơi trang bị · mỗi sao mới 15 ngọc.</p><button class="pri" data-hgo="${selSt}">Xuất chiến</button></div>`}
  const fs=stageFoes(selSt),ff=fs.map(f=>foeFull(f,selSt)),ep=ff.reduce((a,f)=>a+pow(f),0),tp=teamPow(),av=avgFoe(selSt);
  return h+`<div class="card"><h3 style="margin-top:0">${stName(selSt)} · ${CH[Math.floor(selSt/6)].n}</h3>
  <p>Kẻ địch: ${fs.map((f,i)=>`${f.boss?'<b>'+f.n+'</b>':f.n} <span class="mut">(${ff[i].sk.map(s=>s.n).join(', ')})</span>`).join(' · ')}</p>
@@ -185,11 +205,14 @@ let tt;function toast(m){const t=document.getElementById('toast');t.textContent=
 const keepScroll=f=>{const y=window.scrollY;f();window.scrollTo(0,y)};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.closest('#bbar'))return;const d=b.dataset;
  if(d.tab){resetArm=false;impOk=false;impMsg='';restoreArm=-1;expCode='';setTab(d.tab);return}
- if(d.go!==undefined){startBattle(+d.go);return}
+ if(d.go!==undefined){const si=+d.go,ci=Math.floor(si/6);if(si%6===5&&!S.seen[ci]&&S.team.some(Boolean)){dlg={si,i:0};panel.innerHTML=dlgView();scrollTo(0,0);return}startBattle(si);return}
+ if(d.dlg!==undefined||d.dlgskip!==undefined){const L=STORY[Math.floor(dlg.si/6)].pre;if(d.dlg!==undefined&&dlg.i<L.length-1){dlg.i++;panel.innerHTML=dlgView();return}S.seen[Math.floor(dlg.si/6)]=1;save();const si=dlg.si;dlg=null;startBattle(si);return}
+ if(d.hgo!==undefined){const si=+d.hgo;if(hardOpen(si))startBattle(si,hardSpec(si));return}
  if(d.home!==undefined){B=null;render();return}
  keepScroll(()=>{
  if(gearClick(d)){}
- else if(d.st){selSt=+d.st}
+ else if(d.st){selSt=+d.st;selHd=false}
+ else if(d.hst){selSt=+d.hst;selHd=true}
  else if(d.tac){const [id,t]=d.tac.split(':');if(S.owned[id]&&TAC[t]){S.owned[id].tac=t;save()}}
  else if(d.slot!==undefined){const i=+d.slot;if(selSlot===i&&S.team[i]){S.team[i]=null;selSlot=-1;save()}else selSlot=i}
  else if(d.pick){const id=d.pick,cur=S.team.indexOf(id);let tgt=selSlot;

@@ -149,9 +149,9 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 ## Giai đoạn 5 — Nội dung và lối chơi
 
 ### 17. Thêm chương và cốt truyện — L
-- [ ] Thêm 4 chương mới, mỗi chương có cảnh nền pixel và trùm riêng
-- [ ] Hội thoại ngắn trước trận trùm, cốt truyện xuyên suốt về đội hiệp khách
-- [ ] Ải độ khó cao: mở sau khi qua chương, 3 sao theo điều kiện (không ai gục, thắng dưới 30 giây...)
+- [x] Thêm 4 chương mới, mỗi chương có cảnh nền pixel và trùm riêng
+- [x] Hội thoại ngắn trước trận trùm, cốt truyện xuyên suốt về đội hiệp khách
+- [x] Ải độ khó cao: mở sau khi qua chương, 3 sao theo điều kiện (không ai gục, thắng dưới 30 giây...)
 
 **Xong khi:** 8 chương, có cốt truyện đọc được từ đầu đến cuối.
 

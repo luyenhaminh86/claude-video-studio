@@ -116,6 +116,9 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 .bpt{width:112px;height:112px;image-rendering:pixelated;flex:none;margin-right:6px}
 .bio{margin:6px 0 0;font-style:italic;color:#5a4a3a}
 .thn{background:#3a1018;color:#ffb0a0;padding:6px 8px;border:2px solid #b02a1a}
+.story{font-style:italic;margin:2px 0 6px}
+.stages.hard{margin-top:6px}.stages.hard button{background:#3a2440;color:#f3d8ff;border-color:#8a4aa0}.stages.hard button.sel{outline:3px solid #ffd84a}.stages.hard small{display:block;color:#ffd84a;font-size:11px}
+.dlg{display:flex;gap:10px;align-items:flex-start}.dlg .pt{width:64px;height:64px;image-rendering:pixelated;flex:none}.dlg.b{border-color:#b02a1a}.dlg p{margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -330,12 +333,47 @@ const FOES=[
  {n:'Sơn tặc',c:'kiem',sk:['thaito'],h:'#2a1a10',rb:'#7a6040',a:'#3a3030',w:'#9aa0a8',g:'m'},
  {n:'Hắc y quyền',c:'quyen',sk:['thatthuong'],h:'#1a1010',rb:'#3a3040',a:'#802a2a',w:'#802a2a',g:'m'},
  {n:'Nữ thích khách',c:'cham',sk:['ngocphong'],h:'#1a1018',rb:'#5a2a4a',a:'#2a1a2a',w:'#c0c8d0',g:'f'},
- {n:'Độc y',c:'y',sk:['sinhtu'],h:'#3a4a2a',rb:'#4a5a3a',a:'#2a3a20',w:'#6a4a2a',g:'m'}];
+ {n:'Độc y',c:'y',sk:['sinhtu'],h:'#3a4a2a',rb:'#4a5a3a',a:'#2a3a20',w:'#6a4a2a',g:'m'},
+ /* địch mới, chỉ xuất hiện từ chương ch trở đi */
+ {n:'Thủy khấu',c:'kiem',sk:['huyetdaodp'],ch:4,h:'#1a1a10',rb:'#2a5a6a',a:'#c0a040',w:'#b0c0c8',g:'m'},
+ {n:'Lạt ma Tây Vực',c:'quyen',sk:['linhxa'],ch:5,h:'#3a2010',rb:'#c06020',a:'#f0c040',w:'#f0c040',g:'m'},
+ {n:'Cẩm y vệ',c:'kiem',sk:['diettuyet'],ch:6,h:'#101010',rb:'#8a1a3a',a:'#e0c060',w:'#d0d8e0',g:'m'},
+ {n:'Huyết Ma nữ đồ',c:'y',sk:['phieutuyet'],ch:7,h:'#2a0a10',rb:'#5a0a1a',a:'#ff4a4a',w:'#8a2a2a',g:'f'}];
 const CH=[
  {n:'Rừng Trúc',sky:['#8fcfc4','#e2f3e4'],hill:'#5d9a6a',hill2:'#3c7650',gr:'#6b8f3a',g2:'#557a2c',deco:'bamboo',boss:{n:'Hắc Hổ Trại Chủ',c:'quyen',sk:['thatthuong','thaito'],pas:'kimchung',h:'#1a1010',rb:'#d07a20',a:'#1a1010',w:'#1a1010',g:'m'}},
  {n:'Sơn Trại',sky:['#e8956a','#f7dcb0'],hill:'#9a6a4a',hill2:'#6e4a34',gr:'#a3864f',g2:'#8a6e3e',deco:'fence',boss:{n:'Xích Đao Lão Quái',c:'kiem',sk:['tichta','hoason'],pas:'haptinh',h:'#e0e0e0',rb:'#8a1a1a',a:'#2a1a1a',w:'#d0d8e0',g:'m'}},
  {n:'Hắc Phong Cốc',sky:['#2a1f48','#6a4a7a'],hill:'#2e2446',hill2:'#1c1730',gr:'#3e3550',g2:'#30283f',deco:'rocks',boss:{n:'Độc Thủ Tà Nương',c:'cham',sk:['sinhtu','ngocphong'],pas:'ngocnutam',h:'#2a1030',rb:'#6a2a8a',a:'#40d080',w:'#40d080',g:'f'}},
- {n:'Tuyết Sơn',sky:['#a8c4e4','#eef4fb'],hill:'#e8eef6',hill2:'#a8b8cc',gr:'#dfe8f2',g2:'#c4d2e2',deco:'pine',boss:{n:'Băng Phách Ma Tôn',c:'kiem',sk:['hanbang','thaicuckiem'],pas:'dichcan',h:'#e8f4ff',rb:'#2a4a7a',a:'#a8e0ff',w:'#c8f0ff',g:'m'}}];
+ {n:'Tuyết Sơn',sky:['#a8c4e4','#eef4fb'],hill:'#e8eef6',hill2:'#a8b8cc',gr:'#dfe8f2',g2:'#c4d2e2',deco:'pine',boss:{n:'Băng Phách Ma Tôn',c:'kiem',sk:['hanbang','thaicuckiem'],pas:'dichcan',h:'#e8f4ff',rb:'#2a4a7a',a:'#a8e0ff',w:'#c8f0ff',g:'m'}},
+ {n:'Giang Nam Thủy Hương',sky:['#f0b8a0','#fbe8d0'],hill:'#7aa890',hill2:'#4a7a6a',gr:'#7a9a5a',g2:'#5f8048',deco:'reeds',boss:{n:'Thủy Long Bang Chủ',c:'quyen',sk:['hanglong','dacau'],pas:'bacminh',h:'#0a1a20',rb:'#1a5a7a',a:'#e8d080',w:'#e8d080',g:'m'}},
+ {n:'Đại Mạc Tây Vực',sky:['#f0a050','#fbe0a0'],hill:'#e0b070',hill2:'#c89050',gr:'#e8c888',g2:'#d0a868',deco:'dunes',boss:{n:'Sa Mạc Độc Vương',c:'cham',sk:['tamtieu','huthi'],pas:'hoacong',h:'#e0d0b0',rb:'#6a4a1a',a:'#90c050',w:'#c0e080',g:'m'}},
+ {n:'Hoàng Thành Đại Nội',sky:['#2a3060','#8a7aa0'],hill:'#4a3a5a',hill2:'#2a2040',gr:'#8a8078',g2:'#706860',deco:'palace',boss:{n:'Huyết Y Đốc Chủ',c:'kiem',sk:['tichta','luongnghikiem'],pas:'thanhanh',h:'#e8e0e8',rb:'#a01a2a',a:'#f0c840',w:'#f0f0ff',g:'m'}},
+ {n:'Huyết Nguyệt Đỉnh',sky:['#200810','#6a1a20'],hill:'#3a1018',hill2:'#24080e',gr:'#4a3030',g2:'#3a2424',deco:'flames',sun:'#ff5a4a',boss:{n:'Huyết Ma Giáo Chủ',c:'quyen',sk:['lucduong','amnhien','hanglong'],pas:'cuuamkinh',h:'#f0f0f0',rb:'#3a0a10',a:'#ff3a3a',w:'#ff8a8a',g:'m'}}];
+/* Cốt truyện: lời mở chương, hội thoại trước trận trùm (b = trùm, a = đội), lời kết sau khi hạ trùm */
+const STORY=[
+ {intro:'Làng nhỏ bên rừng trúc bị sơn tặc cướp sạch lương thực. Vài người trẻ không quen biết nhau quyết định đứng ra.',
+  pre:[['b','Bọn nhãi ranh! Có biết ai chống lưng cho Hắc Hổ trại không?'],['a','Là ai cũng vậy. Trả lại lương thực cho dân làng.'],['b','Đợi Huyết Ma Lệnh xuất thế, các ngươi sẽ biết thế nào là hối hận!']],
+  after:'Trên người trại chủ có một mảnh lệnh bài đỏ như máu, khắc nửa chữ "Huyết". Đội hiệp khách quyết định lần theo nó.'},
+ {intro:'Mảnh lệnh bài dẫn đường đến sơn trại của Xích Đao Lão Quái — kẻ một mình chém chết mười hai tiêu sư.',
+  pre:[['b','Mảnh lệnh bài đó là của lão phu! Giao ra, lão phu cho chết toàn thây.'],['a','Lệnh bài này là gì mà tà phái các ngươi tranh nhau như chó tranh xương?'],['b','Hỏi người chết đi!']],
+  after:'Trước khi gục, Lão Quái buột miệng: "Chủ nhân ở Hắc Phong Cốc sẽ không tha cho các ngươi…" Mảnh lệnh bài thứ hai khớp với mảnh đầu.'},
+ {intro:'Hắc Phong Cốc quanh năm mù độc. Người vào cốc ít ai trở ra.',
+  pre:[['b','Mấy đứa trẻ đẹp đẽ thế này, làm phân bón cho vườn độc thảo của ta thì tiếc quá.'],['a','Chúng tôi chỉ muốn biết Huyết Ma Lệnh là gì.'],['b','Biết rồi thì càng không được sống.']],
+  after:'Tà Nương để lại lá thư: lệnh bài có bốn mảnh, mảnh cuối nằm trong tay Băng Phách Ma Tôn trên Tuyết Sơn.'},
+ {intro:'Gió tuyết như dao. Trên đỉnh núi có kẻ luyện hàn công bằng máu người.',
+  pre:[['b','Ba mảnh lệnh bài tự tìm đến tận cửa. Thiên ý!'],['a','Ghép đủ bốn mảnh thì sao?'],['b','Thì người cầm lệnh hiệu triệu được toàn bộ tà phái thiên hạ.']],
+  after:'Bốn mảnh ghép lại hiện ra một tấm bản đồ: Huyết Ma giáo đang tụ tập thủy khấu ở Giang Nam.'},
+ {intro:'Sông nước Giang Nam hiền hòa, nhưng thuyền buôn mất tích ngày một nhiều.',
+  pre:[['b','Lệnh bài trong tay các ngươi vốn là của giáo ta. Nộp lại, ta tha cho đi đường thủy.'],['a','Các ngươi cướp thuyền dân để làm gì?'],['b','Để chở binh khí qua sa mạc. Biết đến đây là đủ rồi!']],
+  after:'Sổ sách của Thủy Long bang cho thấy binh khí được chở về Tây Vực, giao cho Sa Mạc Độc Vương.'},
+ {intro:'Nắng sa mạc thiêu cháy cả đá. Giữa biển cát là một thành cổ đổ nát.',
+  pre:[['b','Đi ngàn dặm qua sa mạc chỉ để chết dưới tay ta? Đáng thương.'],['a','Ai đứng sau Huyết Ma giáo?'],['b','Người mà cả hoàng đế cũng phải nể mặt.']],
+  after:'Độc Vương khai ra: Huyết Ma giáo đã mua chuộc Huyết Y Đốc Chủ trong hoàng cung để mượn danh triều đình.'},
+ {intro:'Đêm kinh thành, tường đỏ ngói vàng im lìm. Lính tuần qua lại như bóng ma.',
+  pre:[['b','Võ lâm thảo dã cũng dám tự tiện vào Đại Nội?'],['a','Ông dùng ấn triều đình che chở cho tà giáo.'],['b','Triều đình là ta. Giang hồ cũng sắp là ta.']],
+  after:'Trong thư phòng của Đốc chủ có mật thư: Huyết Ma Giáo Chủ đang bế quan trên Huyết Nguyệt Đỉnh, sắp luyện thành Huyết Ma Công.'},
+ {intro:'Trăng đỏ treo trên đỉnh núi. Trận chiến cuối cùng.',
+  pre:[['b','Các ngươi đã phá hỏng kế hoạch hai mươi năm của bản tọa.'],['a','Một đám người không quen biết, đi cùng nhau từ một làng nhỏ ven rừng trúc… để đến đây.'],['b','Vậy thì chết cùng nhau đi!']],
+  after:'Huyết Ma giáo tan rã. Đội hiệp khách không màng danh lợi, lặng lẽ trở về. Giang hồ từ đó lưu truyền tên họ. (Ải tinh anh vẫn chờ bạn.)'}];
 const NST=CH.length*6;
 /* Kiểu nhịp đả tọa, mở khi lĩnh ngộ nội công của các phái tương ứng */
 const DZSTY={deu:{n:'Đều đặn',ph:null,mul:1,d:'Chấm chạy đều, cung vàng đứng yên.'},
@@ -374,6 +412,7 @@ const BPC={};
 function bigPortrait(id){const L=lookOf(id),k=L.n;if(BPC[k])return BPC[k];const c=document.createElement('canvas');c.width=c.height=112;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
  const pc=PHAI[HD[id].ph][1];x.fillStyle='#1a1424';x.fillRect(0,0,112,112);for(let i=0;i<7;i++){x.globalAlpha=.10+i*.05;x.fillStyle=pc;x.fillRect(0,i*16,112,16)}x.globalAlpha=1;
  x.fillStyle='rgba(0,0,0,.35)';x.fillRect(22,100,68,6);x.drawImage(spr(L).c,8,8,96,96);x.strokeStyle=pc;x.lineWidth=4;x.strokeRect(2,2,108,108);return BPC[k]=c.toDataURL()}
+function lookPortrait(L){if(PTC[L.n])return PTC[L.n];const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(spr(L).c,0,0,32,32);return PTC[L.n]=c.toDataURL()}
 function portrait(id){const L=lookOf(id);if(PTC[L.n])return PTC[L.n];const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(spr(L).c,0,0,32,32);return PTC[L.n]=c.toDataURL()}
 /* ---- SAVE ---- */
 const KEY='ghbt-save-v3';
@@ -382,7 +421,7 @@ function pickArt(boost){const r=Math.random(),rr=r<boost?2:r<.38?1:0,pool=ARTS.f
 function fresh(){const o={tieuho:newHero(),luckiem:newHero(),dinhthao:newHero()};o.tieuho.eq.c1='thaito';o.luckiem.eq.c1='toanchan';o.luckiem.eq.noi='toanchantam';o.dinhthao.eq.c1='nhatduong';
  return{gold:300,gems:300,qi:100,mer:0,mfail:0,cleared:-1,owned:o,team:['tieuho','luckiem',null,null,'dinhthao',null],
   arts:{thaito:{t:1,pg:0},toanchan:{t:1,pg:0},toanchantam:{t:1,pg:0},nhatduong:{t:1,pg:0},kimchung:{t:0,pg:3},ngocphong:{t:0,pg:3},thaothuong:{t:0,pg:3},hoason:{t:0,pg:2}},
-  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu'}}
+  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0,combos:{},thn:0,herb:{lc:0,ns:0,tl:0},pill:{},lo:null,pillB:0,pillG:0,bq:[],dzm:'deu',hard:{},seen:{}}}
 function migrate(d,ver){const s=fresh();['gold','gems','qi','mer','mfail','cleared','team','idle','snd','auto','spd','dz'].forEach(k=>{if(d[k]!==undefined&&d[k]!==null)s[k]=d[k]});
  if(ver===1)s.qi+=(d.nl||0)*150;const f=fresh();s.owned={};
  for(const id in d.owned){if(!HD[id])continue;const o=d.owned[id];s.owned[id]={...newHero(),lv:o.lv||1,st:o.st||1,sh:o.sh||0,rl:o.rl!==undefined?o.rl:Math.min(4,Math.floor(((o.lv||1)-1)/20))};if(f.owned[id])s.owned[id].eq={...f.owned[id].eq}}
@@ -414,6 +453,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
  s.herb={lc:0,ns:0,tl:0};for(const k in s.herb){const v=(d.herb||{})[k];if(typeof v==='number'&&v>=0)s.herb[k]=Math.floor(v)}
  s.pill={};for(const k in d.pill||{})if(PILL[k]&&d.pill[k]>0)s.pill[k]=Math.floor(d.pill[k]);if(s.lo&&!PILL[s.lo.p])s.lo=null;
  s.bq=Array.isArray(d.bq)?d.bq.filter(id=>s.owned[id]).slice(0,2):[];if(typeof s.dzm!=='string')s.dzm='deu';
+ s.hard={};for(const k in d.hard||{})if(+k>=0&&+k<NST&&d.hard[k]>0)s.hard[k]=d.hard[k]&7;s.seen={};for(const k in d.seen||{})if(+k>=0&&+k<CH.length)s.seen[k]=1;
  s.combos={};for(const c in d.combos||{})if(CD[c])s.combos[c]=1;
  s.team=Array.from({length:6},(_,i)=>s.owned[d.team[i]]?d.team[i]:null);s.shop=null;
  return{ok:true,state:s}}
@@ -457,7 +497,7 @@ function teamCombos(team){const out=[],ids=team.filter(Boolean),has=(id,a)=>['c1
  for(const c of COMBO){if(c.t!=='pair')continue;const A=ids.find(id=>has(id,c.a[0])),Bq=ids.find(id=>id!==A&&has(id,c.a[1]));if(A&&Bq)out.push({c,a:A,b:Bq})}return out}
 function foeFull(f,si){const b=CLS[f.c].b,bo=!!f.boss,st={cls:f.c,fx:{},parts:{}},bm={sl:3.2,ng:1.4,nc:1.4,tp:1.15,db:1.2};
  for(const k in b)st[k]=Math.round(b[k]*f.p*(bo?bm[k]:1)*(k==='tp'?1:1));
- const t=1+Math.floor(si/4);if(f.pas){const pf=pasFx(f.pas,null,t);for(const k of['sl','ng','nc','tp','db'])if(pf[k+'P'])st[k]=Math.round(st[k]*(1+pf[k+'P']/100));addFx(st.fx,Object.fromEntries(Object.entries(pf).filter(([k])=>!k.endsWith('P'))))}
+ const t=Math.min(10,1+Math.floor(si/4));if(f.pas){const pf=pasFx(f.pas,null,t);for(const k of['sl','ng','nc','tp','db'])if(pf[k+'P'])st[k]=Math.round(st[k]*(1+pf[k+'P']/100));addFx(st.fx,Object.fromEntries(Object.entries(pf).filter(([k])=>!k.endsWith('P'))))}
  st.sk=(f.sk||[]).map(a=>skillOf(a,t,1,st,f.c));return st}
 const pow=s=>Math.round(s.sl*.25+(s.ng+s.nc)*2.2+s.tp*2+s.db*2)*(1+.08*s.sk.length)|0;
 const teamPow=()=>S.team.filter(Boolean).reduce((a,id)=>a+pow(full(id)),0);
@@ -503,11 +543,11 @@ function rng(seed){let s=seed*7919+13;return()=>(s=(s*9301+49297)%233280)/233280
 function rawFoes(si,p){const r=rng(si+3),boss=si%6===5,front=[0,1,2],back=[3,4,5],out=[];
  if(boss){out.push({...CH[Math.floor(si/6)].boss,slot:1,boss:true,p});front.splice(1,1)}
  const n=boss?Math.min(4,1+Math.floor(si/6)):Math.min(5,2+Math.floor(si/3));
- for(let i=0;i<n;i++){const f=FOES[Math.floor(r()*FOES.length)],rg=f.c==='cham'||f.c==='y';const arr=rg?(back.length?back:front):(front.length?front:back);out.push({...f,slot:arr.shift(),p})}
- if(!boss&&out.every(f=>f.slot>=3)){const mel=FOES.filter(f=>f.c!=='cham'&&f.c!=='y');out[0]={...mel[Math.floor(r()*mel.length)],slot:0,p}}
+ const FP=FOES.filter(f=>(f.ch||0)<=Math.floor(si/6));for(let i=0;i<n;i++){const f=FP[Math.floor(r()*FP.length)],rg=f.c==='cham'||f.c==='y';const arr=rg?(back.length?back:front):(front.length?front:back);out.push({...f,slot:arr.shift(),p})}
+ if(!boss&&out.every(f=>f.slot>=3)){const mel=FP.filter(f=>f.c!=='cham'&&f.c!=='y');out[0]={...mel[Math.floor(r()*mel.length)],slot:0,p}}
  return out}
 /* Lực chiến mục tiêu của ải: mỗi ải nhân thêm hệ số tăng trưởng của chương, ải trùm mạnh hơn ải thường. Chỉnh độ khó ở đây. */
-const STAGE_E0=900,STAGE_G=[1.19,1.18,1.14,1.10],BOSS_E=1.08;
+const STAGE_E0=900,STAGE_G=[1.19,1.18,1.14,1.10,1.08,1.07,1.06,1.06],BOSS_E=1.08;
 const stageTarget=si=>{if(si===0)return 400;/* ải nhập môn: đội mới lập, chưa bồi dưỡng vẫn thắng */let e=STAGE_E0;for(let i=0;i<si;i++)e*=STAGE_G[Math.floor(i/6)];return e*(si%6===5?BOSS_E:1)};
 /* Đội hình địch ngẫu nhiên theo ải, rồi co giãn để tổng lực chiến khớp đường cong mục tiêu. */
 const FOE_CACHE={};
@@ -519,6 +559,18 @@ const stageQi=si=>Math.round(12*Math.pow(1.13,si))*(si%6===5?2:1);
 const stName=si=>`Ải ${Math.floor(si/6)+1}-${si%6+1}`;
 const addPg=(aid,n)=>{S.arts[aid]=S.arts[aid]||{t:0,pg:0};S.arts[aid].pg+=n};
 /* Phần thưởng khi thắng ải si; ghi thẳng vào S. */
+/* ---- ẢI TINH ANH ----
+   Mở sau khi hạ trùm chương. Địch mạnh hơn: lực chiến ×1.8. Sao: 1 thắng · 2 không ai gục · 4 thắng dưới 30 giây (lưu dạng bit). */
+const HARD_P=1.8,HARD_T=30;
+const hardOpen=si=>S.cleared>=Math.floor(si/6)*6+5;
+const hardFoes=si=>stageFoes(si).map(f=>({...f,p:f.p*HARD_P}));
+function hardSpec(si){return{kind:'hard',title:`Tinh anh ${stName(si)} · ${CH[Math.floor(si/6)].n}`,foes:hardFoes(si).map(f=>({f,st:foeFull(f,si)}))}}
+const starN=m=>(m&1)+(m>>1&1)+(m>>2&1);
+function grantHard(si,b){const win=b.over&&b.over.win;if(!win)return null;const al=b.units.filter(u=>u.side==='a');
+ const m=1|(al.every(u=>!u.dead)?2:0)|(b.time<=HARD_T?4:0),old=S.hard[si]||0,nw=m&~old;S.hard[si]=old|m;
+ const gem=15*starN(nw),g=stageGold(si)*2,q=stageQi(si)*2;S.gold+=g;S.qi+=q;S.gems+=gem;
+ const herb=herbDrop(si),gear=[];if(Math.random()<.5){const it=rollItem(si+3);addItem(it);gear.push(it)}
+ return{m,nw,g,q,gem,herb,gear}}
 function grantWin(si){const g=stageGold(si),q=stageQi(si),first=si>S.cleared,gem=first?(si%6===5?100:20):(si%6===5?6:2),drops={};
  const n=1+(Math.random()<.35?1:0);for(let i=0;i<n;i++){const a=pickArt(si>=12?.08:.03);drops[a.id]=(drops[a.id]||0)+1}
  if(first&&si%6===5){let a;do a=pickArt(.25);while(a.r<1);drops[a.id]=(drops[a.id]||0)+5}
@@ -774,7 +826,7 @@ function say(u,t){FL.push({u:null,x:u.x,y:u.y-16*u.sc-18,txt:t,col:CLS[u.cls].co
 Object.assign(HOOK,{float,burst,say,tone,shake:v=>{shake=v}});
 function bg(ci){const c=CH[ci];
  for(let i=0;i<8;i++){ctx.fillStyle=mix(c.sky[0],c.sky[1],i/7);ctx.fillRect(0,i*11,W,11)}
- ctx.fillStyle=ci===2?'#e8e0c8':'#fff6d8';ctx.fillRect(250,14,14,14);ctx.fillRect(248,16,18,10);
+ ctx.fillStyle=c.sun||(ci===2||ci===6?'#e8e0c8':'#fff6d8');ctx.fillRect(250,14,14,14);ctx.fillRect(248,16,18,10);
  ctx.fillStyle=c.hill;for(let x=0;x<W;x+=2){const h=26+Math.sin(x*.03+ci)*10+Math.sin(x*.011)*8;ctx.fillRect(x,Math.round(84-h),2,Math.round(h))}
  ctx.fillStyle=c.hill2;for(let x=0;x<W;x+=2){const h=12+Math.sin(x*.05+2+ci)*6+Math.sin(x*.017)*5;ctx.fillRect(x,Math.round(84-h),2,Math.round(h))}
  deco(c.deco);ctx.fillStyle=c.gr;ctx.fillRect(0,84,W,H-84);ctx.fillStyle=c.g2;
@@ -784,6 +836,19 @@ function deco(d){
  if(d==='bamboo'){for(let i=0;i<11;i++){const x=i*31+6+(i%3)*4;if(x>140&&x<180)continue;ctx.fillStyle='#3f7a3a';ctx.fillRect(x,0,3,84);ctx.fillStyle='#7fb86a';for(let y=8+i*3%9;y<84;y+=13)ctx.fillRect(x-1,y,5,1);ctx.fillStyle='#4f9a48';ctx.fillRect(x+3,14+i*5%20,6,2);ctx.fillRect(x-6,30+i*7%25,6,2)}}
  if(d==='fence'){for(let x=0;x<W;x+=6){ctx.fillStyle=x%12?'#6e4a2a':'#5a3a20';ctx.fillRect(x,62,5,22);ctx.fillRect(x+1,60,3,2);ctx.fillRect(x+2,58,1,2)}ctx.fillStyle='#3a2414';ctx.fillRect(0,68,W,2);ctx.fillRect(0,78,W,2);ctx.fillStyle='#c8402e';ctx.fillRect(40,40,8,6);ctx.fillRect(38,40,2,22)}
  if(d==='rocks'){ctx.fillStyle='#120e20';for(let i=0;i<7;i++){const x=i*48+10,h=30+(i*17)%28;for(let s=0;s<h;s+=4){const w=Math.max(2,14-s/3);ctx.fillRect(x-w/2,84-s-4,w,4)}}ctx.fillStyle='#b04aff';for(let i=0;i<4;i++)if(Math.sin(T*2+i)>.2){ctx.fillRect(30+i*80,70,1,1);ctx.fillRect(33+i*80,70,1,1)}}
+ if(d==='reeds'){ctx.fillStyle='#4a90a8';ctx.fillRect(0,66,W,18);ctx.fillStyle='#8ac8d8';for(let i=0;i<24;i++){const x=(i*41+T*8)%W;ctx.fillRect(Math.round(x),68+(i*7)%14,6,1)}
+  ctx.fillStyle='#3a2a1a';ctx.fillRect(60,62,34,4);ctx.fillRect(64,66,26,2);ctx.fillStyle='#d8c8a0';ctx.fillRect(74,46,1,16);ctx.fillRect(75,48,10,10);
+  for(let i=0;i<14;i++){const x=i*23+4;if(x>140&&x<180)continue;ctx.fillStyle='#6a8a3a';ctx.fillRect(x,60+(i%3)*3,1,24);ctx.fillRect(x+3,63,1,21);ctx.fillStyle='#a07a40';ctx.fillRect(x,58+(i%3)*3,1,3)}
+  ctx.fillStyle='#e8a0b0';for(let i=0;i<5;i++)ctx.fillRect(20+i*64,30+(i%2)*6,2,2)}
+ if(d==='dunes'){ctx.fillStyle='#d8a060';for(let x=0;x<W;x+=2){const h=10+Math.sin(x*.04)*6;ctx.fillRect(x,Math.round(84-h),2,Math.round(h))}
+  ctx.fillStyle='#a88050';[[30,28],[46,20],[230,34],[248,24],[300,30]].forEach(([x,h])=>{ctx.fillRect(x,84-h,6,h);ctx.fillRect(x-1,84-h,8,2)});ctx.fillRect(30,52,22,3);
+  ctx.fillStyle='#fff6';for(let i=0;i<6;i++){const y=60+i*4,o=Math.sin(T*3+i)*3;ctx.fillRect(100+o,y,60,1)}}
+ if(d==='palace'){ctx.fillStyle='#8a1a1a';ctx.fillRect(0,58,W,26);ctx.fillStyle='#e0b030';ctx.fillRect(0,54,W,4);ctx.fillStyle='#b08020';for(let x=0;x<W;x+=4)ctx.fillRect(x,57,2,1);
+  ctx.fillStyle='#6a1010';ctx.fillRect(120,44,80,40);ctx.fillStyle='#e0b030';ctx.fillRect(112,38,96,6);ctx.fillRect(126,30,68,6);ctx.fillRect(108,36,4,2);ctx.fillRect(208,36,4,2);
+  ctx.fillStyle='#2a0a0a';ctx.fillRect(148,62,24,22);ctx.fillStyle='#ffd84a';for(let i=0;i<4;i++){const a=.5+.5*Math.sin(T*3+i);ctx.globalAlpha=a;ctx.fillRect(30+i*80,62,4,6);ctx.globalAlpha=1}}
+ if(d==='flames'){ctx.fillStyle='#120408';ctx.fillRect(130,30,60,54);ctx.fillRect(122,26,76,5);ctx.fillRect(140,18,40,8);ctx.fillRect(156,10,8,8);
+  for(let i=0;i<6;i++){const x=i*58+12;if(x>110&&x<200)continue;ctx.fillStyle='#3a1010';ctx.fillRect(x,70,6,14);for(let k=0;k<6;k++){const f=Math.sin(T*9+i*3+k)*.5+.5;ctx.fillStyle=k<2?'#ffe060':k<4?'#ff8a2a':'#d02a1a';ctx.fillRect(x+1+Math.round(Math.sin(T*7+k+i)),68-k*2-Math.round(f*2),4-(k>>1),2)}}
+  ctx.fillStyle='#ff4a4a';for(let i=0;i<12;i++){const x=(i*29+T*6)%W,y=84-((i*17+T*20)%70);ctx.globalAlpha=.6;ctx.fillRect(Math.round(x),Math.round(y),1,1)}ctx.globalAlpha=1}
  if(d==='pine'){for(let i=0;i<9;i++){const x=i*38+12;if(x>140&&x<180)continue;for(let s=0;s<5;s++){const w=4+s*3;ctx.fillStyle='#2f5a4a';ctx.fillRect(x-w/2,52+s*6,w,6);ctx.fillStyle='#f4f8ff';ctx.fillRect(x-w/2,52+s*6,w,2)}ctx.fillStyle='#5a3a2a';ctx.fillRect(x-1,82,3,2)}}}
 function snow(){ctx.fillStyle='#fff';for(let i=0;i<40;i++){const x=(i*53+T*12)%W,y=(i*37+T*(18+i%5*4))%H;ctx.fillRect(Math.round(x),Math.round(y),1,1)}}
 function drawU(u){const sc=u.sc,w=16*sc;let a=1;if(u.dead){a=Math.max(0,1-Math.max(0,u.dt-.35)*1.6);if(a<=0)return}
@@ -918,18 +983,29 @@ function drawDz(dt){const x=mini('dz',160);if(!x)return;if(DZ.on){DZ.a+=DZ.dir*D
 document.addEventListener('pointerdown',e=>{if(e.target.id==='dz'&&DZ.on){e.preventDefault();dzTap()}});
 /* ---- BATTLE UI ---- */
 const bbar=document.getElementById('bbar'),panel=document.getElementById('panel');
-function startBattle(si){const b=newBattle(si,S.team,S.auto);
+function startBattle(si,spec){const b=newBattle(si,S.team,S.auto,spec);
  if(!b){toast('Hãy xếp ít nhất một hiệp khách vào Bố trận.');setTab('team');return}
  B=b;FL=[];PT=[];tone(330,.12);tone(495,.18);
  document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
 function battleEnd(){const si=B.si,o=B.over;let msg;const nc=Object.keys(B.combos||{}).filter(c=>!S.combos[c]);nc.forEach(c=>S.combos[c]=1);if(nc.length)setTimeout(()=>toast('Lĩnh hội hợp kích: '+nc.map(c=>CD[c].n).join(', ')),1200);
+ if(B.kind==='hard'){hardEnd(si,o);return}
  if(o.win){const r=grantWin(si);if(r.first)backupNow(S);
-  msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>${r.gear.length?`<p>Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>${it.set?` (bộ ${GSET[it.set].n})`:''}`).join(', ')}</p>`:''}<p>Dược liệu: ${Object.entries(r.herb).map(([k,c])=>`${HERB[k].n} ×${c}`).join(', ')}</p>`;
+  msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>${r.gear.length?`<p>Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>${it.set?` (bộ ${GSET[it.set].n})`:''}`).join(', ')}</p>`:''}<p>Dược liệu: ${Object.entries(r.herb).map(([k,c])=>`${HERB[k].n} ×${c}`).join(', ')}</p>${r.first&&si%6===5?`<div class="card story"><b>Kết chương ${Math.floor(si/6)+1}</b><p>${STORY[Math.floor(si/6)].after}</p>${Math.floor(si/6)+1<CH.length?`<p class="mut">Mở chương ${Math.floor(si/6)+2}: ${CH[Math.floor(si/6)+1].n} · Mở ải tinh anh chương ${Math.floor(si/6)+1}.</p>`:''}</div>`:''}`;
   tone(523,.1);setTimeout(()=>tone(659,.1),110);setTimeout(()=>tone(784,.25),220)}
  else{msg=`<h2>${o.timeout?'Hết giờ':o.quit?'Rút lui':'Thất bại'}</h2><p>${o.timeout?`Trận đấu kéo dài quá ${BATTLE_LIMIT} giây.`:o.quit?'Đội đã rút khỏi trận.':'Cả đội đã gục ngã.'} Hãy thăng cấp, học chiêu thức mới, đả thông kinh mạch, hoặc xem tab Hiệp khách để biết thuộc tính nào đang thua kém kẻ địch.</p>`;tone(220,.3,'triangle')}
  save();const nx=o.win&&si+1<NST;
  setTimeout(()=>{bbar.style.display='none';panel.style.display='block';
   panel.innerHTML=msg+battleReport(B)+`<div class="row">${nx?`<button class="pri" data-go="${si+1}">Ải tiếp theo · ${stName(si+1)}</button>`:''}<button data-go="${si}">Đánh lại</button><button data-home>Về doanh trại</button></div>`;res()},900)}
+function hardEnd(si,o){const r=grantHard(si,B),al=B.units.filter(u=>u.side==='a'),c=[['Thắng trận',o.win],['Không ai gục',o.win&&al.every(u=>!u.dead)],[`Thắng trong ${HARD_T} giây`,o.win&&B.time<=HARD_T]];
+ const st=S.hard[si]||0,msg=`<h2>${o.win?'Chiến thắng ải tinh anh!':'Chưa vượt được ải tinh anh'}</h2><p>${c.map(([t,v])=>`<span style="color:${v?'#2a7a2a':'#b02a1a'}">${v?'★':'☆'} ${t}</span>`).join(' · ')}</p>
+ <p>Thành tích tốt nhất: <span class="stars">${'★'.repeat(starN(st))}${'☆'.repeat(3-starN(st))}</span></p>${r?`<p>Nhận <b>${fmt(r.g)} vàng</b>, <b>${fmt(r.q)} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> (sao mới)`:''}. Dược liệu: ${Object.entries(r.herb).map(([k,n])=>`${HERB[k].n} ×${n}`).join(', ')}${r.gear.length?`. Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>`).join(', ')}`:''}.</p>`:''}`;
+ if(o.win)tone(523,.1);save();
+ setTimeout(()=>{bbar.style.display='none';panel.style.display='block';panel.innerHTML=msg+battleReport(B)+`<div class="row"><button class="pri" data-hgo="${si}">Đánh lại</button><button data-home>Về doanh trại</button></div>`;res()},900)}
+/* Hội thoại trước trận trùm (lần đầu) */
+let dlg=null;
+function dlgView(){const ci=Math.floor(dlg.si/6),L=STORY[ci].pre,[w,t]=L[dlg.i],bo=CH[ci].boss,hid=S.team.find(Boolean);
+ return`<h2>${CH[ci].n} · ${bo.n}</h2><div class="card dlg ${w}"><img class="pt" alt="" src="${w==='b'?lookPortrait(bo):portrait(hid)}"><div><b>${w==='b'?bo.n:HD[hid].n}</b><p>${t}</p></div></div>
+ <div class="row"><button class="pri" data-dlg>${dlg.i<L.length-1?'Tiếp':'Vào trận'}</button><button data-dlgskip>Bỏ qua</button></div>`}
 function battleReport(b){const r=analyze(b),mx=Math.max(1,...r.units.map(u=>Math.max(u.rec.dmg,u.rec.tak,u.rec.heal)));
  const bar=(v,c)=>`<span class="rb"><i style="width:${Math.round(100*v/mx)}%;background:${c}"></i></span>${fmt(Math.round(v))}`;
  const row=u=>`<tr class="${u.dead?'dd':''}"><td>${esc(u.name)}${u.boss?' 👑':''}</td><td>${bar(u.rec.dmg,'#d0452a')}</td><td>${bar(u.rec.tak,'#5a6a8a')}</td><td>${bar(u.rec.heal,'#3a9a4a')}</td><td>${u.rec.kills}</td><td>${u.rec.atk?pct(u.rec.miss,u.rec.atk)+'%':'—'}</td><td>${u.rec.crit}</td></tr>`;
@@ -962,8 +1038,17 @@ function artLine(a,hid){const s=S.arts[a.id]||{t:0},t=s.t||1;
  if(a.k==='chieu'){const st=hid?full(hid):null,sk=st?skillOf(a.id,t,artMult(a.id,hid),st,st.cls):null;
   return`Tốn <b>${a.mp}</b> nội lực · Mục tiêu: ${TGN[a.tg]} · ${a.ty==='heal'?'Hồi máu':a.ty==='ng'?'Ngoại gia':'Nội gia'}: ${fText(a.f)}${t>1?` (+${12*(t-1)}% theo tầng)`:''}${sk?` = <b>${fmt(sk.pw)}</b> uy lực`:''}${(x=>xText(x)?'<br>Hiệu ứng: '+xText(x):'')(sk?sk.x:t>=5?skillOf(a.id,t,1,{sl:0,ng:0,nc:0,tp:0,db:0},'').x:a.x)}`}
  return fxText(hid?pasFx(a.id,hid):a.fx(t))}
-function mapView(){let h=`<h2>Giang hồ</h2><p class="mut">Chọn một ải để xem kẻ địch. Ải cuối mỗi chương là trận đánh trùm.</p>`+CH.map((c,ci)=>`<h3>Chương ${ci+1} · ${c.n}</h3><div class="stages">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,lock=si>S.cleared+1;
-  return`<button data-st="${si}" ${lock?'disabled':''} class="${si<=S.cleared?'done':si===S.cleared+1?'cur':''} ${si===selSt?'sel':''}">${n===5?'Trùm':`${ci+1}-${n+1}`}</button>`}).join('')}</div>`).join('');
+let selHd=false;
+function mapView(){let h=`<h2>Giang hồ</h2><p class="mut">Chọn một ải để xem kẻ địch. Ải cuối mỗi chương là trận đánh trùm. Hạ trùm sẽ mở ải tinh anh của chương đó.</p>`+CH.map((c,ci)=>{const open=ci*6<=S.cleared+1;
+  return`<h3>Chương ${ci+1} · ${open?c.n:'？？？'}</h3>${open?`<p class="mut story">${STORY[ci].intro}</p>`:''}<div class="stages">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,lock=si>S.cleared+1;
+  return`<button data-st="${si}" ${lock?'disabled':''} class="${si<=S.cleared?'done':si===S.cleared+1?'cur':''} ${si===selSt&&!selHd?'sel':''}">${n===5?'Trùm':`${ci+1}-${n+1}`}</button>`}).join('')}</div>
+  ${hardOpen(ci*6)?`<div class="stages hard">${[0,1,2,3,4,5].map(n=>{const si=ci*6+n,m=S.hard[si]||0;return`<button data-hst="${si}" class="${si===selSt&&selHd?'sel':''}">Tinh anh ${n===5?'Trùm':`${ci+1}-${n+1}`}<small>${'★'.repeat(starN(m))}<span style="opacity:.3">${'★'.repeat(3-starN(m))}</span></small></button>`}).join('')}</div>`:''}`}).join('');
+ if(selHd&&hardOpen(selSt)){const fs=hardFoes(selSt),ff=fs.map(f=>foeFull(f,selSt)),ep=ff.reduce((a,f)=>a+pow(f),0),tp=teamPow(),m=S.hard[selSt]||0;
+  return h+`<div class="card"><h3 style="margin-top:0">Tinh anh ${stName(selSt)} · ${CH[Math.floor(selSt/6)].n}</h3>
+  <p>Kẻ địch: ${fs.map((f,i)=>`${f.boss?'<b>'+f.n+'</b>':f.n} <span class="mut">(${ff[i].sk.map(s=>s.n).join(', ')})</span>`).join(' · ')}</p>
+  <p>Lực chiến địch <b>${fmt(ep)}</b> · Đội của bạn <b style="color:${tp>=ep?'#2a7a2a':'#b02a1a'}">${fmt(tp)}</b></p>
+  <p>Điều kiện sao: ${[['Thắng',1],['Không ai gục',2],[`Thắng trong ${HARD_T} giây`,4]].map(([t,b])=>`<span style="color:${m&b?'#2a7a2a':'#7a6a5a'}">${m&b?'★':'☆'} ${t}</span>`).join(' · ')}</p>
+  <p>Thưởng mỗi lần thắng: ${fmt(stageGold(selSt)*2)} vàng, ${stageQi(selSt)*2} chân khí, dược liệu, 50% rơi trang bị · mỗi sao mới 15 ngọc.</p><button class="pri" data-hgo="${selSt}">Xuất chiến</button></div>`}
  const fs=stageFoes(selSt),ff=fs.map(f=>foeFull(f,selSt)),ep=ff.reduce((a,f)=>a+pow(f),0),tp=teamPow(),av=avgFoe(selSt);
  return h+`<div class="card"><h3 style="margin-top:0">${stName(selSt)} · ${CH[Math.floor(selSt/6)].n}</h3>
  <p>Kẻ địch: ${fs.map((f,i)=>`${f.boss?'<b>'+f.n+'</b>':f.n} <span class="mut">(${ff[i].sk.map(s=>s.n).join(', ')})</span>`).join(' · ')}</p>
@@ -1103,11 +1188,14 @@ let tt;function toast(m){const t=document.getElementById('toast');t.textContent=
 const keepScroll=f=>{const y=window.scrollY;f();window.scrollTo(0,y)};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.closest('#bbar'))return;const d=b.dataset;
  if(d.tab){resetArm=false;impOk=false;impMsg='';restoreArm=-1;expCode='';setTab(d.tab);return}
- if(d.go!==undefined){startBattle(+d.go);return}
+ if(d.go!==undefined){const si=+d.go,ci=Math.floor(si/6);if(si%6===5&&!S.seen[ci]&&S.team.some(Boolean)){dlg={si,i:0};panel.innerHTML=dlgView();scrollTo(0,0);return}startBattle(si);return}
+ if(d.dlg!==undefined||d.dlgskip!==undefined){const L=STORY[Math.floor(dlg.si/6)].pre;if(d.dlg!==undefined&&dlg.i<L.length-1){dlg.i++;panel.innerHTML=dlgView();return}S.seen[Math.floor(dlg.si/6)]=1;save();const si=dlg.si;dlg=null;startBattle(si);return}
+ if(d.hgo!==undefined){const si=+d.hgo;if(hardOpen(si))startBattle(si,hardSpec(si));return}
  if(d.home!==undefined){B=null;render();return}
  keepScroll(()=>{
  if(gearClick(d)){}
- else if(d.st){selSt=+d.st}
+ else if(d.st){selSt=+d.st;selHd=false}
+ else if(d.hst){selSt=+d.hst;selHd=true}
  else if(d.tac){const [id,t]=d.tac.split(':');if(S.owned[id]&&TAC[t]){S.owned[id].tac=t;save()}}
  else if(d.slot!==undefined){const i=+d.slot;if(selSlot===i&&S.team[i]){S.team[i]=null;selSlot=-1;save()}else selSlot=i}
  else if(d.pick){const id=d.pick,cur=S.team.indexOf(id);let tgt=selSlot;

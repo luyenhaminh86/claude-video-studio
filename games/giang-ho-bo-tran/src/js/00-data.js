@@ -198,12 +198,47 @@ const FOES=[
  {n:'Sơn tặc',c:'kiem',sk:['thaito'],h:'#2a1a10',rb:'#7a6040',a:'#3a3030',w:'#9aa0a8',g:'m'},
  {n:'Hắc y quyền',c:'quyen',sk:['thatthuong'],h:'#1a1010',rb:'#3a3040',a:'#802a2a',w:'#802a2a',g:'m'},
  {n:'Nữ thích khách',c:'cham',sk:['ngocphong'],h:'#1a1018',rb:'#5a2a4a',a:'#2a1a2a',w:'#c0c8d0',g:'f'},
- {n:'Độc y',c:'y',sk:['sinhtu'],h:'#3a4a2a',rb:'#4a5a3a',a:'#2a3a20',w:'#6a4a2a',g:'m'}];
+ {n:'Độc y',c:'y',sk:['sinhtu'],h:'#3a4a2a',rb:'#4a5a3a',a:'#2a3a20',w:'#6a4a2a',g:'m'},
+ /* địch mới, chỉ xuất hiện từ chương ch trở đi */
+ {n:'Thủy khấu',c:'kiem',sk:['huyetdaodp'],ch:4,h:'#1a1a10',rb:'#2a5a6a',a:'#c0a040',w:'#b0c0c8',g:'m'},
+ {n:'Lạt ma Tây Vực',c:'quyen',sk:['linhxa'],ch:5,h:'#3a2010',rb:'#c06020',a:'#f0c040',w:'#f0c040',g:'m'},
+ {n:'Cẩm y vệ',c:'kiem',sk:['diettuyet'],ch:6,h:'#101010',rb:'#8a1a3a',a:'#e0c060',w:'#d0d8e0',g:'m'},
+ {n:'Huyết Ma nữ đồ',c:'y',sk:['phieutuyet'],ch:7,h:'#2a0a10',rb:'#5a0a1a',a:'#ff4a4a',w:'#8a2a2a',g:'f'}];
 const CH=[
  {n:'Rừng Trúc',sky:['#8fcfc4','#e2f3e4'],hill:'#5d9a6a',hill2:'#3c7650',gr:'#6b8f3a',g2:'#557a2c',deco:'bamboo',boss:{n:'Hắc Hổ Trại Chủ',c:'quyen',sk:['thatthuong','thaito'],pas:'kimchung',h:'#1a1010',rb:'#d07a20',a:'#1a1010',w:'#1a1010',g:'m'}},
  {n:'Sơn Trại',sky:['#e8956a','#f7dcb0'],hill:'#9a6a4a',hill2:'#6e4a34',gr:'#a3864f',g2:'#8a6e3e',deco:'fence',boss:{n:'Xích Đao Lão Quái',c:'kiem',sk:['tichta','hoason'],pas:'haptinh',h:'#e0e0e0',rb:'#8a1a1a',a:'#2a1a1a',w:'#d0d8e0',g:'m'}},
  {n:'Hắc Phong Cốc',sky:['#2a1f48','#6a4a7a'],hill:'#2e2446',hill2:'#1c1730',gr:'#3e3550',g2:'#30283f',deco:'rocks',boss:{n:'Độc Thủ Tà Nương',c:'cham',sk:['sinhtu','ngocphong'],pas:'ngocnutam',h:'#2a1030',rb:'#6a2a8a',a:'#40d080',w:'#40d080',g:'f'}},
- {n:'Tuyết Sơn',sky:['#a8c4e4','#eef4fb'],hill:'#e8eef6',hill2:'#a8b8cc',gr:'#dfe8f2',g2:'#c4d2e2',deco:'pine',boss:{n:'Băng Phách Ma Tôn',c:'kiem',sk:['hanbang','thaicuckiem'],pas:'dichcan',h:'#e8f4ff',rb:'#2a4a7a',a:'#a8e0ff',w:'#c8f0ff',g:'m'}}];
+ {n:'Tuyết Sơn',sky:['#a8c4e4','#eef4fb'],hill:'#e8eef6',hill2:'#a8b8cc',gr:'#dfe8f2',g2:'#c4d2e2',deco:'pine',boss:{n:'Băng Phách Ma Tôn',c:'kiem',sk:['hanbang','thaicuckiem'],pas:'dichcan',h:'#e8f4ff',rb:'#2a4a7a',a:'#a8e0ff',w:'#c8f0ff',g:'m'}},
+ {n:'Giang Nam Thủy Hương',sky:['#f0b8a0','#fbe8d0'],hill:'#7aa890',hill2:'#4a7a6a',gr:'#7a9a5a',g2:'#5f8048',deco:'reeds',boss:{n:'Thủy Long Bang Chủ',c:'quyen',sk:['hanglong','dacau'],pas:'bacminh',h:'#0a1a20',rb:'#1a5a7a',a:'#e8d080',w:'#e8d080',g:'m'}},
+ {n:'Đại Mạc Tây Vực',sky:['#f0a050','#fbe0a0'],hill:'#e0b070',hill2:'#c89050',gr:'#e8c888',g2:'#d0a868',deco:'dunes',boss:{n:'Sa Mạc Độc Vương',c:'cham',sk:['tamtieu','huthi'],pas:'hoacong',h:'#e0d0b0',rb:'#6a4a1a',a:'#90c050',w:'#c0e080',g:'m'}},
+ {n:'Hoàng Thành Đại Nội',sky:['#2a3060','#8a7aa0'],hill:'#4a3a5a',hill2:'#2a2040',gr:'#8a8078',g2:'#706860',deco:'palace',boss:{n:'Huyết Y Đốc Chủ',c:'kiem',sk:['tichta','luongnghikiem'],pas:'thanhanh',h:'#e8e0e8',rb:'#a01a2a',a:'#f0c840',w:'#f0f0ff',g:'m'}},
+ {n:'Huyết Nguyệt Đỉnh',sky:['#200810','#6a1a20'],hill:'#3a1018',hill2:'#24080e',gr:'#4a3030',g2:'#3a2424',deco:'flames',sun:'#ff5a4a',boss:{n:'Huyết Ma Giáo Chủ',c:'quyen',sk:['lucduong','amnhien','hanglong'],pas:'cuuamkinh',h:'#f0f0f0',rb:'#3a0a10',a:'#ff3a3a',w:'#ff8a8a',g:'m'}}];
+/* Cốt truyện: lời mở chương, hội thoại trước trận trùm (b = trùm, a = đội), lời kết sau khi hạ trùm */
+const STORY=[
+ {intro:'Làng nhỏ bên rừng trúc bị sơn tặc cướp sạch lương thực. Vài người trẻ không quen biết nhau quyết định đứng ra.',
+  pre:[['b','Bọn nhãi ranh! Có biết ai chống lưng cho Hắc Hổ trại không?'],['a','Là ai cũng vậy. Trả lại lương thực cho dân làng.'],['b','Đợi Huyết Ma Lệnh xuất thế, các ngươi sẽ biết thế nào là hối hận!']],
+  after:'Trên người trại chủ có một mảnh lệnh bài đỏ như máu, khắc nửa chữ "Huyết". Đội hiệp khách quyết định lần theo nó.'},
+ {intro:'Mảnh lệnh bài dẫn đường đến sơn trại của Xích Đao Lão Quái — kẻ một mình chém chết mười hai tiêu sư.',
+  pre:[['b','Mảnh lệnh bài đó là của lão phu! Giao ra, lão phu cho chết toàn thây.'],['a','Lệnh bài này là gì mà tà phái các ngươi tranh nhau như chó tranh xương?'],['b','Hỏi người chết đi!']],
+  after:'Trước khi gục, Lão Quái buột miệng: "Chủ nhân ở Hắc Phong Cốc sẽ không tha cho các ngươi…" Mảnh lệnh bài thứ hai khớp với mảnh đầu.'},
+ {intro:'Hắc Phong Cốc quanh năm mù độc. Người vào cốc ít ai trở ra.',
+  pre:[['b','Mấy đứa trẻ đẹp đẽ thế này, làm phân bón cho vườn độc thảo của ta thì tiếc quá.'],['a','Chúng tôi chỉ muốn biết Huyết Ma Lệnh là gì.'],['b','Biết rồi thì càng không được sống.']],
+  after:'Tà Nương để lại lá thư: lệnh bài có bốn mảnh, mảnh cuối nằm trong tay Băng Phách Ma Tôn trên Tuyết Sơn.'},
+ {intro:'Gió tuyết như dao. Trên đỉnh núi có kẻ luyện hàn công bằng máu người.',
+  pre:[['b','Ba mảnh lệnh bài tự tìm đến tận cửa. Thiên ý!'],['a','Ghép đủ bốn mảnh thì sao?'],['b','Thì người cầm lệnh hiệu triệu được toàn bộ tà phái thiên hạ.']],
+  after:'Bốn mảnh ghép lại hiện ra một tấm bản đồ: Huyết Ma giáo đang tụ tập thủy khấu ở Giang Nam.'},
+ {intro:'Sông nước Giang Nam hiền hòa, nhưng thuyền buôn mất tích ngày một nhiều.',
+  pre:[['b','Lệnh bài trong tay các ngươi vốn là của giáo ta. Nộp lại, ta tha cho đi đường thủy.'],['a','Các ngươi cướp thuyền dân để làm gì?'],['b','Để chở binh khí qua sa mạc. Biết đến đây là đủ rồi!']],
+  after:'Sổ sách của Thủy Long bang cho thấy binh khí được chở về Tây Vực, giao cho Sa Mạc Độc Vương.'},
+ {intro:'Nắng sa mạc thiêu cháy cả đá. Giữa biển cát là một thành cổ đổ nát.',
+  pre:[['b','Đi ngàn dặm qua sa mạc chỉ để chết dưới tay ta? Đáng thương.'],['a','Ai đứng sau Huyết Ma giáo?'],['b','Người mà cả hoàng đế cũng phải nể mặt.']],
+  after:'Độc Vương khai ra: Huyết Ma giáo đã mua chuộc Huyết Y Đốc Chủ trong hoàng cung để mượn danh triều đình.'},
+ {intro:'Đêm kinh thành, tường đỏ ngói vàng im lìm. Lính tuần qua lại như bóng ma.',
+  pre:[['b','Võ lâm thảo dã cũng dám tự tiện vào Đại Nội?'],['a','Ông dùng ấn triều đình che chở cho tà giáo.'],['b','Triều đình là ta. Giang hồ cũng sắp là ta.']],
+  after:'Trong thư phòng của Đốc chủ có mật thư: Huyết Ma Giáo Chủ đang bế quan trên Huyết Nguyệt Đỉnh, sắp luyện thành Huyết Ma Công.'},
+ {intro:'Trăng đỏ treo trên đỉnh núi. Trận chiến cuối cùng.',
+  pre:[['b','Các ngươi đã phá hỏng kế hoạch hai mươi năm của bản tọa.'],['a','Một đám người không quen biết, đi cùng nhau từ một làng nhỏ ven rừng trúc… để đến đây.'],['b','Vậy thì chết cùng nhau đi!']],
+  after:'Huyết Ma giáo tan rã. Đội hiệp khách không màng danh lợi, lặng lẽ trở về. Giang hồ từ đó lưu truyền tên họ. (Ải tinh anh vẫn chờ bạn.)'}];
 const NST=CH.length*6;
 /* Kiểu nhịp đả tọa, mở khi lĩnh ngộ nội công của các phái tương ứng */
 const DZSTY={deu:{n:'Đều đặn',ph:null,mul:1,d:'Chấm chạy đều, cung vàng đứng yên.'},
