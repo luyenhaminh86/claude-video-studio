@@ -5,7 +5,9 @@ function tone(f,d=.08,type='square',v=.035){if(!S.snd)return;try{AC=AC||new(wind
 
 /* ---- MAIN CANVAS ---- */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-function fit(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(320,Math.round(r.width*d));cv.height=Math.round(cv.width*9/16);const k=cv.width/W;ctx.setTransform(k,0,0,k,0,0);ctx.imageSmoothingEnabled=false}
+/* TXS: phóng to chữ trên canvas khi màn hình hẹp (điện thoại) để vẫn đọc được số sát thương, tên chiêu. */
+let TXS=1;
+function fit(){const r=cv.getBoundingClientRect();TXS=clamp(560/Math.max(1,r.width),1,1.55);const d=window.devicePixelRatio||1;cv.width=Math.max(320,Math.round(r.width*d));cv.height=Math.round(cv.width*9/16);const k=cv.width/W;ctx.setTransform(k,0,0,k,0,0);ctx.imageSmoothingEnabled=false}
 const fitObs=new ResizeObserver(fit);fitObs.observe(cv);
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
@@ -47,7 +49,7 @@ function camp(){const x=184,y=150;ctx.fillStyle='#5a3a20';ctx.fillRect(x-8,y,16,
  ctx.fillStyle='#c8402e';for(let s=0;s<30;s+=3){const w=2+s*1.4;ctx.fillRect(Math.round(272-w/2),88+s,Math.round(w),3)}ctx.fillStyle='#2a1a14';ctx.fillRect(268,108,8,10);
  ctx.fillStyle='#6e4a2a';ctx.fillRect(214,112,2,12);ctx.fillStyle='#e8d6a8';ctx.fillRect(206,106,18,7);ctx.fillStyle='#3a2414';ctx.fillRect(208,108,14,1);ctx.fillRect(208,110,10,1)}
 function campUnits(){CAMP=S.team.map((id,slot)=>id?unit('a',slot,full(id),HD[id],false,HD[id].n,HD[id].c,false,id):null).filter(Boolean)}
-function text(s,x,y,size,col,al='center'){ctx.font=`bold ${size}px system-ui,sans-serif`;ctx.textAlign=al;ctx.lineWidth=Math.max(2,size/4);ctx.lineJoin='round';ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
+function text(s,x,y,size,col,al='center'){size=Math.round(size*TXS);ctx.font=`bold ${size}px system-ui,sans-serif`;ctx.textAlign=al;ctx.lineWidth=Math.max(2,size/4);ctx.lineJoin='round';ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
 function draw(){ctx.save();if(shake>0)ctx.translate(Math.round((Math.random()-.5)*shake*4),0);
  const ci=B?Math.floor(B.si/6):Math.min(CH.length-1,Math.floor(Math.max(0,S.cleared+1)/6));bg(ci);if(!B)camp();
  (B?B.units:CAMP).slice().sort((a,b)=>a.y-b.y).forEach(drawU);
@@ -56,7 +58,7 @@ function draw(){ctx.save();if(shake>0)ctx.translate(Math.round((Math.random()-.5
  PT.forEach(p=>{ctx.fillStyle=p.col;ctx.fillRect(Math.round(p.x),Math.round(p.y),2,2)});
  FL.forEach(f=>{ctx.globalAlpha=Math.max(0,Math.min(1,2-f.t*2));text(f.txt,f.x,Math.round(f.y-f.t*18),f.big?10:8,f.col);ctx.globalAlpha=1});
  if(ci===3)snow();ctx.restore();
- if(B){text(`${stName(B.si)} · ${CH[ci].n}`,6,12,8,'#fff6d8','left');text(`${Math.max(0,Math.ceil(BATTLE_LIMIT-B.time))}s`,W-6,12,8,'#fff6d8','right');
-  if(B.over){ctx.fillStyle='#000a';ctx.fillRect(0,56,W,40);text(B.over.win?'CHIẾN THẮNG':'THẤT BẠI',W/2,84,22,B.over.win?'#ffd84a':'#ff7a6a')}}
- else{text('Doanh trại',6,12,8,'#fff6d8','left');text(`Lực chiến ${fmt(teamPow())}`,W-6,12,8,'#ffd84a','right')}}
+ if(B){const hy=Math.round(4+8*TXS);text(`${stName(B.si)} · ${CH[ci].n}`,6,hy,8,'#fff6d8','left');text(`${Math.max(0,Math.ceil(BATTLE_LIMIT-B.time))}s`,W-6,hy,8,'#fff6d8','right');
+  if(B.over){ctx.fillStyle='#000a';ctx.fillRect(0,56,W,40);text(B.over.win?'CHIẾN THẮNG':'THẤT BẠI',W/2,84,22/TXS*Math.min(TXS,1.2),B.over.win?'#ffd84a':'#ff7a6a')}}
+ else{const hy=Math.round(4+8*TXS);text('Doanh trại',6,hy,8,'#fff6d8','left');text(`Lực chiến ${fmt(teamPow())}`,W-6,hy,8,'#ffd84a','right')}}
 

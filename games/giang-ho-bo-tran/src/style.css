@@ -84,3 +84,14 @@ table.rep td{font-variant-numeric:tabular-nums}table.rep tr.dd td:first-child{op
 .log{max-height:260px;overflow:auto;background:#1c1a26;color:#e8e0d0;font:13px/1.45 ui-monospace,monospace;padding:8px;border:3px solid #000}
 .lg span{color:#8a8498}.lg.a{color:#bfe3ff}.lg.e{color:#ffc4b0}
 @media(max-width:520px){.rb{display:none}table.rep{font-size:13px}}
+
+/* Điện thoại dọc: màn hình game dính trên cùng, thanh tab cố định dưới đáy cho ngón cái */
+@media(max-width:600px) and (orientation:portrait){
+ .wrap{padding:6px 8px calc(84px + env(safe-area-inset-bottom))}
+ header{margin-bottom:6px;gap:4px 10px}h1{font-size:20px}.chip{font-size:13px;padding:2px 7px}
+ .screen{position:sticky;top:0;z-index:5;margin:0 0 10px;box-shadow:0 0 0 3px #4a3d5e,0 0 0 5px #000,0 6px 10px #000a}
+ nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#15111e;border-top:3px solid #000;overflow:visible}
+ nav#tabs button{flex:1 1 0;min-height:54px;padding:4px 2px;font-size:12.5px;line-height:1.15;white-space:normal;box-shadow:inset -2px -2px 0 #0004,inset 2px 2px 0 #fff3}
+ #bbar .sk{min-height:52px;flex:1 1 0}#bbar button{min-height:48px}#bbar .row:last-child{flex-wrap:nowrap;gap:6px}#bbar .row:last-child button{flex:1 1 0;padding:4px 6px;font-size:14px;line-height:1.2}
+ .panel{box-shadow:4px 4px 0 #000}
+}

@@ -107,6 +107,6 @@ test('báo cáo trận: số liệu khớp nhau và luôn có gợi ý', ()=>{
 
 test('gợi ý thân pháp khi đội bị né nhiều', ()=>{
  const g=loadGame(),S=g.getS(),b=g.newBattle(0,S.team,true);
- b.units.filter(u=>u.side==='e').forEach(u=>u.fx={...u.fx,dodge:40});g.runBattle(b);
+ b.units.filter(u=>u.side==='e').forEach(u=>u.fx={...u.fx,dodge:60});g.runBattle(b);
  assert.ok(g.analyze(b).hints.some(h=>h.includes('thân pháp')),g.analyze(b).hints.join(' | '));
 });

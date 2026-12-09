@@ -33,10 +33,10 @@ Tiến trình đang lưu riêng trong từng trình duyệt, đổi máy là m�
 
 Cách lấy APK: xem [android-app/README.md](android-app/README.md). GitHub Actions tự build sau mỗi lần đẩy code. Còn chờ bạn cài thử trên điện thoại thật.
 
-### 4. Giao diện điện thoại — M
-- [ ] Bố cục riêng cho màn hình dọc: màn trận đấu cố định ở trên, bảng điều khiển cuộn ở dưới
-- [ ] Thanh tab chuyển xuống đáy màn hình, nút to dễ bấm bằng ngón cái
-- [ ] Chữ trên màn trận đấu (sát thương, tên chiêu) to hơn trên màn nhỏ
+### 4. Giao diện điện thoại — M ✅ xong 09/12/2026
+- [x] Bố cục riêng cho màn hình dọc: màn trận đấu cố định ở trên, bảng điều khiển cuộn ở dưới
+- [x] Thanh tab chuyển xuống đáy màn hình, nút to dễ bấm bằng ngón cái
+- [x] Chữ trên màn trận đấu (sát thương, tên chiêu) to hơn trên màn nhỏ
 
 **Xong khi:** chơi thoải mái bằng một tay trên màn hình 6 inch.
 
