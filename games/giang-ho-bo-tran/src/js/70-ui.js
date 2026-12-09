@@ -5,7 +5,7 @@ function startBattle(si){const b=newBattle(si,S.team,S.auto);
  B=b;FL=[];PT=[];tone(330,.12);tone(495,.18);
  document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
 function battleEnd(){const si=B.si,o=B.over;let msg;
- if(o.win){const r=grantWin(si);
+ if(o.win){const r=grantWin(si);if(r.first)backupNow(S);
   msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>`;
   tone(523,.1);setTimeout(()=>tone(659,.1),110);setTimeout(()=>tone(784,.25),220)}
  else{msg=`<h2>${o.timeout?'Hết giờ':o.quit?'Rút lui':'Thất bại'}</h2><p>${o.timeout?`Trận đấu kéo dài quá ${BATTLE_LIMIT} giây.`:o.quit?'Đội đã rút khỏi trận.':'Cả đội đã gục ngã.'} Hãy thăng cấp, học chiêu thức mới, đả thông kinh mạch, hoặc xem tab Hiệp khách để biết thuộc tính nào đang thua kém kẻ địch.</p>`;tone(220,.3,'triangle')}
@@ -23,6 +23,8 @@ bbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!B)r
  else if(b.dataset.sk){const u=B.units.filter(v=>v.side==='a')[+b.dataset.sk];if(u&&!u.dead&&u.sk.some(s=>u.mp>=s.mp)){u.q=true;u.atb=Math.max(u.atb,100)}}});
 /* ---- UI ---- */
 const TABS=[['map','Giang hồ'],['team','Bố trận'],['heroes','Hiệp khách'],['arts','Võ công'],['train','Tu luyện'],['gacha','Chiêu mộ']];
+let expCode='',impText='',impMsg='',impOk=false,restoreArm=-1;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 let tab='map',selSt=Math.min(NST-1,S.cleared+1),selSlot=-1,selHero=Object.keys(S.owned)[0],eqPick=null,pulls=[],resetArm=false,artF='chieu';
 function res(){document.getElementById('res').innerHTML=`<span class="chip">Vàng <b>${fmt(S.gold)}</b></span><span class="chip">Ngọc <b>${fmt(S.gems)}</b></span><span class="chip">Chân khí <b>${fmt(S.qi)}</b></span>`}
 function setTab(t){tab=t;eqPick=null;render()}
@@ -107,7 +109,15 @@ function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleR
  <div class="row">${DZ.on?'<button class="pri" data-dztap>Vận khí!</button>':`<button class="pri" data-dz ${n<1?'disabled':''}>Đả tọa</button>`}</div></div></div>
  <h3>Bế quan</h3><p>Khi bạn rời game, đội vẫn tích lũy: <b>${fmt(ir.g)} vàng</b> và <b>${fmt(ir.q)} chân khí</b> mỗi giờ, tối đa 8 giờ.</p>
  <button class="gold" data-idle ${ia.g<1?'disabled':''}>Thu hoạch ${fmt(ia.g)} vàng, ${fmt(ia.q)} chân khí</button>
- <h3>Cài đặt</h3><div class="row"><button data-snd>Âm thanh: ${S.snd?'Bật':'Tắt'}</button><button data-reset>${resetArm?'Chạm lần nữa để xóa hết':'Chơi lại từ đầu'}</button></div>`}
+ <h3>Cài đặt</h3><div class="row"><button data-snd>Âm thanh: ${S.snd?'Bật':'Tắt'}</button><button data-reset>${resetArm?'Chạm lần nữa để xóa hết':'Chơi lại từ đầu'}</button></div>
+ <h3>Sao lưu tiến trình</h3><p class="mut">Tiến trình chỉ nằm trong trình duyệt này. Xuất mã lưu để chuyển sang máy khác (ví dụ từ máy tính sang điện thoại), hoặc cất đi phòng khi mất dữ liệu.</p>
+ <div class="row"><button class="gold" data-exp>Xuất mã lưu</button>${expCode?'<button data-copy>Sao chép mã</button>':''}</div>
+ ${expCode?`<textarea id="expc" readonly rows="3" aria-label="Mã lưu">${expCode}</textarea><p class="mut">${expCode.length.toLocaleString('vi-VN')} ký tự. Dán mã này vào ô "Nhập mã lưu" trên máy kia.</p>`:''}
+ <label for="imp" style="display:block;font-weight:700;margin-top:12px">Nhập mã lưu</label><textarea id="imp" rows="3" placeholder="Dán mã bắt đầu bằng GHBT3. vào đây">${esc(impText)}</textarea>
+ ${impMsg?`<p style="color:${impOk?'#2a7a2a':'#b02a1a'}">${impMsg}</p>`:''}
+ <div class="row"><button class="pri" data-imp>${impOk?'Chạm lần nữa để thay tiến trình hiện tại':'Kiểm tra và nhập'}</button></div>
+ <h3>Bản dự phòng tự động</h3><p class="mut">Mỗi lần mở game và mỗi lần qua ải mới, game tự giữ lại 3 bản gần nhất trong trình duyệt này.</p>
+ ${backups().map((b,i)=>`<div class="vslot"><span class="t">${new Date(b.t).toLocaleString('vi-VN')}</span><p>${b.cl>=0?'Đã qua '+stName(b.cl):'Chưa qua ải nào'} · cấp cao nhất ${b.lv}</p><button data-restore="${i}">${restoreArm===i?'Chạm lần nữa để khôi phục':'Khôi phục'}</button></div>`).join('')||'<p class="mut">Chưa có bản dự phòng.</p>'}`}
 function gachaView(){return`<h2>Chiêu mộ</h2><p>Mời hiệp khách gia nhập đội. Tỉ lệ: Lam 70%, Tím 25%, Vàng 5%. Hiệp khách trùng đổi thành <b>10 mảnh hồn</b> để đột phá sao (mỗi sao +1 tư chất, cần cho đột phá cảnh giới).</p>
  <div class="row"><button class="pri" data-pull="1" ${S.gems<100?'disabled':''}>Chiêu mộ 1 lần · 100 ngọc</button><button class="gold" data-pull="10" ${S.gems<900?'disabled':''}>Chiêu mộ 10 lần · 900 ngọc</button></div>
  <p class="mut">Ngọc có được khi vượt ải lần đầu (20 ngọc, trùm 100 ngọc).</p>
@@ -123,7 +133,7 @@ function pull(n){const cost=n===10?900:100;if(S.gems<cost)return;S.gems-=cost;pu
 let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2400)}
 const keepScroll=f=>{const y=window.scrollY;f();window.scrollTo(0,y)};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.closest('#bbar'))return;const d=b.dataset;
- if(d.tab){resetArm=false;setTab(d.tab);return}
+ if(d.tab){resetArm=false;impOk=false;impMsg='';restoreArm=-1;expCode='';setTab(d.tab);return}
  if(d.go!==undefined){startBattle(+d.go);return}
  if(d.home!==undefined){B=null;render();return}
  keepScroll(()=>{
@@ -150,7 +160,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.pull){pull(+d.pull);return}
  else if(d.idle!==undefined){const a=idleAmt();S.gold+=a.g;S.qi+=a.q;S.idle=Date.now();toast(`Thu hoạch ${fmt(a.g)} vàng, ${fmt(a.q)} chân khí`);save()}
  else if(d.snd!==undefined){S.snd=!S.snd;save()}
+ else if(d.exp!==undefined){expCode=exportCode(S)}
+ else if(d.copy!==undefined){const t=document.getElementById('expc');try{navigator.clipboard.writeText(expCode).then(()=>toast('Đã sao chép mã lưu'),()=>{t.select();toast('Hãy giữ vào ô mã và chọn Sao chép')})}catch(e){t.select();toast('Hãy giữ vào ô mã và chọn Sao chép')}return}
+ else if(d.imp!==undefined){const r=importCode(impText);if(!r.ok){impOk=false;impMsg=r.err}
+  else if(!impOk){impOk=true;const s2=r.state;impMsg=`Mã hợp lệ: ${Object.keys(s2.owned).length} hiệp khách, đã qua ${s2.cleared>=0?stName(s2.cleared):'chưa qua ải nào'}, ${fmt(s2.gold)} vàng. Tiến trình hiện tại sẽ được giữ trong bản dự phòng.`}
+  else{backupNow(S);S=r.state;save();backupNow(S);impOk=false;impMsg='';impText='';selHero=Object.keys(S.owned)[0];selSt=Math.min(NST-1,S.cleared+1);toast('Đã nhập tiến trình')}}
+ else if(d.restore!==undefined){const i=+d.restore;if(restoreArm!==i)restoreArm=i;else{const b=backups()[i],r=b&&importCode(b.code);restoreArm=-1;if(r&&r.ok){backupNow(S);S=r.state;save();selHero=Object.keys(S.owned)[0];selSt=Math.min(NST-1,S.cleared+1);toast('Đã khôi phục bản dự phòng')}else toast('Bản dự phòng bị lỗi')}}
  else if(d.reset!==undefined){if(resetArm){S=fresh();save();resetArm=false;selSt=0;pulls=[];selHero='tieuho';toast('Đã bắt đầu lại từ đầu.')}else{resetArm=true}}
  render()})});
-setInterval(()=>{if(!B&&tab==='train'&&!DZ.on)keepScroll(render)},20000);
+setInterval(()=>{const a=document.activeElement;if(!B&&tab==='train'&&!DZ.on&&!(a&&a.tagName==='TEXTAREA'))keepScroll(render)},20000);
+document.addEventListener('input',e=>{if(e.target.id==='imp'){impText=e.target.value;if(impOk||impMsg){impOk=false;impMsg=''}}});
 

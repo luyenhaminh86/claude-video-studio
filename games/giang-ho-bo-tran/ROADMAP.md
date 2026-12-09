@@ -16,11 +16,11 @@ Toàn bộ game hiện nằm trong một file `index.html` khoảng 500 dòng, c
 
 **Xong khi:** game chạy y hệt bản hiện tại và lệnh build ra được một file HTML.
 
-### 2. Sao lưu và chuyển tiến trình — S
+### 2. Sao lưu và chuyển tiến trình — S — ✅ xong 09/12/2026
 Tiến trình đang lưu riêng trong từng trình duyệt, đổi máy là mất.
-- [ ] Nút "Xuất mã lưu": tạo một chuỗi để chép hoặc gửi đi
-- [ ] Nút "Nhập mã lưu": dán chuỗi vào để khôi phục, có kiểm tra mã hỏng
-- [ ] Tự sao lưu dự phòng 3 bản gần nhất
+- [x] Nút "Xuất mã lưu": tạo một chuỗi để chép hoặc gửi đi
+- [x] Nút "Nhập mã lưu": dán chuỗi vào để khôi phục, có kiểm tra mã hỏng
+- [x] Tự sao lưu dự phòng 3 bản gần nhất
 
 **Xong khi:** chép tiến trình từ máy tính sang điện thoại được.
 

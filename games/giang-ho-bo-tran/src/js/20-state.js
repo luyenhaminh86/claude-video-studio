@@ -13,7 +13,30 @@ function migrate(d,ver){const s=fresh();['gold','gems','qi','mer','mfail','clear
  return s}
 function load(){try{let d=JSON.parse(localStorage.getItem(KEY));if(d)return Object.assign(fresh(),d);
  d=JSON.parse(localStorage.getItem('ghbt-save-v2'));if(d)return migrate(d,2);d=JSON.parse(localStorage.getItem('ghbt-save-v1'));if(d)return migrate(d,1)}catch(e){}return fresh()}
-let S=load();
+/* ---- MÃ LƯU & SAO LƯU ---- */
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)};
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s)));
+function exportCode(s){const j=JSON.stringify(s);return'GHBT3.'+b64e(j)+'.'+fnv(j)}
+/* Trả về {ok:true,state} hoặc {ok:false,err}. Chấp nhận mã có khoảng trắng hay xuống dòng do sao chép. */
+function importCode(code){code=String(code||'').replace(/\s+/g,'');const m=/^GHBT3\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/.exec(code);
+ if(!m)return{ok:false,err:'Mã không đúng định dạng. Mã lưu bắt đầu bằng GHBT3.'};
+ let j;try{j=b64d(m[1])}catch(e){return{ok:false,err:'Mã bị hỏng, không giải được.'}}
+ if(fnv(j)!==m[2])return{ok:false,err:'Mã bị thiếu hoặc sai ký tự (sai mã kiểm tra). Hãy sao chép lại toàn bộ.'};
+ let d;try{d=JSON.parse(j)}catch(e){return{ok:false,err:'Nội dung mã không đọc được.'}}
+ return sanitize(d)}
+function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team))return{ok:false,err:'Mã không chứa tiến trình hợp lệ.'};
+ const s=Object.assign(fresh(),d);for(const k of['gold','gems','qi','mer','mfail','cleared'])if(typeof s[k]!=='number'||!isFinite(s[k]))return{ok:false,err:'Dữ liệu tài nguyên bị lỗi.'};
+ s.owned={};for(const id in d.owned)if(HD[id])s.owned[id]={...newHero(),...d.owned[id],eq:{...newHero().eq,...(d.owned[id].eq||{})}};
+ if(!Object.keys(s.owned).length)return{ok:false,err:'Mã không có hiệp khách nào.'};
+ s.arts={};for(const a in d.arts||{})if(AD[a])s.arts[a]=d.arts[a];
+ for(const id in s.owned)for(const k in s.owned[id].eq){const a=s.owned[id].eq[k];if(a&&!AD[a])s.owned[id].eq[k]=null}
+ s.team=Array.from({length:6},(_,i)=>s.owned[d.team[i]]?d.team[i]:null);s.shop=null;
+ return{ok:true,state:s}}
+const BK='ghbt-backups';
+function backups(){try{const b=JSON.parse(localStorage.getItem(BK));return Array.isArray(b)?b:[]}catch(e){return[]}}
+/* Lưu một bản dự phòng nếu khác bản gần nhất; giữ 3 bản mới nhất. */
+function backupNow(s){try{const code=exportCode(s),b=backups();if(b[0]&&b[0].code===code)return;b.unshift({t:Date.now(),code,cl:s.cleared,lv:Object.values(s.owned).reduce((a,o)=>Math.max(a,o.lv),0)});localStorage.setItem(BK,JSON.stringify(b.slice(0,3)))}catch(e){}}
+let S=load();backupNow(S);
 const setS=s=>{S=s};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const fmt=n=>Math.floor(n).toLocaleString('vi-VN');
