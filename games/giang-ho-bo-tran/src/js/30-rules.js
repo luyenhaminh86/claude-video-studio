@@ -80,8 +80,8 @@ function rawFoes(si,p){const r=rng(si+3),boss=si%6===5,front=[0,1,2],back=[3,4,5
  if(!boss&&out.every(f=>f.slot>=3)){const mel=FP.filter(f=>f.c!=='cham'&&f.c!=='y');out[0]={...mel[Math.floor(r()*mel.length)],slot:0,p}}
  return out}
 /* Lực chiến mục tiêu của ải: mỗi ải nhân thêm hệ số tăng trưởng của chương, ải trùm mạnh hơn ải thường. Chỉnh độ khó ở đây. */
-const STAGE_E0=900,STAGE_G=[1.19,1.18,1.14,1.10,1.08,1.07,1.06,1.06],BOSS_E=1.08;
-const stageTarget=si=>{if(si===0)return 400;/* ải nhập môn: đội mới lập, chưa bồi dưỡng vẫn thắng */let e=STAGE_E0;for(let i=0;i<si;i++)e*=STAGE_G[Math.floor(i/6)];return e*(si%6===5?BOSS_E:1)};
+const STAGE_E0=900,STAGE_G=[1.19,1.18,1.14,1.10,1.075,1.06,1.04,1.045],BOSS_E=[1.08,1.08,1.08,1.08,1.08,1.08,1.02,1.03];
+const stageTarget=si=>{if(si===0)return 400;/* ải nhập môn: đội mới lập, chưa bồi dưỡng vẫn thắng */let e=STAGE_E0;for(let i=0;i<si;i++)e*=STAGE_G[Math.floor(i/6)];return e*(si%6===5?BOSS_E[Math.floor(si/6)]:1)};
 /* Đội hình địch ngẫu nhiên theo ải, rồi co giãn để tổng lực chiến khớp đường cong mục tiêu. */
 const FOE_CACHE={};
 function stageFoes(si){if(!FOE_CACHE[si]){let p=1;for(let i=0;i<3;i++){const t=rawFoes(si,p).reduce((a,f)=>a+pow(foeFull(f,si)),0);p*=Math.pow(stageTarget(si)/t,1/1.3)}FOE_CACHE[si]=rawFoes(si,p)}
