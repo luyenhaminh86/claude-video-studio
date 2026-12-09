@@ -273,3 +273,28 @@ test('kỳ ngộ: ≥20 sự kiện, lựa chọn có hậu quả, danh vọng c
  assert.ok(g.resolveEvent(toll,0,3).fight>0);const b=g.newBattle(3,S.team,true,g.ambushSpec(3,1));assert.equal(b.kind,'ambush');
  const r=g.importCode(g.exportCode(S));assert.equal(r.state.rep,-40);
 });
+
+test('luận kiếm: 100 hạng tăng dần, thắng thì lên hạng, phòng thủ, thưởng ngày', ()=>{
+ const g=loadGame(),S=g.getS();assert.equal(S.act.rank,101);
+ assert.ok(g.arenaTarget(1)>g.arenaTarget(50)&&g.arenaTarget(50)>g.arenaTarget(100));
+ const p=r=>g.arenaFoes(r).reduce((a,f)=>a+g.pow(g.foeFull(f,0)),0);assert.ok(g.arenaFoes(100).length>=2&&g.arenaFoes(1).length===5);
+ assert.deepEqual([...g.arenaTargets()],[96,97,98,99,100]);assert.equal(g.arenaResult(98,true),98);assert.deepEqual([...g.arenaTargets()],[93,94,95,96,97]);
+ assert.equal(g.arenaResult(93,false),98,'thua không đổi hạng');
+ const gem=S.gems;assert.ok(g.rankClaim()>0);assert.ok(S.gems>gem);assert.equal(g.rankClaim(),0,'mỗi ngày một lần');
+ S.act.def=['tieuho',null,null,null,null,null];const log=g.defenseSim();assert.ok(log.length>=1);assert.ok(S.act.rank>=98);
+ const b=g.newBattle(0,S.team,true,g.arenaSpec(97));assert.equal(b.kind,'arena');assert.ok(b.units.filter(u=>u.side==='e').length>=2);
+ for(let i=0;i<5;i++)assert.ok(g.useChg('arena'));assert.equal(g.useChg('arena'),false,'hết lượt');
+});
+
+test('phó bản ngày, boss thế giới, nhiệm vụ ngày, điểm danh, thành tựu', ()=>{
+ const g=loadGame(),S=g.getS();S.cleared=11;
+ const D=g.dunToday();const before={g:S.gold,q:S.qi,m:S.mat};const r=g.dunReward(2);assert.ok(Object.keys(r).length>0,D.n);
+ assert.equal(g.dunSpec(2).kind,'dungeon');for(let i=0;i<3;i++)assert.ok(g.useChg('dun'));assert.equal(g.useChg('dun'),false);
+ const ws=g.wbSpec();assert.equal(ws.limit,45);assert.ok(ws.foes[0].st.sl>1e4);
+ g.wbRecord(ws.foes[0].st.sl*.09);assert.ok(g.wbPct()>8.9);assert.ok(g.wbClaim(2));assert.equal(g.wbClaim(2),null);assert.equal(g.wbClaim(3),null,'chưa tới mốc');
+ g.qInc('win',3);g.qInc('dz',2);g.qInc('art');g.qInc('mer',3);g.qInc('arena',2);for(let i=0;i<5;i++)assert.ok(g.dqClaim(i),'nhiệm vụ '+i);assert.ok(g.dqClaim(5),'thưởng đủ 5');
+ const c=g.checkIn();assert.equal(c.day,1);assert.equal(g.checkIn(),null,'mỗi ngày một lần');S.act.ci.last='x';assert.equal(g.checkIn().day,2);
+ S.cleared=5;const nw=g.achCheck();assert.ok(nw.some(a=>a.id==='c1'));assert.equal(g.achCheck().length,0);
+ S.act.day='';assert.ok(g.actTick());assert.equal(S.act.dq.got.length,0,'ngày mới làm mới nhiệm vụ');assert.equal(g.actTick(),false);
+ const r2=g.importCode(g.exportCode(S));assert.ok(r2.ok);assert.equal(r2.state.act.ci.n,2);assert.ok(r2.state.act.ach.c1);
+});

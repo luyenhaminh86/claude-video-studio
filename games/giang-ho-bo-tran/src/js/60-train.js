@@ -29,7 +29,7 @@ function dzStart(){if(dzAvail()<1||DZ.on)return;if(S.dz.n>=5)S.dz.t=Date.now();S
 function dzTap(){if(!DZ.on)return;const tri=DZ.m==='tri';
  if(dzIn(DZ.a)){const gn=Math.round(dzBase()*(1+DZ.c*.25)*DZSTY[DZ.m].mul);DZ.g+=gn;DZ.c++;DZ.w=Math.max(.28,DZ.w*(tri?.85:.88));DZ.v*=tri?1.15:1.08;if(DZ.m==='nghich')DZ.dir*=-1;DZ.tg=DZ.a+DZ.dir*(1.5+Math.random()*3);DZ.res=`+${gn} chân khí`;tone(520+DZ.c*80,.09,'triangle')}
  else{DZ.c=0;DZ.res='Lệch nhịp!';if(DZ.m==='nghich')DZ.dir*=-1;tone(160,.15,'sawtooth')}
- if(++DZ.n>=8){DZ.on=false;S.qi+=DZ.g;save();toast(`Đả tọa xong: thu ${fmt(DZ.g)} chân khí`);render()}}
+ if(++DZ.n>=8){DZ.on=false;S.qi+=DZ.g;qInc('dz');save();toast(`Đả tọa xong: thu ${fmt(DZ.g)} chân khí`);render()}}
 function drawDz(dt){const x=mini('dz',160);if(!x)return;if(DZ.on){DZ.a+=DZ.dir*DZ.v*dt;if(DZ.m==='troi')DZ.tg+=.7*dt}
  x.fillStyle='#1a1426';x.fillRect(0,0,160,160);const cx=80,cy=84,R=58;
  for(let i=0;i<96;i++){const an=i/96*Math.PI*2,inT=DZ.on&&dzIn(an);

@@ -5,6 +5,8 @@ function startBattle(si,spec){const b=newBattle(si,S.team,S.auto,spec);
  B=b;FL=[];PT=[];tone(330,.12);tone(495,.18);
  document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
 function battleEnd(){const si=B.si,o=B.over;let msg;const nc=Object.keys(B.combos||{}).filter(c=>!S.combos[c]);nc.forEach(c=>S.combos[c]=1);if(nc.length)setTimeout(()=>toast('Lĩnh hội hợp kích: '+nc.map(c=>CD[c].n).join(', ')),1200);
+ if(o.win)qInc('win');
+ if(['arena','dungeon','wboss'].includes(B.kind)){actEnd(o);return}
  if(B.kind==='hard'){hardEnd(si,o);return}
  if(B.kind==='ambush'){ambushEnd(si,o);return}
  if(o.win){const r=grantWin(si);if(r.first)backupNow(S);{const ei=rollEvent(si);evNow=ei>=0?{ei,si,res:null}:null}
@@ -50,7 +52,7 @@ bbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!B)r
  else if(b.id==='bQuit'){if(!B.over){B.over={win:false,quit:true};battleEnd()}}
  else if(b.dataset.sk){const u=B.units.filter(v=>v.side==='a')[+b.dataset.sk];if(u&&!u.dead&&u.sk.some(s=>u.mp>=s.mp)){u.q=true;u.atb=Math.max(u.atb,100)}}});
 /* ---- UI ---- */
-const TABS=[['map','Giang hồ'],['team','Bố trận'],['heroes','Hiệp khách'],['arts','Võ công'],['train','Tu luyện'],['gacha','Chiêu mộ']];
+const TABS=[['map','Giang hồ'],['team','Bố trận'],['heroes','Hiệp khách'],['arts','Võ công'],['train','Tu luyện'],['gacha','Chiêu mộ'],['act','Hoạt động']];
 let expCode='',impText='',impMsg='',impOk=false,restoreArm=-1;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 let tab='map',selSt=Math.min(NST-1,S.cleared+1),selSlot=-1,selHero=Object.keys(S.owned)[0],eqPick=null,pulls=[],resetArm=false,artF='chieu';
@@ -204,7 +206,8 @@ function gachaView(){return`<h2>Chiêu mộ</h2><p>Mời hiệp khách gia nhậ
 function render(){res();campUnits();
  const tb=document.getElementById('tabs');tb.style.display='flex';panel.style.display='block';
  tb.innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${n}</button>`).join('');
- panel.innerHTML={map:mapView,team:teamView,heroes:heroView,arts:artsView,train:trainView,gacha:gachaView}[tab]()}
+ if(actTick())save();const na=achCheck();if(na.length){save();setTimeout(()=>toast('Thành tựu: '+na.map(x=>`${x.n} (+${x.gem} ngọc)`).join(', ')),300)}
+ panel.innerHTML={map:mapView,team:teamView,heroes:heroView,arts:artsView,train:trainView,gacha:gachaView,act:actView}[tab]()}
 function pull(n){const cost=n===10?900:100;if(S.gems<cost)return;S.gems-=cost;pulls=[];
  for(let i=0;i<n;i++){const r=Math.random(),rr=r<.05?2:r<.3?1:0,pool=HEROES.filter(x=>x.r===rr),hh=pool[Math.floor(Math.random()*pool.length)];
   const dup=!!S.owned[hh.id];if(dup)S.owned[hh.id].sh+=10;else S.owned[hh.id]=newHero();pulls.push({id:hh.id,dup})}
@@ -218,9 +221,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(d.ev!==undefined&&evNow&&!evNow.res){const r=resolveEvent(evNow.ei,+d.ev,evNow.si);if(!r.fail){evNow.res=r;save()}else toast(r.text);document.getElementById('evbox').innerHTML=evView();return}
  if(d.evfight!==undefined&&evNow&&evNow.res&&evNow.res.fight){const {si}=evNow,m=evNow.res.fight;evNow=null;startBattle(si,ambushSpec(si,m));return}
  if(d.hgo!==undefined){const si=+d.hgo;if(hardOpen(si))startBattle(si,hardSpec(si));return}
- if(d.home!==undefined){B=null;render();return}
+ if(d.home!==undefined){B=null;if(d.totab)tab=d.totab;render();return}
+ if(actGo(d))return;
  keepScroll(()=>{
  if(gearClick(d)){}
+ else if(actClick(d)){}
  else if(d.st){selSt=+d.st;selHd=false}
  else if(d.hst){selSt=+d.hst;selHd=true}
  else if(d.tac){const [id,t]=d.tac.split(':');if(S.owned[id]&&TAC[t]){S.owned[id].tac=t;save()}}
@@ -242,10 +247,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.eqclose!==undefined){eqPick=null}
  else if(d.equip!==undefined){const a=d.equip,o=S.owned[selHero];if(a){const ow=owner(a);if(ow){const e=S.owned[ow].eq;for(const t in e)if(e[t]===a)e[t]=null}}o.eq[eqPick]=a||null;eqPick=null;tone(600,.08);save()}
  else if(d.af){artF=d.af}
- else if(d.art){const a=AD[d.art],s=S.arts[a.id],c=artCost(a,s.t),cl=canLearn(a);if(!cl.ok)toast(cl.why);else if(s.pg>=c.pg&&S.gold>=c.g&&s.t<10){s.pg-=c.pg;S.gold-=c.g;s.t++;tone(660,.1,'triangle');setTimeout(()=>tone(990,.15,'triangle'),90);toast(s.t===1?`Lĩnh ngộ ${a.n}!`:`${a.n} đạt tầng ${s.t}`);save()}}
+ else if(d.art){const a=AD[d.art],s=S.arts[a.id],c=artCost(a,s.t),cl=canLearn(a);if(!cl.ok)toast(cl.why);else if(s.pg>=c.pg&&S.gold>=c.g&&s.t<10){s.pg-=c.pg;S.gold-=c.g;s.t++;qInc('art');tone(660,.1,'triangle');setTimeout(()=>tone(990,.15,'triangle'),90);toast(s.t===1?`Lĩnh ngộ ${a.n}!`:`${a.n} đạt tầng ${s.t}`);save()}}
  else if(d.buy!==undefined){const it=S.shop.items[+d.buy];if(!it.b&&(it.gem?S.gems:S.gold)>=it.p){if(it.gem)S.gems-=it.p;else S.gold-=it.p;it.b=true;addPg(it.a,it.q);toast(`Nhận ${it.q} tàn quyển ${AD[it.a].n}`);save()}}
  else if(d.reroll!==undefined){if(S.gems>=20){S.gems-=20;shopRoll()}}
- else if(d.mer!==undefined){const k=S.mer,c=merCost(k);if(k<MERN&&!(k>=MER12&&S.cleared<11)&&S.qi>=c){S.qi-=c;if(k%8===7){const r=breakMer();if(r==='ok'){toast(`Đả thông ${MER[Math.floor(k/8)].n}!${CHU.some(c=>c.at===S.mer)?' '+CHU.find(c=>c.at===S.mer).n+' viên mãn!':''}`);tone(523,.1);setTimeout(()=>tone(1046,.3,'triangle'),120)}else if(r==='thn'){toast('Tẩu hỏa nhập ma! Cả đội −15% thuộc tính trong 30 phút.');tone(110,.5,'sawtooth')}else{toast('Xung quan thất bại, khí huyết đảo lộn. Lần sau dễ hơn.');tone(150,.3,'sawtooth')}}else{S.mer++;tone(700+k%8*60,.08,'triangle')}save()}}
+ else if(d.mer!==undefined){const k=S.mer,c=merCost(k);if(k<MERN&&!(k>=MER12&&S.cleared<11)&&S.qi>=c){S.qi-=c;if(k%8===7){const r=breakMer();if(r==='ok'){qInc('mer');toast(`Đả thông ${MER[Math.floor(k/8)].n}!${CHU.some(c=>c.at===S.mer)?' '+CHU.find(c=>c.at===S.mer).n+' viên mãn!':''}`);tone(523,.1);setTimeout(()=>tone(1046,.3,'triangle'),120)}else if(r==='thn'){toast('Tẩu hỏa nhập ma! Cả đội −15% thuộc tính trong 30 phút.');tone(110,.5,'sawtooth')}else{toast('Xung quan thất bại, khí huyết đảo lộn. Lần sau dễ hơn.');tone(150,.3,'sawtooth')}}else{S.mer++;qInc('mer');tone(700+k%8*60,.08,'triangle')}save()}}
  else if(d.dz!==undefined){dzStart();return}
  else if(d.dztap!==undefined){dzTap();return}
  else if(d.pull){pull(+d.pull);return}

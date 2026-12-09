@@ -112,3 +112,9 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 .stages.hard{margin-top:6px}.stages.hard button{background:#3a2440;color:#f3d8ff;border-color:#8a4aa0}.stages.hard button.sel{outline:3px solid #ffd84a}.stages.hard small{display:block;color:#ffd84a;font-size:11px}
 .dlg{display:flex;gap:10px;align-items:flex-start}.dlg .pt{width:64px;height:64px;image-rendering:pixelated;flex:none}.dlg.b{border-color:#b02a1a}.dlg p{margin:4px 0 0}
 .ev{border-color:#8a4aa0;background:#f8eefc}
+.ttl{color:#b8860b}
+.ci{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}.ci>div{border:2px solid #8a7a6a;padding:4px;text-align:center;font-size:12px;background:#fffaf0}.ci small{display:block;color:#6a5a4a}.ci .got{background:#d8f0c8;border-color:#5a9a4a}.ci .cur{border-color:#d8a030;outline:2px solid #ffd84a}
+.dq>div{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #c8b898}.dq>div>span:first-child{flex:1}
+.arena{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:8px 0}.arena .card{margin:0}
+.wbar{position:relative;height:22px;border:2px solid #000;background:#3a1010;margin:8px 0}.wbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff6a4a,#b02a1a)}.wbar span{position:relative;color:#fff;font-size:12px;padding-left:6px;line-height:18px;text-shadow:0 1px 0 #000}
+@media (max-width:600px){.ci{grid-template-columns:repeat(4,1fr)}}

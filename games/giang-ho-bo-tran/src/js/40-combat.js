@@ -45,7 +45,7 @@ function newBattle(si,team,auto,spec){const us=[];spec=spec||{};
  ['a','e'].forEach(sd=>{const side=us.filter(u=>u.side===sd),fm=formation(side);
   side.forEach(u=>{const o=fm[u.slot];u.posAtk=o.atk;u.fx={...u.fx};if(o.crit)u.fx.crit=(u.fx.crit||0)+o.crit;if(u.tac==='thu')u.fx.block=(u.fx.block||0)+10})});
 /* hợp kích đôi: gắn chiêu hợp kích vào người thứ nhất, cần người thứ hai còn đứng vững */
- if(!spec.foes||spec.kind!=='arenaDef')for(const {c,a,b:bb} of (spec.noCombo?[]:teamCombos(team))){const U=us.find(u=>u.id===a&&u.side==='a'),P=us.find(u=>u.id===bb&&u.side==='a');if(!U||!P)continue;
+ for(const {c,a,b:bb} of (spec.noCombo?[]:teamCombos(team))){const U=us.find(u=>u.id===a&&u.side==='a'),P=us.find(u=>u.id===bb&&u.side==='a');if(!U||!P)continue;
   const s1=U.sk.find(k=>k.a===c.a[0]),s2=P.sk.find(k=>k.a===c.a[1]);if(!s1||!s2)continue;
   U.sk.push({a:c.id,n:c.n,mp:c.mp,tg:c.tg,ty:c.ty,x:c.x,pw:(s1.pw+s2.pw)*c.m,pj:true,combo:P})}
  const aTP=us.reduce((a,u)=>a+u.tp,0)/us.length,aNC=us.reduce((a,u)=>a+u.nc,0)/us.length;

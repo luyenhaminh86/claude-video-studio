@@ -163,23 +163,23 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 **Xong khi:** có ít nhất 20 sự kiện kỳ ngộ.
 
 ### 19. Luận kiếm (đấu trường) — M
-- [ ] Đấu với các đội hình AI dựng sẵn có thứ hạng
-- [ ] Leo hạng nhận ngọc và danh hiệu mỗi ngày
-- [ ] Phòng thủ: tự xếp đội phòng thủ để đội AI khác thách đấu
+- [x] Đấu với các đội hình AI dựng sẵn có thứ hạng
+- [x] Leo hạng nhận ngọc và danh hiệu mỗi ngày
+- [x] Phòng thủ: tự xếp đội phòng thủ để đội AI khác thách đấu
 
 **Xong khi:** có bảng xếp hạng 100 bậc với phần thưởng theo hạng.
 
 ### 20. Phó bản ngày và boss thế giới — M
-- [ ] Mỗi ngày một phó bản riêng: vàng, chân khí, tàn quyển, nguyên liệu
-- [ ] Boss thế giới: đánh nhiều lượt, cộng dồn sát thương, thưởng theo mốc
-- [ ] Giới hạn lượt mỗi ngày, hồi theo giờ thực
+- [x] Mỗi ngày một phó bản riêng: vàng, chân khí, tàn quyển, nguyên liệu
+- [x] Boss thế giới: đánh nhiều lượt, cộng dồn sát thương, thưởng theo mốc
+- [x] Giới hạn lượt mỗi ngày, hồi theo giờ thực
 
 **Xong khi:** có hoạt động hằng ngày ngoài việc đi ải.
 
 ### 21. Nhiệm vụ ngày và thành tựu — S
-- [ ] 5 nhiệm vụ mỗi ngày (đánh 3 ải, đả tọa 2 lần, tăng tầng 1 võ công...)
-- [ ] Thành tựu lâu dài có danh hiệu
-- [ ] Điểm danh 7 ngày
+- [x] 5 nhiệm vụ mỗi ngày (đánh 3 ải, đả tọa 2 lần, tăng tầng 1 võ công...)
+- [x] Thành tựu lâu dài có danh hiệu
+- [x] Điểm danh 7 ngày
 
 **Xong khi:** có danh sách việc cần làm mỗi lần mở game.
 
