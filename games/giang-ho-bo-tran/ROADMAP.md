@@ -92,9 +92,9 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 **Xong khi:** trang bị là nguồn sức mạnh thứ ba bên cạnh cấp độ và võ công.
 
 ### 10. Hợp kích võ công — M
-- [ ] Hai hiệp khách dùng hai môn hợp nhau đứng cùng đội thì mở chiêu hợp kích, ví dụ Ngọc Nữ Tố Tâm Kiếm + Toàn Chân Kiếm Pháp thành Song Kiếm Hợp Bích
-- [ ] Môn nội công và chiêu thức hợp nhau thì có thêm hiệu ứng, ví dụ Cửu Dương + Thái Cực Quyền
-- [ ] Trang Võ công có danh sách hợp kích đã khám phá và chưa khám phá
+- [x] Hai hiệp khách dùng hai môn hợp nhau đứng cùng đội thì mở chiêu hợp kích, ví dụ Ngọc Nữ Tố Tâm Kiếm + Toàn Chân Kiếm Pháp thành Song Kiếm Hợp Bích
+- [x] Môn nội công và chiêu thức hợp nhau thì có thêm hiệu ứng, ví dụ Cửu Dương + Thái Cực Quyền
+- [x] Trang Võ công có danh sách hợp kích đã khám phá và chưa khám phá
 
 **Xong khi:** có ít nhất 8 tổ hợp hợp kích, mỗi tổ hợp có hiệu ứng riêng.
 

@@ -44,6 +44,10 @@ function newBattle(si,team,auto,spec){const us=[];spec=spec||{};
  foes.forEach(({f,st})=>{const u=unit('e',f.slot,st,f.look||f,f.mask!==undefined?f.mask:!f.boss,f.n,f.c,!!f.boss,f.id);if(f.boss){u.y=146;u.x=200}u.tac=f.tac||(f.c==='y'?'ho':'');u.ph=f.ph;us.push(u)});
  ['a','e'].forEach(sd=>{const side=us.filter(u=>u.side===sd),fm=formation(side);
   side.forEach(u=>{const o=fm[u.slot];u.posAtk=o.atk;u.fx={...u.fx};if(o.crit)u.fx.crit=(u.fx.crit||0)+o.crit;if(u.tac==='thu')u.fx.block=(u.fx.block||0)+10})});
+/* hợp kích đôi: gắn chiêu hợp kích vào người thứ nhất, cần người thứ hai còn đứng vững */
+ if(!spec.foes||spec.kind!=='arenaDef')for(const {c,a,b:bb} of (spec.noCombo?[]:teamCombos(team))){const U=us.find(u=>u.id===a&&u.side==='a'),P=us.find(u=>u.id===bb&&u.side==='a');if(!U||!P)continue;
+  const s1=U.sk.find(k=>k.a===c.a[0]),s2=P.sk.find(k=>k.a===c.a[1]);if(!s1||!s2)continue;
+  U.sk.push({a:c.id,n:c.n,mp:c.mp,tg:c.tg,ty:c.ty,x:c.x,pw:(s1.pw+s2.pw)*c.m,pj:true,combo:P})}
  const aTP=us.reduce((a,u)=>a+u.tp,0)/us.length,aNC=us.reduce((a,u)=>a+u.nc,0)/us.length;
  us.forEach(u=>{u.spd=clamp(10*Math.sqrt(u.tp/aTP),5,20);u.mpg=10+10*Math.min(2,u.nc/aNC)+(u.fx.mpR||0)});
  const b={si,units:us,act:null,over:null,time:0,auto,log:[],kind:spec.kind||'stage',title:spec.title||`${stName(si)} · ${CH[Math.floor(si/6)].n}`,ci:spec.ci!==undefined?spec.ci:Math.floor(si/6),limit:spec.limit||BATTLE_LIMIT,spec};
@@ -87,10 +91,11 @@ function act(b,u){
  const fr=foes.filter(v=>v.slot<3),pool=fr.length?fr:foes,rnd=a=>a[Math.floor(Math.random()*a.length)];
  const hurtAlly=allies.filter(v=>v.hp/v.mhp<(u.tac==='ho'?.8:.65)||v.poison||v.stun||v.frz);
  if(u.tac==='ho'&&allies.length>1){const m=allies.filter(v=>v!==u).reduce((a,v)=>v.mp<a.mp?v:a);m.mp=Math.min(100,m.mp+6)}
- const can=u.sk.filter(s=>u.mp>=s.mp&&(s.ty!=='heal'||hurtAlly.length)).sort((a,b2)=>u.boss&&!u.rage?a.mp-b2.mp:b2.mp-a.mp); /* trùm: lúc đầu dùng chiêu nhẹ, khi cuồng nộ tung chiêu mạnh nhất */
+ const cOk=s=>!s.combo||(!s.combo.dead&&!s.combo.stun&&!s.combo.frz),save=u.sk.find(s=>s.combo&&!s.combo.dead&&u.mp<s.mp); /* để dành nội lực cho hợp kích */
+ const can=u.sk.filter(s=>u.mp>=s.mp&&(s.ty!=='heal'||hurtAlly.length)&&cOk(s)&&(!save||s.ty==='heal')).sort((a,b2)=>u.boss&&!u.rage?a.mp-b2.mp:b2.mp-a.mp); /* trùm: lúc đầu dùng chiêu nhẹ, khi cuồng nộ tung chiêu mạnh nhất */
  const use=can.length&&(u.side==='e'||b.auto||u.q)?can[0]:null;
  let A;
- if(use){u.mp-=use.mp;u.q=false;u.rec.skill++;HOOK.say(u,use.n+'!');HOOK.sfx(use);blog(b,`${u.name} thi triển ${use.n}.`,u.side);
+ if(use){u.mp-=use.mp;u.q=false;u.rec.skill++;HOOK.say(u,use.n+'!');HOOK.sfx(use);if(use.combo){HOOK.float(use.combo,'Hợp kích!','#ff9ad0');use.combo.ox=0;(b.combos=b.combos||{})[use.a]=1;blog(b,`${u.name} cùng ${use.combo.name} thi triển hợp kích ${use.n}!`,u.side)}blog(b,`${u.name} thi triển ${use.n}.`,u.side);
   const x=use.x;let pw=use.pw;if(x.lowHp&&u.hp<u.mhp/2)pw*=1+x.lowHp/100;
   const tg=use.tg==='one'?[pickFoe(u,pool,foes)]:use.tg==='row'?pool:use.tg==='all'?foes:use.tg==='rand'?Array.from({length:x.hits||1},()=>rnd(foes)):[hurtAlly.sort((a,c)=>a.hp/a.mhp-c.hp/c.mhp)[0]];
   A={u,t:0,dur:.85,hit:false,tg,pw,ty:use.ty,x,sk:use,heal:use.ty==='heal',pj:use.pj&&!VFXM[use.a],kind:use.pj?'proj':'melee'};HOOK.vfx(u,tg,use)}
@@ -102,10 +107,12 @@ function impact(b,A){const u=A.u;if(A.kind==='none')return;
  let tot=0;const x=A.x,multi=A.sk&&A.sk.tg==='one'&&x.hits?x.hits:1;
  A.tg.forEach(v=>{for(let i=0;i<multi;i++)tot+=strike(b,u,v,A.pw,A.ty,x,false)});
  if(x.shield&&tot){u.sh+=Math.round(tot*x.shield/100);HOOK.float(u,'Khiên','#cfefff')}
+ if(x.teamShield&&tot)b.units.filter(v=>v.side===u.side&&!v.dead&&v!==u).forEach(v=>{v.sh+=Math.round(tot*x.teamShield/100);HOOK.float(v,'Khiên','#cfefff')});
+ if(x.heal&&!u.dead){const h=Math.min(u.mhp-u.hp,Math.round(u.mhp*x.heal/100));u.hp+=h;u.rec.heal+=h;if(h)HOOK.float(u,'+'+h,'#7dff9a')}
  if(x.ctr)u.ctrN=x.ctr+1;
  if(x.self){u.hp=Math.max(1,u.hp-Math.round(u.mhp*x.self/100))}
  if(x.first)u.atb+=x.first;
- HOOK.shake(A.sk?1+AD[A.sk.a].r*.8:.4);if(!A.sk)HOOK.tone(200,.07,'sawtooth')}
+ HOOK.shake(A.sk?1+(AD[A.sk.a]?AD[A.sk.a].r:2)*.8:.4);if(!A.sk)HOOK.tone(200,.07,'sawtooth')}
 /* Tiến trận đấu thêm dt giây (đã nhân tốc độ). Khi kết thúc đặt b.over={win,timeout}. */
 function step(b,dt){if(b.over)return;b.time+=dt;
  if(b.act){const A=b.act;A.t+=dt;const k=Math.min(1,A.t/A.dur);

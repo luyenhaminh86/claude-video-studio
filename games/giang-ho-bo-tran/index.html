@@ -196,18 +196,36 @@ const ARTS=[
  P('langba','Lăng Ba Vi Bộ','khinh','tieudao',2,t=>({tpP:4*t,dodge:t,mpDodge:2*t}),'Đoàn Dự','Bộ pháp theo 64 quẻ Dịch; mỗi lần né được còn hồi nội lực.'),
  P('thanhanh','Thần Hành Bách Biến','khinh','gh',2,t=>({tpP:3*t,dodge:.6*t,first:6*t}),'Vi Tiểu Bảo','Chạy trốn thiên hạ vô địch.')];
 const AD=Object.fromEntries(ARTS.map(a=>[a.id,a]));
+/* ---- HỢP KÍCH ----
+   pair: hai hiệp khách cùng đội, người thứ nhất mang chiêu a[0], người thứ hai mang chiêu a[1] → người thứ nhất có thêm chiêu hợp kích
+   (uy lực = tổng uy lực hai chiêu × m). self: một người mang nội công a[0] và chiêu a[1] → chiêu a[1] được tăng cường (mod). */
+const COMBO=[
+ {id:'songkiem',n:'Song Kiếm Hợp Bích',t:'pair',a:['ngocnukiem','toanchan'],mp:60,tg:'one',ty:'ng',m:1.3,x:{hits:3,crit:15},d:'Ngọc Nữ Tố Tâm Kiếm và Toàn Chân Kiếm Pháp bổ khuyết cho nhau — như Dương Quá và Tiểu Long Nữ hợp kích.'},
+ {id:'kiemkhi',n:'Kiếm Khí Tung Hoành',t:'pair',a:['lucmach','docco'],mp:80,tg:'rand',ty:'nc',m:.9,x:{hits:9,sure:1},d:'Kiếm khí vô hình của Lục Mạch dẫn theo kiếm ý vô chiêu của Độc Cô, chín đạo không thể né.'},
+ {id:'caibang',n:'Cái Bang Song Tuyệt',t:'pair',a:['hanglong','dacau'],mp:75,tg:'row',ty:'ng',m:1.1,x:{stun:35,kb:30},d:'Hai tuyệt kỹ trấn bang của Cái Bang cùng xuất: chưởng phong quét hàng trước, bổng pháp khóa chân.'},
+ {id:'daohoa',n:'Đào Hoa Lạc Anh',t:'pair',a:['lanhoa','danchi'],mp:60,tg:'all',ty:'ng',m:1,x:{stun:30},d:'Phất huyệt thủ và đạn chỉ của Hoàng Dược Sư kết thành trận hoa rơi điểm huyệt cả đội địch.'},
+ {id:'luongnghi',n:'Thái Cực Lưỡng Nghi',t:'pair',a:['thaicuckiem','thaicucquyen'],mp:60,tg:'one',ty:'nc',m:1.1,x:{shield:80,ctr:2,teamShield:25},d:'Kiếm và quyền Thái Cực âm dương tương sinh; tạo khiên cho cả đội.'},
+ {id:'tieudao',n:'Tiêu Dao Song Tuyệt',t:'pair',a:['sinhtu','chietmai'],mp:65,tg:'one',ty:'nc',m:1.2,x:{poi:100,dot:3,drain:40},d:'Sinh Tử Phù gieo hàn độc, Chiết Mai Thủ cướp sạch nội lực — tuyệt học của phái Tiêu Dao.'},
+ {id:'banghoa',n:'Băng Hỏa Lưỡng Trọng',t:'pair',a:['hanbang','thatthuong'],mp:65,tg:'one',ty:'nc',m:1.35,x:{frz:60},d:'Hàn khí của Vi Nhất Tiếu và kình lực Thất Thương của Tạ Tốn — hai vị pháp vương Minh giáo.'},
+ {id:'hacbach',n:'Hắc Bạch Song Sát',t:'pair',a:['bachcot','tichta'],mp:65,tg:'one',ty:'ng',m:1.25,x:{hits:2,poi:60,ls:25,first:30},d:'Trảo độc và kiếm quỷ mị của tà phái, nhanh và tàn nhẫn.'},
+ {id:'cuuduongthaicuc',n:'Cửu Dương hộ Thái Cực',t:'self',a:['cuuduong','thaicucquyen'],mod:{x:{shield:30,heal:8}},d:'Có nội lực Cửu Dương, Thái Cực Quyền dày khiên hơn và còn hồi 8% sinh lực.'},
+ {id:'bacminhlucmach',n:'Bắc Minh dưỡng Lục Mạch',t:'self',a:['bacminh','lucmach'],mod:{mp:-20},d:'Nội lực Bắc Minh như biển, Lục Mạch Thần Kiếm tốn ít hơn 20 nội lực.'},
+ {id:'tuhahoason',n:'Tử Hà nhập kiếm',t:'self',a:['tuha','hoason'],mod:{x:{crit:20},m:1.15},d:'Tử Hà Thần Công thúc kiếm Hoa Sơn: +15% uy lực, +20% bạo kích.'},
+ {id:'ngocnutamkiem',n:'Ngọc Nữ tâm kiếm hợp nhất',t:'self',a:['ngocnutam','ngocnukiem'],mod:{x:{hits:1}},d:'Tâm pháp và kiếm pháp Cổ Mộ đồng nguyên: Ngọc Nữ Tố Tâm Kiếm thêm một nhát.'}];
+const CD=Object.fromEntries(COMBO.map(c=>[c.id,c]));
 /* Hoạt ảnh riêng từng chiêu: [kiểu, màu chính, màu phụ]. Kiểu được vẽ trong 50-render.js (VFXD). */
 const VFXM={thaito:['fist','#ffb04a','#fff3a0'],toanchan:['arc','#8ad8ff','#ffffff'],hoason:['stab','#c8a0ff','#ffffff'],ngocphong:['needles','#ffe066','#9be05a'],
  nhatduong:['finger','#ffd84a','#7dff9a'],hanbang:['ice','#a8e0ff','#ffffff'],lanhoa:['petals','#f49ac0','#ffffff'],danchi:['pebbles','#d8c8a8','#ffffff'],
  thaicuckiem:['taiji','#ffffff','#1a1a2a'],dacau:['staff','#6ad06a','#2a8a3a'],bachcot:['claw','#e8e8d8','#c02a2a'],sinhtu:['seal','#cfe9ff','#8a5ad0'],
  chietmai:['plum','#ff7a9a','#ffffff'],ngocnukiem:['twin','#ffffff','#ff9ad0'],thatthuong:['seven','#ff5a4a','#ffd84a'],hanglong:['dragon','#ffd84a','#ff8a2a'],
- docco:['slash9','#e8f4ff','#8ac0e8'],lucmach:['beams6','#b8f0ff','#ffffff'],thaicucquyen:['taiji','#e8e8e8','#202030'],amnhien:['sorrow','#4a6ad0','#b8c8ff'],tichta:['ghost','#d02a4a','#1a0a14']};
+ docco:['slash9','#e8f4ff','#8ac0e8'],lucmach:['beams6','#b8f0ff','#ffffff'],thaicucquyen:['taiji','#e8e8e8','#202030'],amnhien:['sorrow','#4a6ad0','#b8c8ff'],tichta:['ghost','#d02a4a','#1a0a14'],
+ songkiem:['twin','#ffffff','#8ad8ff'],kiemkhi:['beams6','#e8f4ff','#ffd84a'],caibang:['dragon','#6ad06a','#ffd84a'],daohoa:['petals','#f49ac0','#d8c8a8'],luongnghi:['taiji','#ffffff','#202030'],tieudao:['seal','#8ae0d0','#8a5ad0'],banghoa:['seven','#a8e0ff','#ff5a4a'],hacbach:['ghost','#e8e8d8','#c02a2a']};
 const KIND={chieu:'Chiêu thức',noi:'Nội công',khinh:'Khinh công'},RARV=['Phàm phẩm','Thượng phẩm','Tuyệt thế'];
 const SLOTS=[['c1','Chiêu thức 1','chieu',0],['noi','Nội công','noi',0],['c2','Chiêu thức 2','chieu',1],['khinh','Khinh công','khinh',2]];
 const TGN={one:'một kẻ địch',row:'cả hàng trước',all:'mọi kẻ địch',rand:'kẻ địch ngẫu nhiên',ally:'đồng đội yếu nhất'};
 const FXL={slP:['Sinh lực','%'],ngP:['Ngoại công','%'],ncP:['Nội công','%'],tpP:['Thân pháp','%'],dbP:['Độ bền','%'],mpR:['Hồi nội lực mỗi lượt',''],regen:['Hồi máu mỗi lượt','%'],ls:['Hút máu','%'],refl:['Phản đòn','%'],res:['Kháng hiệu ứng','%'],iblock:['Hóa giải nội công','%'],dodge:['Né tránh','%'],crit:['Bạo kích','%'],block:['Đỡ đòn','%'],first:['Ra đòn sớm',''],mpHit:['Hút nội lực mỗi đòn',''],mpDodge:['Hồi nội lực khi né',''],poiImm:['Miễn nhiễm độc','']};
 const fxText=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>k==='poiImm'?'Miễn nhiễm độc':`${FXL[k][0]} +${+v.toFixed(1)}${FXL[k][1]}`).join(', ')||'Chưa có';
-function xText(x){const o=[];if(x.hits)o.push(`${x.hits} đòn`);if(x.sure)o.push('không thể né hay đỡ');if(x.crit)o.push(`+${x.crit}% bạo kích`);if(x.breakS)o.push('phá khiên');if(x.stun)o.push(`${x.stun}% điểm huyệt (bất động 1 lượt)`);if(x.frz)o.push(`${x.frz}% đóng băng (mất 1 lượt)`);
+function xText(x){const o=[];if(x.teamShield)o.push(`khiên ${x.teamShield}% cho đồng đội`);if(x.heal)o.push(`hồi ${x.heal}% sinh lực`);if(x.hits)o.push(`${x.hits} đòn`);if(x.sure)o.push('không thể né hay đỡ');if(x.crit)o.push(`+${x.crit}% bạo kích`);if(x.breakS)o.push('phá khiên');if(x.stun)o.push(`${x.stun}% điểm huyệt (bất động 1 lượt)`);if(x.frz)o.push(`${x.frz}% đóng băng (mất 1 lượt)`);
  if(x.poi)o.push(`${x.poi}% gây độc 3 lượt${x.dot?' (độc nặng ×'+x.dot+')':''}`);if(x.ls)o.push(`hút máu ${x.ls}%`);if(x.shield)o.push(`tạo khiên ${x.shield}% sát thương gây ra`);if(x.ctr)o.push(`phản kích mọi đòn trong ${x.ctr} lượt`);if(x.self)o.push(`tự tổn ${x.self}% sinh lực`);
  if(x.lowHp)o.push(`+${x.lowHp}% sát thương khi máu dưới 50%`);if(x.drain)o.push(`cướp ${x.drain} nội lực`);if(x.kb)o.push('đẩy lùi lượt ra đòn');if(x.first)o.push('sau đó ra đòn sớm hơn');if(x.cleanse)o.push('giải độc, giải huyệt, phá băng');return o.join(', ')}
 const fText=f=>Object.entries(f).map(([k,v])=>`${v}×${AN[k]}`).join(' + ');
@@ -251,7 +269,7 @@ function pickArt(boost){const r=Math.random(),rr=r<boost?2:r<.38?1:0,pool=ARTS.f
 function fresh(){const o={tieuho:newHero(),luckiem:newHero(),dinhthao:newHero()};o.tieuho.eq.c1='thaito';o.luckiem.eq.c1='toanchan';o.luckiem.eq.noi='toanchantam';o.dinhthao.eq.c1='nhatduong';
  return{gold:300,gems:300,qi:100,mer:0,mfail:0,cleared:-1,owned:o,team:['tieuho','luckiem',null,null,'dinhthao',null],
   arts:{thaito:{t:1,pg:0},toanchan:{t:1,pg:0},toanchantam:{t:1,pg:0},nhatduong:{t:1,pg:0},kimchung:{t:0,pg:3},ngocphong:{t:0,pg:3},thaothuong:{t:0,pg:3},hoason:{t:0,pg:2}},
-  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0}}
+  shop:null,dz:null,idle:Date.now(),snd:true,auto:true,spd:1,inv:[],mat:0,combos:{}}}
 function migrate(d,ver){const s=fresh();['gold','gems','qi','mer','mfail','cleared','team','idle','snd','auto','spd','dz'].forEach(k=>{if(d[k]!==undefined&&d[k]!==null)s[k]=d[k]});
  if(ver===1)s.qi+=(d.nl||0)*150;const f=fresh();s.owned={};
  for(const id in d.owned){if(!HD[id])continue;const o=d.owned[id];s.owned[id]={...newHero(),lv:o.lv||1,st:o.st||1,sh:o.sh||0,rl:o.rl!==undefined?o.rl:Math.min(4,Math.floor(((o.lv||1)-1)/20))};if(f.owned[id])s.owned[id].eq={...f.owned[id].eq}}
@@ -279,6 +297,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
  for(const id in s.owned)for(const k in s.owned[id].eq){const a=s.owned[id].eq[k];if(a&&!AD[a])s.owned[id].eq[k]=null}
  s.inv=Array.isArray(d.inv)?d.inv.filter(it=>it&&GSN[it.s]&&QUAL[it.q]&&Array.isArray(it.m)&&Array.isArray(it.sub)):[];if(typeof s.mat!=='number')s.mat=0;
  const us=new Set(s.inv.map(it=>it.u));for(const id in s.owned){const g=s.owned[id].gear;if(g)for(const k in g)if(g[k]&&!us.has(g[k]))g[k]=null}
+ s.combos={};for(const c in d.combos||{})if(CD[c])s.combos[c]=1;
  s.team=Array.from({length:6},(_,i)=>s.owned[d.team[i]]?d.team[i]:null);s.shop=null;
  return{ok:true,state:s}}
 const BK='ghbt-backups';
@@ -306,7 +325,13 @@ function full(id){const h=HD[id],o=S.owned[id],ap=apt(id),R=REALMS[o.rl],rm=RAR[
  for(const k in b){const base=b[k]*rm,lv=base*(1+L*(GR0[k]+.012*ap[GROW[k]])),wP=pas[k+'P']||0,mP=M[k+'P']||0,gF=G.flat[k]||0,gP=G.P[k+'P']||0;st[k]=Math.round((lv*R.m+gF)*(1+(wP+mP+gP)/100));st.parts[k]=[base,lv,lv*R.m,wP,mP,gF,gP]}
  const rb=1+(o.rl>=3?.1:0)+(o.rl>=4?.1:0);
  st.sk=['c1','c2'].map(s=>o.eq[s]).filter(a=>a&&S.arts[a]&&S.arts[a].t).map(a=>skillOf(a,S.arts[a].t,artMult(a,id)*rb,st,h.c));
+ st.selfCombo=[];for(const c of COMBO)if(c.t==='self'&&o.eq.noi===c.a[0]&&S.arts[c.a[0]]&&S.arts[c.a[0]].t){const sk=st.sk.find(k=>k.a===c.a[1]);if(sk){applyMod(sk,c.mod);st.selfCombo.push(c.id)}}
  return st}
+/* Tăng cường một chiêu theo tương hợp nội công – chiêu thức */
+function applyMod(sk,m){if(m.mp)sk.mp=Math.max(10,sk.mp+m.mp);if(m.m)sk.pw*=m.m;if(m.x){const x={...sk.x};for(const k in m.x)x[k]=(x[k]||0)+m.x[k];sk.x=x}}
+/* Hợp kích đôi đang có trong một đội (mảng id). Trả về [{c,a:id người ra chiêu,b:id người phối hợp}] */
+function teamCombos(team){const out=[],ids=team.filter(Boolean),has=(id,a)=>['c1','c2'].some(s=>S.owned[id].eq[s]===a)&&S.arts[a]&&S.arts[a].t;
+ for(const c of COMBO){if(c.t!=='pair')continue;const A=ids.find(id=>has(id,c.a[0])),Bq=ids.find(id=>id!==A&&has(id,c.a[1]));if(A&&Bq)out.push({c,a:A,b:Bq})}return out}
 function foeFull(f,si){const b=CLS[f.c].b,bo=!!f.boss,st={cls:f.c,fx:{},parts:{}},bm={sl:3.2,ng:1.4,nc:1.4,tp:1.15,db:1.2};
  for(const k in b)st[k]=Math.round(b[k]*f.p*(bo?bm[k]:1)*(k==='tp'?1:1));
  const t=1+Math.floor(si/4);if(f.pas){const pf=pasFx(f.pas,null,t);for(const k of['sl','ng','nc','tp','db'])if(pf[k+'P'])st[k]=Math.round(st[k]*(1+pf[k+'P']/100));addFx(st.fx,Object.fromEntries(Object.entries(pf).filter(([k])=>!k.endsWith('P'))))}
@@ -449,6 +474,10 @@ function newBattle(si,team,auto,spec){const us=[];spec=spec||{};
  foes.forEach(({f,st})=>{const u=unit('e',f.slot,st,f.look||f,f.mask!==undefined?f.mask:!f.boss,f.n,f.c,!!f.boss,f.id);if(f.boss){u.y=146;u.x=200}u.tac=f.tac||(f.c==='y'?'ho':'');u.ph=f.ph;us.push(u)});
  ['a','e'].forEach(sd=>{const side=us.filter(u=>u.side===sd),fm=formation(side);
   side.forEach(u=>{const o=fm[u.slot];u.posAtk=o.atk;u.fx={...u.fx};if(o.crit)u.fx.crit=(u.fx.crit||0)+o.crit;if(u.tac==='thu')u.fx.block=(u.fx.block||0)+10})});
+/* hợp kích đôi: gắn chiêu hợp kích vào người thứ nhất, cần người thứ hai còn đứng vững */
+ if(!spec.foes||spec.kind!=='arenaDef')for(const {c,a,b:bb} of (spec.noCombo?[]:teamCombos(team))){const U=us.find(u=>u.id===a&&u.side==='a'),P=us.find(u=>u.id===bb&&u.side==='a');if(!U||!P)continue;
+  const s1=U.sk.find(k=>k.a===c.a[0]),s2=P.sk.find(k=>k.a===c.a[1]);if(!s1||!s2)continue;
+  U.sk.push({a:c.id,n:c.n,mp:c.mp,tg:c.tg,ty:c.ty,x:c.x,pw:(s1.pw+s2.pw)*c.m,pj:true,combo:P})}
  const aTP=us.reduce((a,u)=>a+u.tp,0)/us.length,aNC=us.reduce((a,u)=>a+u.nc,0)/us.length;
  us.forEach(u=>{u.spd=clamp(10*Math.sqrt(u.tp/aTP),5,20);u.mpg=10+10*Math.min(2,u.nc/aNC)+(u.fx.mpR||0)});
  const b={si,units:us,act:null,over:null,time:0,auto,log:[],kind:spec.kind||'stage',title:spec.title||`${stName(si)} · ${CH[Math.floor(si/6)].n}`,ci:spec.ci!==undefined?spec.ci:Math.floor(si/6),limit:spec.limit||BATTLE_LIMIT,spec};
@@ -492,10 +521,11 @@ function act(b,u){
  const fr=foes.filter(v=>v.slot<3),pool=fr.length?fr:foes,rnd=a=>a[Math.floor(Math.random()*a.length)];
  const hurtAlly=allies.filter(v=>v.hp/v.mhp<(u.tac==='ho'?.8:.65)||v.poison||v.stun||v.frz);
  if(u.tac==='ho'&&allies.length>1){const m=allies.filter(v=>v!==u).reduce((a,v)=>v.mp<a.mp?v:a);m.mp=Math.min(100,m.mp+6)}
- const can=u.sk.filter(s=>u.mp>=s.mp&&(s.ty!=='heal'||hurtAlly.length)).sort((a,b2)=>u.boss&&!u.rage?a.mp-b2.mp:b2.mp-a.mp); /* trùm: lúc đầu dùng chiêu nhẹ, khi cuồng nộ tung chiêu mạnh nhất */
+ const cOk=s=>!s.combo||(!s.combo.dead&&!s.combo.stun&&!s.combo.frz),save=u.sk.find(s=>s.combo&&!s.combo.dead&&u.mp<s.mp); /* để dành nội lực cho hợp kích */
+ const can=u.sk.filter(s=>u.mp>=s.mp&&(s.ty!=='heal'||hurtAlly.length)&&cOk(s)&&(!save||s.ty==='heal')).sort((a,b2)=>u.boss&&!u.rage?a.mp-b2.mp:b2.mp-a.mp); /* trùm: lúc đầu dùng chiêu nhẹ, khi cuồng nộ tung chiêu mạnh nhất */
  const use=can.length&&(u.side==='e'||b.auto||u.q)?can[0]:null;
  let A;
- if(use){u.mp-=use.mp;u.q=false;u.rec.skill++;HOOK.say(u,use.n+'!');HOOK.sfx(use);blog(b,`${u.name} thi triển ${use.n}.`,u.side);
+ if(use){u.mp-=use.mp;u.q=false;u.rec.skill++;HOOK.say(u,use.n+'!');HOOK.sfx(use);if(use.combo){HOOK.float(use.combo,'Hợp kích!','#ff9ad0');use.combo.ox=0;(b.combos=b.combos||{})[use.a]=1;blog(b,`${u.name} cùng ${use.combo.name} thi triển hợp kích ${use.n}!`,u.side)}blog(b,`${u.name} thi triển ${use.n}.`,u.side);
   const x=use.x;let pw=use.pw;if(x.lowHp&&u.hp<u.mhp/2)pw*=1+x.lowHp/100;
   const tg=use.tg==='one'?[pickFoe(u,pool,foes)]:use.tg==='row'?pool:use.tg==='all'?foes:use.tg==='rand'?Array.from({length:x.hits||1},()=>rnd(foes)):[hurtAlly.sort((a,c)=>a.hp/a.mhp-c.hp/c.mhp)[0]];
   A={u,t:0,dur:.85,hit:false,tg,pw,ty:use.ty,x,sk:use,heal:use.ty==='heal',pj:use.pj&&!VFXM[use.a],kind:use.pj?'proj':'melee'};HOOK.vfx(u,tg,use)}
@@ -507,10 +537,12 @@ function impact(b,A){const u=A.u;if(A.kind==='none')return;
  let tot=0;const x=A.x,multi=A.sk&&A.sk.tg==='one'&&x.hits?x.hits:1;
  A.tg.forEach(v=>{for(let i=0;i<multi;i++)tot+=strike(b,u,v,A.pw,A.ty,x,false)});
  if(x.shield&&tot){u.sh+=Math.round(tot*x.shield/100);HOOK.float(u,'Khiên','#cfefff')}
+ if(x.teamShield&&tot)b.units.filter(v=>v.side===u.side&&!v.dead&&v!==u).forEach(v=>{v.sh+=Math.round(tot*x.teamShield/100);HOOK.float(v,'Khiên','#cfefff')});
+ if(x.heal&&!u.dead){const h=Math.min(u.mhp-u.hp,Math.round(u.mhp*x.heal/100));u.hp+=h;u.rec.heal+=h;if(h)HOOK.float(u,'+'+h,'#7dff9a')}
  if(x.ctr)u.ctrN=x.ctr+1;
  if(x.self){u.hp=Math.max(1,u.hp-Math.round(u.mhp*x.self/100))}
  if(x.first)u.atb+=x.first;
- HOOK.shake(A.sk?1+AD[A.sk.a].r*.8:.4);if(!A.sk)HOOK.tone(200,.07,'sawtooth')}
+ HOOK.shake(A.sk?1+(AD[A.sk.a]?AD[A.sk.a].r:2)*.8:.4);if(!A.sk)HOOK.tone(200,.07,'sawtooth')}
 /* Tiến trận đấu thêm dt giây (đã nhân tốc độ). Khi kết thúc đặt b.over={win,timeout}. */
 function step(b,dt){if(b.over)return;b.time+=dt;
  if(b.act){const A=b.act;A.t+=dt;const k=Math.min(1,A.t/A.dur);
@@ -648,14 +680,14 @@ const VFXD={
  ghost(v,k){v.tg.forEach(t=>{const p=cen(t),o=cen(v.u);for(let i=0;i<4;i++){const kk=clamp(k*1.5-i*.1,0,1);ctx.globalAlpha=.5-i*.1;const sp=spr(v.u.look,v.u.mask).w,w=16*v.u.sc;ctx.drawImage(sp,Math.round(lerp(o.x,p.x,kk)-w/2),Math.round(lerp(o.y,p.y,kk)-w/2),w,w)}ctx.globalAlpha=1;if(k>.5)for(let i=0;i<3;i++)line(p.x-10,p.y-6+i*6,p.x+10,p.y-8+i*6,1,v.c1)})},
  heal(v,k){v.tg.forEach(t=>{if(!t)return;const p=cen(t);for(let i=0;i<6;i++)px(p.x-8+i*3,p.y+8-k*20-(i%2)*4,2,2,v.c1)})}};
 const VTYPE={ng:'stab',nc:'sorrow',heal:'heal'};
-function vfx(u,tg,sk){const m=VFXM[sk.a]||[VTYPE[sk.ty]||'fist','#ffffff','#ffd84a'],r=AD[sk.a]?AD[sk.a].r:0;
+function vfx(u,tg,sk){const m=VFXM[sk.a]||[VTYPE[sk.ty]||'fist','#ffffff','#ffd84a'],r=AD[sk.a]?AD[sk.a].r:CD[sk.a]?2:0;
  VF.push({k:m[0],c1:m[1],c2:m[2],u,tg:tg.filter(Boolean),t:0,dur:m[0]==='dragon'?1:.85});if(r>=2)FLASH=.18}
 function drawVfx(){VF.forEach(v=>{const k=clamp(v.t/v.dur,0,1);try{(VFXD[v.k]||VFXD.fist)(v,k)}catch(e){}});
  if(FLASH>0){ctx.globalAlpha=Math.min(.5,FLASH*3);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
 function tickVfx(ed){VF.forEach(v=>v.t+=ed);VF=VF.filter(v=>v.t<v.dur);FLASH=Math.max(0,FLASH-ed)}
 /* Âm thanh theo kiểu chiêu và độ mạnh (phẩm chất, nội lực tiêu hao). */
 const SFXW={dragon:'sawtooth',seven:'sawtooth',fist:'square',claw:'sawtooth',ice:'triangle',seal:'triangle',beams6:'square',slash9:'square',heal:'triangle',finger:'triangle',taiji:'sine',twin:'triangle',ghost:'sawtooth'};
-function sfx(sk){const m=VFXM[sk.a],k=m?m[0]:'fist',w=SFXW[k]||'square',r=AD[sk.a]?AD[sk.a].r:0,base=sk.ty==='heal'?660:sk.ty==='nc'?440:330;
+function sfx(sk){const m=VFXM[sk.a],k=m?m[0]:'fist',w=SFXW[k]||'square',r=AD[sk.a]?AD[sk.a].r:CD[sk.a]?3:0,base=sk.ty==='heal'?660:sk.ty==='nc'?440:330;
  const n=2+r;for(let i=0;i<n;i++)setTimeout(()=>tone(base*Math.pow(1.26,i)*(k==='dragon'?.5:1),.08+r*.03,w,.03+r*.01),i*70);
  if(r>=2)setTimeout(()=>tone(80,.35,'sawtooth',.05),n*70)}
 /* Biểu tượng trạng thái 5×5 trên đầu nhân vật */
@@ -707,7 +739,7 @@ function startBattle(si){const b=newBattle(si,S.team,S.auto);
  if(!b){toast('Hãy xếp ít nhất một hiệp khách vào Bố trận.');setTab('team');return}
  B=b;FL=[];PT=[];tone(330,.12);tone(495,.18);
  document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
-function battleEnd(){const si=B.si,o=B.over;let msg;
+function battleEnd(){const si=B.si,o=B.over;let msg;const nc=Object.keys(B.combos||{}).filter(c=>!S.combos[c]);nc.forEach(c=>S.combos[c]=1);if(nc.length)setTimeout(()=>toast('Lĩnh hội hợp kích: '+nc.map(c=>CD[c].n).join(', ')),1200);
  if(o.win){const r=grantWin(si);if(r.first)backupNow(S);
   msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>${r.gear.length?`<p>Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>${it.set?` (bộ ${GSET[it.set].n})`:''}`).join(', ')}</p>`:''}`;
   tone(523,.1);setTimeout(()=>tone(659,.1),110);setTimeout(()=>tone(784,.25),220)}
@@ -811,9 +843,16 @@ function artsView(){const sh=shopGet(),left=Math.max(0,3*36e5-(Date.now()-sh.t))
   <p>${s.t?`Tầng <b>${s.t}</b>/10`:'Chưa lĩnh ngộ'} · Tàn quyển ${s.pg}${mx?'':'/'+cs.pg}</p>
   <p class="mut">${artLine(a)}${a.k!=='chieu'&&!mx?'<br>Tầng '+(s.t+1)+': '+fxText(a.fx(s.t+1)):''}</p>${ow?`<p class="mut">Đang dùng: ${HD[ow].n}</p>`:''}
   ${mx?'<p><b>Đã viên mãn</b></p>':`<button class="${s.t?'':'pri'}" data-art="${a.id}" ${s.pg<cs.pg||S.gold<cs.g?'disabled':''}>${s.t?`Tăng tầng · ${fmt(cs.g)} vàng`:'Lĩnh ngộ'}</button>`}</div>`}).join('')}</div>
+ ${comboView()}
  <h3>Tàng Kinh Các · hàng mới sau ${hh} giờ ${mm} phút</h3><div class="arts">${sh.items.map((it,i)=>{const a=AD[it.a];return`<div class="art"><h4 class="r${a.r}">${a.n}</h4><p>${KIND[a.k]} · ${phc(a.ph)} · ${it.q} tàn quyển</p>
   <button class="${it.gem?'gold':''}" data-buy="${i}" ${it.b||(it.gem?S.gems:S.gold)<it.p?'disabled':''}>${it.b?'Đã mua':`Mua · ${fmt(it.p)} ${it.gem?'ngọc':'vàng'}`}</button></div>`}).join('')}</div>
  <div class="row" style="margin-top:10px"><button data-reroll ${S.gems<20?'disabled':''}>Làm mới ngay · 20 ngọc</button></div>`}
+/* Hợp kích: đã phát hiện thì hiện đầy đủ; chưa thì chỉ gợi ý một nửa */
+function comboView(){const act=new Set(teamCombos(S.team).map(o=>o.c.id));S.team.filter(Boolean).forEach(id=>full(id).selfCombo.forEach(c=>act.add(c)));
+ const seen=c=>S.combos[c.id]||act.has(c.id);
+ return`<h3>Hợp kích · ${COMBO.filter(seen).length}/${COMBO.length}</h3><p class="mut">Hai hiệp khách cùng đội mang hai chiêu tương hợp sẽ có thêm chiêu hợp kích (người thứ hai phải còn đứng được). Nội công hợp với chiêu thức sẽ tăng cường chiêu đó.</p>
+ <div class="arts">${COMBO.map(c=>{const k=seen(c);return`<div class="art ${k?'':'none'}"><h4 class="r${k?2:0}">${k?c.n:'？？？'}${act.has(c.id)?' · <span style="color:#7dff9a">đang có</span>':''}</h4>
+ <p>${c.t==='pair'?'Song nhân':'Nội công + chiêu'} · ${k?c.a.map(a=>AD[a].n).join(' + '):AD[c.a[0]].n+' + ？'}</p>${k?`<p>${c.d}</p>${c.t==='pair'?`<p class="mut">${c.mp} nội lực · uy lực ×${c.m} tổng hai chiêu${c.x?' · '+xText(c.x):''}</p>`:''}`:''}</div>`}).join('')}</div>`}
 function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleRate(),n=dzAvail(),MB=merB();
  const nxt=k<96?MER[m]:null,cost=k<96?merCost(k):0,brk=p===7;
  const wait=n<5?Math.max(0,Math.ceil((12e5-(Date.now()-S.dz.t))/6e4)):0;

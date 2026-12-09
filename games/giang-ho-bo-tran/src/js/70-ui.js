@@ -4,7 +4,7 @@ function startBattle(si){const b=newBattle(si,S.team,S.auto);
  if(!b){toast('Hãy xếp ít nhất một hiệp khách vào Bố trận.');setTab('team');return}
  B=b;FL=[];PT=[];tone(330,.12);tone(495,.18);
  document.getElementById('tabs').style.display='none';panel.style.display='none';bbar.style.display='block';skillBar();renderBar()}
-function battleEnd(){const si=B.si,o=B.over;let msg;
+function battleEnd(){const si=B.si,o=B.over;let msg;const nc=Object.keys(B.combos||{}).filter(c=>!S.combos[c]);nc.forEach(c=>S.combos[c]=1);if(nc.length)setTimeout(()=>toast('Lĩnh hội hợp kích: '+nc.map(c=>CD[c].n).join(', ')),1200);
  if(o.win){const r=grantWin(si);if(r.first)backupNow(S);
   msg=`<h2>Chiến thắng!</h2><p>${stName(si)} đã bị chinh phục. Nhận <b>${fmt(r.g)} vàng</b>, <b>${r.q} chân khí</b>${r.gem?`, <b>${r.gem} ngọc</b> thưởng lần đầu`:''}.</p><p>Tàn quyển võ công: ${Object.entries(r.drops).map(([a,c])=>`<b class="r${AD[a].r}">${AD[a].n}</b> ×${c}`).join(', ')}</p>${r.gear.length?`<p>Trang bị: ${r.gear.map(it=>`<b style="color:${QUAL[it.q].c}">${iname(it)}</b>${it.set?` (bộ ${GSET[it.set].n})`:''}`).join(', ')}</p>`:''}`;
   tone(523,.1);setTimeout(()=>tone(659,.1),110);setTimeout(()=>tone(784,.25),220)}
@@ -108,9 +108,16 @@ function artsView(){const sh=shopGet(),left=Math.max(0,3*36e5-(Date.now()-sh.t))
   <p>${s.t?`Tầng <b>${s.t}</b>/10`:'Chưa lĩnh ngộ'} · Tàn quyển ${s.pg}${mx?'':'/'+cs.pg}</p>
   <p class="mut">${artLine(a)}${a.k!=='chieu'&&!mx?'<br>Tầng '+(s.t+1)+': '+fxText(a.fx(s.t+1)):''}</p>${ow?`<p class="mut">Đang dùng: ${HD[ow].n}</p>`:''}
   ${mx?'<p><b>Đã viên mãn</b></p>':`<button class="${s.t?'':'pri'}" data-art="${a.id}" ${s.pg<cs.pg||S.gold<cs.g?'disabled':''}>${s.t?`Tăng tầng · ${fmt(cs.g)} vàng`:'Lĩnh ngộ'}</button>`}</div>`}).join('')}</div>
+ ${comboView()}
  <h3>Tàng Kinh Các · hàng mới sau ${hh} giờ ${mm} phút</h3><div class="arts">${sh.items.map((it,i)=>{const a=AD[it.a];return`<div class="art"><h4 class="r${a.r}">${a.n}</h4><p>${KIND[a.k]} · ${phc(a.ph)} · ${it.q} tàn quyển</p>
   <button class="${it.gem?'gold':''}" data-buy="${i}" ${it.b||(it.gem?S.gems:S.gold)<it.p?'disabled':''}>${it.b?'Đã mua':`Mua · ${fmt(it.p)} ${it.gem?'ngọc':'vàng'}`}</button></div>`}).join('')}</div>
  <div class="row" style="margin-top:10px"><button data-reroll ${S.gems<20?'disabled':''}>Làm mới ngay · 20 ngọc</button></div>`}
+/* Hợp kích: đã phát hiện thì hiện đầy đủ; chưa thì chỉ gợi ý một nửa */
+function comboView(){const act=new Set(teamCombos(S.team).map(o=>o.c.id));S.team.filter(Boolean).forEach(id=>full(id).selfCombo.forEach(c=>act.add(c)));
+ const seen=c=>S.combos[c.id]||act.has(c.id);
+ return`<h3>Hợp kích · ${COMBO.filter(seen).length}/${COMBO.length}</h3><p class="mut">Hai hiệp khách cùng đội mang hai chiêu tương hợp sẽ có thêm chiêu hợp kích (người thứ hai phải còn đứng được). Nội công hợp với chiêu thức sẽ tăng cường chiêu đó.</p>
+ <div class="arts">${COMBO.map(c=>{const k=seen(c);return`<div class="art ${k?'':'none'}"><h4 class="r${k?2:0}">${k?c.n:'？？？'}${act.has(c.id)?' · <span style="color:#7dff9a">đang có</span>':''}</h4>
+ <p>${c.t==='pair'?'Song nhân':'Nội công + chiêu'} · ${k?c.a.map(a=>AD[a].n).join(' + '):AD[c.a[0]].n+' + ？'}</p>${k?`<p>${c.d}</p>${c.t==='pair'?`<p class="mut">${c.mp} nội lực · uy lực ×${c.m} tổng hai chiêu${c.x?' · '+xText(c.x):''}</p>`:''}`:''}</div>`}).join('')}</div>`}
 function trainView(){const k=S.mer,m=Math.floor(k/8),p=k%8,ia=idleAmt(),ir=idleRate(),n=dzAvail(),MB=merB();
  const nxt=k<96?MER[m]:null,cost=k<96?merCost(k):0,brk=p===7;
  const wait=n<5?Math.max(0,Math.ceil((12e5-(Date.now()-S.dz.t))/6e4)):0;

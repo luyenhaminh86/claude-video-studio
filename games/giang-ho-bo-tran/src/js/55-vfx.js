@@ -34,14 +34,14 @@ const VFXD={
  ghost(v,k){v.tg.forEach(t=>{const p=cen(t),o=cen(v.u);for(let i=0;i<4;i++){const kk=clamp(k*1.5-i*.1,0,1);ctx.globalAlpha=.5-i*.1;const sp=spr(v.u.look,v.u.mask).w,w=16*v.u.sc;ctx.drawImage(sp,Math.round(lerp(o.x,p.x,kk)-w/2),Math.round(lerp(o.y,p.y,kk)-w/2),w,w)}ctx.globalAlpha=1;if(k>.5)for(let i=0;i<3;i++)line(p.x-10,p.y-6+i*6,p.x+10,p.y-8+i*6,1,v.c1)})},
  heal(v,k){v.tg.forEach(t=>{if(!t)return;const p=cen(t);for(let i=0;i<6;i++)px(p.x-8+i*3,p.y+8-k*20-(i%2)*4,2,2,v.c1)})}};
 const VTYPE={ng:'stab',nc:'sorrow',heal:'heal'};
-function vfx(u,tg,sk){const m=VFXM[sk.a]||[VTYPE[sk.ty]||'fist','#ffffff','#ffd84a'],r=AD[sk.a]?AD[sk.a].r:0;
+function vfx(u,tg,sk){const m=VFXM[sk.a]||[VTYPE[sk.ty]||'fist','#ffffff','#ffd84a'],r=AD[sk.a]?AD[sk.a].r:CD[sk.a]?2:0;
  VF.push({k:m[0],c1:m[1],c2:m[2],u,tg:tg.filter(Boolean),t:0,dur:m[0]==='dragon'?1:.85});if(r>=2)FLASH=.18}
 function drawVfx(){VF.forEach(v=>{const k=clamp(v.t/v.dur,0,1);try{(VFXD[v.k]||VFXD.fist)(v,k)}catch(e){}});
  if(FLASH>0){ctx.globalAlpha=Math.min(.5,FLASH*3);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
 function tickVfx(ed){VF.forEach(v=>v.t+=ed);VF=VF.filter(v=>v.t<v.dur);FLASH=Math.max(0,FLASH-ed)}
 /* Âm thanh theo kiểu chiêu và độ mạnh (phẩm chất, nội lực tiêu hao). */
 const SFXW={dragon:'sawtooth',seven:'sawtooth',fist:'square',claw:'sawtooth',ice:'triangle',seal:'triangle',beams6:'square',slash9:'square',heal:'triangle',finger:'triangle',taiji:'sine',twin:'triangle',ghost:'sawtooth'};
-function sfx(sk){const m=VFXM[sk.a],k=m?m[0]:'fist',w=SFXW[k]||'square',r=AD[sk.a]?AD[sk.a].r:0,base=sk.ty==='heal'?660:sk.ty==='nc'?440:330;
+function sfx(sk){const m=VFXM[sk.a],k=m?m[0]:'fist',w=SFXW[k]||'square',r=AD[sk.a]?AD[sk.a].r:CD[sk.a]?3:0,base=sk.ty==='heal'?660:sk.ty==='nc'?440:330;
  const n=2+r;for(let i=0;i<n;i++)setTimeout(()=>tone(base*Math.pow(1.26,i)*(k==='dragon'?.5:1),.08+r*.03,w,.03+r*.01),i*70);
  if(r>=2)setTimeout(()=>tone(80,.35,'sawtooth',.05),n*70)}
 /* Biểu tượng trạng thái 5×5 trên đầu nhân vật */

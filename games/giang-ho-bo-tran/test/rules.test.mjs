@@ -175,3 +175,16 @@ test('mã lưu giữ nguyên túi đồ và đồ đang mặc', ()=>{
  const g=loadGame(),S=g.getS(),it=g.rollItem(4,2,'ya');S.inv.push(it);g.equipItem('tieuho',it.u);
  const r=g.importCode(g.exportCode(S));assert.ok(r.ok);assert.equal(r.state.owned.tieuho.gear.ya,it.u);assert.equal(r.state.inv.length,1);
 });
+
+test('hợp kích: đôi chiêu tương hợp sinh chiêu mới, nội công tăng cường chiêu', ()=>{
+ const g=loadGame(),S=g.getS();
+ S.owned.luckiem=S.owned.luckiem||{lv:1,st:0,eq:{}};S.owned.atu=S.owned.atu||JSON.parse(JSON.stringify(S.owned.luckiem));
+ S.arts.ngocnukiem={t:3,pg:0};S.arts.toanchan={t:3,pg:0};S.arts.tuha={t:3,pg:0};S.arts.hoason={t:3,pg:0};
+ S.owned.luckiem.eq.c1='ngocnukiem';S.owned.atu.eq.c1='toanchan';S.team=['luckiem','atu',null,null,null,null];
+ const tc=g.teamCombos(S.team);assert.equal(tc.length,1);assert.equal(tc[0].c.id,'songkiem');
+ const b=g.newBattle(0,S.team,true);const u=b.units.find(u=>u.id==='luckiem');
+ const sk=u.sk.find(k=>k.a==='songkiem');assert.ok(sk,'có chiêu hợp kích');assert.ok(sk.pw>u.sk[0].pw);
+ const base=g.full('atu').sk[0];S.owned.atu.eq.c1='hoason';const plain=g.full('atu').sk[0];S.owned.atu.eq.noi='tuha';
+ const boosted=g.full('atu');assert.deepEqual([...boosted.selfCombo],['tuhahoason']);assert.ok(boosted.sk[0].x.crit>=plain.x.crit+20);
+ assert.equal(g.COMBO.length>=8,true);for(const c of g.COMBO)for(const a of c.a)assert.ok(g.AD[a],c.id+' '+a);
+});

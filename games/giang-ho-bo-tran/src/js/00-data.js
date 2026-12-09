@@ -69,18 +69,36 @@ const ARTS=[
  P('langba','Lăng Ba Vi Bộ','khinh','tieudao',2,t=>({tpP:4*t,dodge:t,mpDodge:2*t}),'Đoàn Dự','Bộ pháp theo 64 quẻ Dịch; mỗi lần né được còn hồi nội lực.'),
  P('thanhanh','Thần Hành Bách Biến','khinh','gh',2,t=>({tpP:3*t,dodge:.6*t,first:6*t}),'Vi Tiểu Bảo','Chạy trốn thiên hạ vô địch.')];
 const AD=Object.fromEntries(ARTS.map(a=>[a.id,a]));
+/* ---- HỢP KÍCH ----
+   pair: hai hiệp khách cùng đội, người thứ nhất mang chiêu a[0], người thứ hai mang chiêu a[1] → người thứ nhất có thêm chiêu hợp kích
+   (uy lực = tổng uy lực hai chiêu × m). self: một người mang nội công a[0] và chiêu a[1] → chiêu a[1] được tăng cường (mod). */
+const COMBO=[
+ {id:'songkiem',n:'Song Kiếm Hợp Bích',t:'pair',a:['ngocnukiem','toanchan'],mp:60,tg:'one',ty:'ng',m:1.3,x:{hits:3,crit:15},d:'Ngọc Nữ Tố Tâm Kiếm và Toàn Chân Kiếm Pháp bổ khuyết cho nhau — như Dương Quá và Tiểu Long Nữ hợp kích.'},
+ {id:'kiemkhi',n:'Kiếm Khí Tung Hoành',t:'pair',a:['lucmach','docco'],mp:80,tg:'rand',ty:'nc',m:.9,x:{hits:9,sure:1},d:'Kiếm khí vô hình của Lục Mạch dẫn theo kiếm ý vô chiêu của Độc Cô, chín đạo không thể né.'},
+ {id:'caibang',n:'Cái Bang Song Tuyệt',t:'pair',a:['hanglong','dacau'],mp:75,tg:'row',ty:'ng',m:1.1,x:{stun:35,kb:30},d:'Hai tuyệt kỹ trấn bang của Cái Bang cùng xuất: chưởng phong quét hàng trước, bổng pháp khóa chân.'},
+ {id:'daohoa',n:'Đào Hoa Lạc Anh',t:'pair',a:['lanhoa','danchi'],mp:60,tg:'all',ty:'ng',m:1,x:{stun:30},d:'Phất huyệt thủ và đạn chỉ của Hoàng Dược Sư kết thành trận hoa rơi điểm huyệt cả đội địch.'},
+ {id:'luongnghi',n:'Thái Cực Lưỡng Nghi',t:'pair',a:['thaicuckiem','thaicucquyen'],mp:60,tg:'one',ty:'nc',m:1.1,x:{shield:80,ctr:2,teamShield:25},d:'Kiếm và quyền Thái Cực âm dương tương sinh; tạo khiên cho cả đội.'},
+ {id:'tieudao',n:'Tiêu Dao Song Tuyệt',t:'pair',a:['sinhtu','chietmai'],mp:65,tg:'one',ty:'nc',m:1.2,x:{poi:100,dot:3,drain:40},d:'Sinh Tử Phù gieo hàn độc, Chiết Mai Thủ cướp sạch nội lực — tuyệt học của phái Tiêu Dao.'},
+ {id:'banghoa',n:'Băng Hỏa Lưỡng Trọng',t:'pair',a:['hanbang','thatthuong'],mp:65,tg:'one',ty:'nc',m:1.35,x:{frz:60},d:'Hàn khí của Vi Nhất Tiếu và kình lực Thất Thương của Tạ Tốn — hai vị pháp vương Minh giáo.'},
+ {id:'hacbach',n:'Hắc Bạch Song Sát',t:'pair',a:['bachcot','tichta'],mp:65,tg:'one',ty:'ng',m:1.25,x:{hits:2,poi:60,ls:25,first:30},d:'Trảo độc và kiếm quỷ mị của tà phái, nhanh và tàn nhẫn.'},
+ {id:'cuuduongthaicuc',n:'Cửu Dương hộ Thái Cực',t:'self',a:['cuuduong','thaicucquyen'],mod:{x:{shield:30,heal:8}},d:'Có nội lực Cửu Dương, Thái Cực Quyền dày khiên hơn và còn hồi 8% sinh lực.'},
+ {id:'bacminhlucmach',n:'Bắc Minh dưỡng Lục Mạch',t:'self',a:['bacminh','lucmach'],mod:{mp:-20},d:'Nội lực Bắc Minh như biển, Lục Mạch Thần Kiếm tốn ít hơn 20 nội lực.'},
+ {id:'tuhahoason',n:'Tử Hà nhập kiếm',t:'self',a:['tuha','hoason'],mod:{x:{crit:20},m:1.15},d:'Tử Hà Thần Công thúc kiếm Hoa Sơn: +15% uy lực, +20% bạo kích.'},
+ {id:'ngocnutamkiem',n:'Ngọc Nữ tâm kiếm hợp nhất',t:'self',a:['ngocnutam','ngocnukiem'],mod:{x:{hits:1}},d:'Tâm pháp và kiếm pháp Cổ Mộ đồng nguyên: Ngọc Nữ Tố Tâm Kiếm thêm một nhát.'}];
+const CD=Object.fromEntries(COMBO.map(c=>[c.id,c]));
 /* Hoạt ảnh riêng từng chiêu: [kiểu, màu chính, màu phụ]. Kiểu được vẽ trong 50-render.js (VFXD). */
 const VFXM={thaito:['fist','#ffb04a','#fff3a0'],toanchan:['arc','#8ad8ff','#ffffff'],hoason:['stab','#c8a0ff','#ffffff'],ngocphong:['needles','#ffe066','#9be05a'],
  nhatduong:['finger','#ffd84a','#7dff9a'],hanbang:['ice','#a8e0ff','#ffffff'],lanhoa:['petals','#f49ac0','#ffffff'],danchi:['pebbles','#d8c8a8','#ffffff'],
  thaicuckiem:['taiji','#ffffff','#1a1a2a'],dacau:['staff','#6ad06a','#2a8a3a'],bachcot:['claw','#e8e8d8','#c02a2a'],sinhtu:['seal','#cfe9ff','#8a5ad0'],
  chietmai:['plum','#ff7a9a','#ffffff'],ngocnukiem:['twin','#ffffff','#ff9ad0'],thatthuong:['seven','#ff5a4a','#ffd84a'],hanglong:['dragon','#ffd84a','#ff8a2a'],
- docco:['slash9','#e8f4ff','#8ac0e8'],lucmach:['beams6','#b8f0ff','#ffffff'],thaicucquyen:['taiji','#e8e8e8','#202030'],amnhien:['sorrow','#4a6ad0','#b8c8ff'],tichta:['ghost','#d02a4a','#1a0a14']};
+ docco:['slash9','#e8f4ff','#8ac0e8'],lucmach:['beams6','#b8f0ff','#ffffff'],thaicucquyen:['taiji','#e8e8e8','#202030'],amnhien:['sorrow','#4a6ad0','#b8c8ff'],tichta:['ghost','#d02a4a','#1a0a14'],
+ songkiem:['twin','#ffffff','#8ad8ff'],kiemkhi:['beams6','#e8f4ff','#ffd84a'],caibang:['dragon','#6ad06a','#ffd84a'],daohoa:['petals','#f49ac0','#d8c8a8'],luongnghi:['taiji','#ffffff','#202030'],tieudao:['seal','#8ae0d0','#8a5ad0'],banghoa:['seven','#a8e0ff','#ff5a4a'],hacbach:['ghost','#e8e8d8','#c02a2a']};
 const KIND={chieu:'Chiêu thức',noi:'Nội công',khinh:'Khinh công'},RARV=['Phàm phẩm','Thượng phẩm','Tuyệt thế'];
 const SLOTS=[['c1','Chiêu thức 1','chieu',0],['noi','Nội công','noi',0],['c2','Chiêu thức 2','chieu',1],['khinh','Khinh công','khinh',2]];
 const TGN={one:'một kẻ địch',row:'cả hàng trước',all:'mọi kẻ địch',rand:'kẻ địch ngẫu nhiên',ally:'đồng đội yếu nhất'};
 const FXL={slP:['Sinh lực','%'],ngP:['Ngoại công','%'],ncP:['Nội công','%'],tpP:['Thân pháp','%'],dbP:['Độ bền','%'],mpR:['Hồi nội lực mỗi lượt',''],regen:['Hồi máu mỗi lượt','%'],ls:['Hút máu','%'],refl:['Phản đòn','%'],res:['Kháng hiệu ứng','%'],iblock:['Hóa giải nội công','%'],dodge:['Né tránh','%'],crit:['Bạo kích','%'],block:['Đỡ đòn','%'],first:['Ra đòn sớm',''],mpHit:['Hút nội lực mỗi đòn',''],mpDodge:['Hồi nội lực khi né',''],poiImm:['Miễn nhiễm độc','']};
 const fxText=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>k==='poiImm'?'Miễn nhiễm độc':`${FXL[k][0]} +${+v.toFixed(1)}${FXL[k][1]}`).join(', ')||'Chưa có';
-function xText(x){const o=[];if(x.hits)o.push(`${x.hits} đòn`);if(x.sure)o.push('không thể né hay đỡ');if(x.crit)o.push(`+${x.crit}% bạo kích`);if(x.breakS)o.push('phá khiên');if(x.stun)o.push(`${x.stun}% điểm huyệt (bất động 1 lượt)`);if(x.frz)o.push(`${x.frz}% đóng băng (mất 1 lượt)`);
+function xText(x){const o=[];if(x.teamShield)o.push(`khiên ${x.teamShield}% cho đồng đội`);if(x.heal)o.push(`hồi ${x.heal}% sinh lực`);if(x.hits)o.push(`${x.hits} đòn`);if(x.sure)o.push('không thể né hay đỡ');if(x.crit)o.push(`+${x.crit}% bạo kích`);if(x.breakS)o.push('phá khiên');if(x.stun)o.push(`${x.stun}% điểm huyệt (bất động 1 lượt)`);if(x.frz)o.push(`${x.frz}% đóng băng (mất 1 lượt)`);
  if(x.poi)o.push(`${x.poi}% gây độc 3 lượt${x.dot?' (độc nặng ×'+x.dot+')':''}`);if(x.ls)o.push(`hút máu ${x.ls}%`);if(x.shield)o.push(`tạo khiên ${x.shield}% sát thương gây ra`);if(x.ctr)o.push(`phản kích mọi đòn trong ${x.ctr} lượt`);if(x.self)o.push(`tự tổn ${x.self}% sinh lực`);
  if(x.lowHp)o.push(`+${x.lowHp}% sát thương khi máu dưới 50%`);if(x.drain)o.push(`cướp ${x.drain} nội lực`);if(x.kb)o.push('đẩy lùi lượt ra đòn');if(x.first)o.push('sau đó ra đòn sớm hơn');if(x.cleanse)o.push('giải độc, giải huyệt, phá băng');return o.join(', ')}
 const fText=f=>Object.entries(f).map(([k,v])=>`${v}×${AN[k]}`).join(' + ');

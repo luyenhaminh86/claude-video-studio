@@ -13,7 +13,13 @@ function full(id){const h=HD[id],o=S.owned[id],ap=apt(id),R=REALMS[o.rl],rm=RAR[
  for(const k in b){const base=b[k]*rm,lv=base*(1+L*(GR0[k]+.012*ap[GROW[k]])),wP=pas[k+'P']||0,mP=M[k+'P']||0,gF=G.flat[k]||0,gP=G.P[k+'P']||0;st[k]=Math.round((lv*R.m+gF)*(1+(wP+mP+gP)/100));st.parts[k]=[base,lv,lv*R.m,wP,mP,gF,gP]}
  const rb=1+(o.rl>=3?.1:0)+(o.rl>=4?.1:0);
  st.sk=['c1','c2'].map(s=>o.eq[s]).filter(a=>a&&S.arts[a]&&S.arts[a].t).map(a=>skillOf(a,S.arts[a].t,artMult(a,id)*rb,st,h.c));
+ st.selfCombo=[];for(const c of COMBO)if(c.t==='self'&&o.eq.noi===c.a[0]&&S.arts[c.a[0]]&&S.arts[c.a[0]].t){const sk=st.sk.find(k=>k.a===c.a[1]);if(sk){applyMod(sk,c.mod);st.selfCombo.push(c.id)}}
  return st}
+/* Tăng cường một chiêu theo tương hợp nội công – chiêu thức */
+function applyMod(sk,m){if(m.mp)sk.mp=Math.max(10,sk.mp+m.mp);if(m.m)sk.pw*=m.m;if(m.x){const x={...sk.x};for(const k in m.x)x[k]=(x[k]||0)+m.x[k];sk.x=x}}
+/* Hợp kích đôi đang có trong một đội (mảng id). Trả về [{c,a:id người ra chiêu,b:id người phối hợp}] */
+function teamCombos(team){const out=[],ids=team.filter(Boolean),has=(id,a)=>['c1','c2'].some(s=>S.owned[id].eq[s]===a)&&S.arts[a]&&S.arts[a].t;
+ for(const c of COMBO){if(c.t!=='pair')continue;const A=ids.find(id=>has(id,c.a[0])),Bq=ids.find(id=>id!==A&&has(id,c.a[1]));if(A&&Bq)out.push({c,a:A,b:Bq})}return out}
 function foeFull(f,si){const b=CLS[f.c].b,bo=!!f.boss,st={cls:f.c,fx:{},parts:{}},bm={sl:3.2,ng:1.4,nc:1.4,tp:1.15,db:1.2};
  for(const k in b)st[k]=Math.round(b[k]*f.p*(bo?bm[k]:1)*(k==='tp'?1:1));
  const t=1+Math.floor(si/4);if(f.pas){const pf=pasFx(f.pas,null,t);for(const k of['sl','ng','nc','tp','db'])if(pf[k+'P'])st[k]=Math.round(st[k]*(1+pf[k+'P']/100));addFx(st.fx,Object.fromEntries(Object.entries(pf).filter(([k])=>!k.endsWith('P'))))}
