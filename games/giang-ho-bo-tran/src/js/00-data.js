@@ -251,6 +251,17 @@ const STORY=[
  {intro:'Hắc Mộc Nhai, tổng đàn Nhật Nguyệt thần giáo. Trận chiến cuối cùng.',
   pre:[['b','Nhật xuất Đông Phương, duy ngã bất bại!'],['a','Một đám người không quen biết, đi cùng nhau từ một làng nhỏ ven rừng trúc… để đến đây.'],['b','Vậy thì chết cùng nhau đi!']],
   after:'Đông Phương Bất Bại bại trận, Hắc Mộc Lệnh bị hủy. Đội hiệp khách không màng danh lợi, lặng lẽ trở về. Giang hồ từ đó lưu truyền tên họ. (Ải tinh anh vẫn chờ bạn.)'}];
+/* Cảnh từng ải: [tên, giờ (dawn/day/dusk/night/storm/blood), thời tiết (rain/snow/leaves/flies/fog/sand/embers/petals/''), địa danh vẽ thêm] */
+const SCENE=[
+ [['Đầu làng','dawn','leaves','village'],['Trúc lâm tiểu đạo','day','leaves',''],['Suối trúc','day','','bridge'],['Miếu hoang','dusk','leaves','temple'],['Rừng trúc đêm','night','flies',''],['Hang ổ Ngạc Thần','dusk','fog','cave']],
+ [['Khách điếm ven đường','day','','inn'],['Đèo Hổ Khẩu','day','leaves','cliff'],['Trạm tiêu cục','dusk','','camp'],['Trại ngoài trong mưa','storm','rain',''],['Kho lương','night','flies','camp'],['Đại sảnh Huyết Đao','blood','embers','altar']],
+ [['Cửa cốc','day','fog','cave'],['Bụi tình hoa','day','petals',''],['Đầm độc','dusk','fog','pond'],['Sơn động','night','flies','cave'],['Thạch thất','night','fog','tomb'],['Vực Tuyệt Tình','dusk','petals','cliff']],
+ [['Chân núi tuyết','day','snow','village'],['Cầu băng','dawn','snow','bridge'],['Cổng Lăng Tiêu Thành','day','snow','gate'],['Rừng thông đêm','night','snow',''],['Bão tuyết','storm','snow',''],['Đỉnh Lăng Tiêu','dusk','snow','tower']],
+ [['Bến đò','dawn','','boat'],['Cầu đá Cô Tô','day','petals','bridge'],['Phố thủy hương','day','','village'],['Mưa Giang Nam','storm','rain','boat'],['Thủy tạ đêm','night','flies','temple'],['Yến Tử Ổ','dusk','petals','tower']],
+ [['Ốc đảo','day','','pond'],['Bão cát','storm','sand',''],['Thành cổ đổ nát','dusk','sand','gate'],['Hang rắn','night','fog','cave'],['Đêm sa mạc','night','sand','camp'],['Bạch Đà Sơn Trang','dusk','','tower']],
+ [['Ngọ Môn','night','','gate'],['Ngự hoa viên','day','petals','pond'],['Hành lang cung cấm','night','flies',''],['Mưa cung đình','storm','rain','temple'],['Thái Hòa điện','dusk','','temple'],['Nóc điện đêm trăng','night','','moon']],
+ [['Chân vách Hắc Mộc','dusk','fog','cliff'],['Giỏ treo vách đá','day','fog','cliff'],['Hành lang ma giáo','night','embers','altar'],['Thành Đức điện','blood','embers','temple'],['Đêm trăng máu','blood','embers',''],['Tổng đàn Hắc Mộc','storm','embers','altar']]];
+const scName=si=>SCENE[Math.floor(si/6)]&&SCENE[Math.floor(si/6)][si%6]?SCENE[Math.floor(si/6)][si%6][0]:'';
 const NST=CH.length*6;
 /* Kiểu nhịp đả tọa, mở khi lĩnh ngộ nội công của các phái tương ứng */
 const DZSTY={deu:{n:'Đều đặn',ph:null,mul:1,d:'Chấm chạy đều, cung vàng đứng yên.'},

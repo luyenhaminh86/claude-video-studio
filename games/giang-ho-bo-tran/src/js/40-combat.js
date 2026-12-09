@@ -50,7 +50,7 @@ function newBattle(si,team,auto,spec){const us=[];spec=spec||{};
   U.sk.push({a:c.id,n:c.n,mp:c.mp,tg:c.tg,ty:c.ty,x:c.x,pw:(s1.pw+s2.pw)*c.m,pj:true,combo:P})}
  const aTP=us.reduce((a,u)=>a+u.tp,0)/us.length,aNC=us.reduce((a,u)=>a+u.nc,0)/us.length;
  us.forEach(u=>{u.spd=clamp(10*Math.sqrt(u.tp/aTP),5,20);u.mpg=10+10*Math.min(2,u.nc/aNC)+(u.fx.mpR||0)});
- const b={si,units:us,act:null,over:null,time:0,auto,log:[],kind:spec.kind||'stage',title:spec.title||`${stName(si)} · ${CH[Math.floor(si/6)].n}`,ci:spec.ci!==undefined?spec.ci:Math.floor(si/6),limit:spec.limit||BATTLE_LIMIT,spec};
+ const b={si,units:us,act:null,over:null,time:0,auto,log:[],kind:spec.kind||'stage',title:spec.title||`${stName(si)} · ${scName(si)}`,ci:spec.ci!==undefined?spec.ci:Math.floor(si/6),limit:spec.limit||BATTLE_LIMIT,spec};
  HOOK.start(b);return b}
 function blog(b,txt,side){b.log.push({t:b.time,txt,side});if(b.log.length>400)b.log.shift()}
 const kill=(b,v,by)=>{if(v.hp<=0&&!v.dead){v.hp=0;v.dead=true;v.dt=0;v.rec.dieT=b.time;if(by)by.rec.kills++;blog(b,`${v.name} gục ngã.`,v.side)}};

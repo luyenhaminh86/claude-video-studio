@@ -85,7 +85,7 @@ function mapView(){const ci=Math.floor(selSt/6),c=CH[ci],maxCh=Math.floor(Math.m
  <p class="story">${STORY[ci].intro}</p><div class="stages">${[0,1,2,3,4,5].map(n=>st(n)).join('')}</div>
  ${hardOpen(ci*6)?`<div class="lab2">Ải tinh anh</div><div class="stages hard">${[0,1,2,3,4,5].map(n=>st(n,1)).join('')}</div>`:''}`;
  const hd=selHd&&hardOpen(selSt),fs=hd?hardFoes(selSt):stageFoes(selSt),ff=fs.map(f=>foeFull(f,selSt)),ep=ff.reduce((a,f)=>a+pow(f),0),tp=teamPow(),m=S.hard[selSt]||0;
- return h+`<div class="card stc"><div class="row sb"><b>${hd?'Tinh anh ':''}${stName(selSt)}${selSt%6===5?' · Trùm':''}</b><span>Địch <b>${fmt(ep)}</b> · Đội <b style="color:${tp>=ep?'#2a7a2a':'#b02a1a'}">${fmt(tp)}</b></span></div>
+ return h+`<div class="card stc"><div class="row sb"><b>${hd?'Tinh anh ':''}${stName(selSt)} · ${scName(selSt)}${selSt%6===5?' · Trùm':''}</b><span>Địch <b>${fmt(ep)}</b> · Đội <b style="color:${tp>=ep?'#2a7a2a':'#b02a1a'}">${fmt(tp)}</b></span></div>
  <p class="foes">${fs.map(f=>f.boss?`<b>${f.n}</b>`:f.n).join(' · ')}</p>
  ${hd?`<p class="mut">${[['Thắng',1],['Không ai gục',2],[`Dưới ${HARD_T} giây`,4]].map(([t,b])=>`<span style="color:${m&b?'#2a7a2a':'#7a6a5a'}">${m&b?'★':'☆'} ${t}</span>`).join(' · ')} · mỗi sao mới 15 ngọc</p>`
   :`<p class="mut">Thưởng: ${fmt(stageGold(selSt))} vàng, ${stageQi(selSt)} chân khí, tàn quyển${selSt>S.cleared?` · lần đầu ${selSt%6===5?'100 ngọc':'20 ngọc'}`:''}</p>`}

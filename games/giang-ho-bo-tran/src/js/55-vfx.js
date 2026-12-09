@@ -49,7 +49,7 @@ function drawCastBack(){if(!CAST)return;const C=CAST,k=C.t/C.dur,u=C.u,o=cen(u),
  for(let i=0;i<3;i++){const r=(k*30+i*9)%26+4;ctx.globalAlpha=fade*(1-r/30);ring(o.x,u.y-2,r*u.sc/2,C.c,2,24)}ctx.globalAlpha=1}
 function drawCastFront(){if(!CAST)return;const C=CAST,k=C.t/C.dur,u=C.u,o=cen(u),fade=k<.1?k/.1:k>.7?Math.max(0,(1-k)/.3):1;
  for(let i=0;i<10;i++){const a=i*.63+T*3,h=((T*40+i*11)%30);ctx.globalAlpha=fade*(1-h/30);px(o.x+Math.cos(a)*7*u.sc/2,o.y+8*u.sc/2-h,2,2,i%3?C.c:'#fff')}ctx.globalAlpha=1;
- const bh=Math.round(14+14*TXS),by=Math.round(10+8*TXS),left=u.side==='a',sl=Math.min(1,k/.12),bw=Math.round(W*.62),bx=left?Math.round(-bw+bw*sl):Math.round(W-bw*sl);
+ const bh=Math.round(14+14*TXS),by=Math.round(16+10*TXS),left=u.side==='a',sl=Math.min(1,k/.12),bw=Math.round(W*.62),bx=left?Math.round(-bw+bw*sl):Math.round(W-bw*sl);
  ctx.globalAlpha=fade;ctx.fillStyle='#000c';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=C.c;ctx.fillRect(bx,by,bw,2);ctx.fillRect(bx,by+bh-2,bw,2);
  ctx.globalAlpha=fade*.35;ctx.fillRect(bx+(left?0:bw-bh-6),by,bh+6,bh);ctx.globalAlpha=fade;
  const ps=bh-4,sp=spr(u.look,u.mask,2).c,sx=left?bx+bw-ps-6:bx+6;ctx.save();ctx.translate(left?bx+3:bx+bw-3-ps,by+2);if(!left){ctx.translate(ps,0);ctx.scale(-1,1)}ctx.drawImage(sp,0,0,ps,ps);ctx.restore();
