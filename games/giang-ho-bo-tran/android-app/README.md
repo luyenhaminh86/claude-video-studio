@@ -36,3 +36,10 @@ File APK nằm ở `android/app/build/outputs/apk/debug/app-debug.apk`.
 ## Thông báo
 
 Bản APK dùng `@capacitor/local-notifications` để báo khi tâm cảnh đầy 5/5 và khi bế quan đủ 8 giờ. Lần đầu mở game, Android 13 trở lên sẽ hỏi quyền gửi thông báo; nếu từ chối thì game vẫn chạy bình thường, chỉ không có thông báo. Lịch thông báo được hẹn lại mỗi khi bạn rời app.
+
+## Tải APK có sẵn
+
+Mỗi lần thư mục game thay đổi, GitHub Actions build APK và đăng lên trang Releases với link cố định:
+https://github.com/luyenhaminh86/claude-video-studio/releases/download/giang-ho-apk/GiangHoBoTran.apk
+
+APK được ký bằng `debug.keystore` cố định trong thư mục này (khóa debug, mật khẩu chuẩn `android`), nên bản mới cài đè lên bản cũ và giữ nguyên tiến trình. Số phiên bản tăng theo số lượt build. Muốn phát hành công khai (Google Play) thì cần khóa ký riêng, cất trong GitHub Secrets.

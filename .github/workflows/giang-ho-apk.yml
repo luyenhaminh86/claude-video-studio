@@ -1,5 +1,6 @@
 # Build file APK cho Giang Hồ Bố Trận mỗi khi thư mục game thay đổi (hoặc chạy tay ở tab Actions).
-# APK nằm trong mục "Artifacts" của lượt chạy, tên giang-ho-bo-tran-apk.
+# APK nằm trong mục "Artifacts" của lượt chạy, và được đăng lên trang Releases (thẻ giang-ho-apk) để tải thẳng:
+# https://github.com/luyenhaminh86/claude-video-studio/releases/download/giang-ho-apk/GiangHoBoTran.apk
 name: Giang Hồ Bố Trận APK
 
 on:
@@ -8,6 +9,9 @@ on:
       - 'games/giang-ho-bo-tran/**'
       - '.github/workflows/giang-ho-apk.yml'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   apk:
@@ -49,3 +53,14 @@ jobs:
           name: giang-ho-bo-tran-apk
           path: games/giang-ho-bo-tran/android-app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Đăng APK lên trang Releases (link tải cố định)
+        working-directory: games/giang-ho-bo-tran/android-app/android/app/build/outputs/apk/debug
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app-debug.apk GiangHoBoTran.apk
+          gh release delete giang-ho-apk --cleanup-tag -y --repo "$GITHUB_REPOSITORY" || true
+          gh release create giang-ho-apk GiangHoBoTran.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Giang Hồ Bố Trận — bản Android 1.0.$GITHUB_RUN_NUMBER" \
+            --notes "Bản build tự động từ commit ${GITHUB_SHA::7}. Trên điện thoại Android: tải GiangHoBoTran.apk, mở file, cho phép cài từ nguồn này rồi bấm Cài đặt. Bản mới cài đè lên bản cũ, giữ nguyên tiến trình."
