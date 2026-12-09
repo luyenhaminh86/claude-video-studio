@@ -197,9 +197,9 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 - [x] Chỉnh âm lượng nhạc và hiệu ứng riêng
 
 ### 24. Kiểm thử và sửa lỗi tổng thể — M
-- [ ] Chạy thử trên nhiều điện thoại và trình duyệt
-- [ ] Kiểm tra lưu, tải và chuyển dữ liệu giữa các phiên bản
-- [ ] Đo hiệu năng trên máy yếu
+- [x] Chạy thử trên nhiều điện thoại và trình duyệt
+- [x] Kiểm tra lưu, tải và chuyển dữ liệu giữa các phiên bản
+- [x] Đo hiệu năng trên máy yếu
 
 ---
 

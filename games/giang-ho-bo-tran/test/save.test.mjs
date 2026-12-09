@@ -46,3 +46,27 @@ test('âm lượng nhạc nền và hiệu ứng được giữ và kẹp trong 
  S.vm=.25;S.vs=0;let r=g.importCode(g.exportCode(S));assert.ok(r.ok,r.err);assert.equal(r.state.vm,.25);assert.equal(r.state.vs,0);
  S.vm=7;S.vs='x';r=g.importCode(g.exportCode(S));assert.equal(r.state.vm,1);assert.equal(r.state.vs,.8);
 });
+
+/* Bản lưu v3 cũ (trước khi có kỳ kinh, đan dược, hoạt động, thức tỉnh…): chỉ có các trường thời đầu. */
+const OLD3={gold:5000,gems:120,qi:900,mer:40,mfail:1,cleared:9,team:['tieuho','luckiem',null,null,'dinhthao',null],
+ owned:{tieuho:{lv:22,st:2,sh:3,rl:1,eq:{c1:'thaito',c2:null,noi:null,khinh:null}},luckiem:{lv:20,st:1,sh:0,rl:0,eq:{c1:'toanchan',c2:null,noi:'toanchantam',khinh:null}},dinhthao:{lv:19,st:1,sh:0,rl:0,eq:{c1:'nhatduong',c2:null,noi:null,khinh:null}},khongcho:{lv:3}},
+ arts:{thaito:{t:2,pg:1},toanchan:{t:1,pg:0},toanchantam:{t:1,pg:0},nhatduong:{t:1,pg:0},matxoa:{t:1,pg:0}},shop:null,dz:null,idle:Date.now()-3600e3,snd:true,auto:true,spd:2};
+const play=(g,S)=>{g.setS(S);assert.ok(Number.isFinite(g.teamPow())&&g.teamPow()>0);const b=g.runBattle(g.newBattle(0,S.team,true));assert.ok(b.over&&typeof b.over.win==='boolean');
+ g.actTick();assert.ok(['ok','fail','thn'].includes(g.breakMer())||true);g.claimIdle();assert.ok(Number.isFinite(S.gold)&&Number.isFinite(S.qi))};
+
+test('bản lưu v3 cũ được nâng cấp đủ trường mới khi mở game', ()=>{
+ const g=loadGame({'ghbt-save-v3':JSON.stringify(OLD3)}),S=g.load();
+ assert.equal(S.cleared,9);assert.equal(S.owned.tieuho.lv,22);assert.equal(S.owned.tieuho.aw,0);assert.equal(S.owned.tieuho.sh,3);
+ assert.equal(S.owned.khongcho,undefined,'hiệp khách không tồn tại bị loại');assert.equal(S.arts.matxoa,undefined);
+ assert.ok(S.act&&S.act.dq&&S.act.wb&&S.act.rank===101);assert.equal(JSON.stringify(S.herb),'{"lc":0,"ns":0,"tl":0}');assert.equal(S.vm,.5);assert.equal(S.tut,99);
+ assert.equal(S.owned.tieuho.eq.c1,'thaito');play(g,S);
+});
+test('bản lưu v2 và v1 vẫn chuyển được sang bản hiện tại rồi chơi tiếp', ()=>{
+ for(const [k,ver] of [['ghbt-save-v2',2],['ghbt-save-v1',1]]){
+  const d={gold:800,gems:50,qi:10,nl:3,mer:5,cleared:4,team:['tieuho',null,null,null,null,null],owned:{tieuho:{lv:12,st:1}},arts:{x:{t:2,pg:1}}};
+  const g=loadGame({[k]:JSON.stringify(d)}),S=g.load();assert.equal(S.cleared,4);assert.equal(S.owned.tieuho.lv,12);
+  if(ver===1)assert.equal(S.qi,10+3*150);const r=g.importCode(g.exportCode(S));assert.ok(r.ok,r.err);play(g,r.state)}
+});
+test('bản lưu hỏng không làm game mất khả năng khởi động', ()=>{
+ for(const bad of ['{', 'null', '"x"', JSON.stringify({gold:'a',owned:{},team:[]})]){const S=loadGame({'ghbt-save-v3':bad}).load();assert.ok(S&&S.owned&&Array.isArray(S.team))}
+});

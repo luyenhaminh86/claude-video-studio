@@ -11,7 +11,7 @@ function migrate(d,ver){const s=fresh();['gold','gems','qi','mer','mfail','clear
  for(const id in d.owned){if(!HD[id])continue;const o=d.owned[id];s.owned[id]={...newHero(),lv:o.lv||1,st:o.st||1,sh:o.sh||0,rl:o.rl!==undefined?o.rl:Math.min(4,Math.floor(((o.lv||1)-1)/20))};if(f.owned[id])s.owned[id].eq={...f.owned[id].eq}}
  if(ver===2&&d.arts){let n=0;for(const a in d.arts)n+=(d.arts[a].t||0)*3+(d.arts[a].pg||0);for(let i=0;i<n;i++){const a=pickArt(.08).id;s.arts[a]=s.arts[a]||{t:0,pg:0};s.arts[a].pg++}}
  return s}
-function load(){try{let d=JSON.parse(localStorage.getItem(KEY));if(d)return Object.assign(fresh(),d);
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY));if(d){const r=sanitize(d);return r.ok?r.state:Object.assign(fresh(),d)}
  d=JSON.parse(localStorage.getItem('ghbt-save-v2'));if(d)return migrate(d,2);d=JSON.parse(localStorage.getItem('ghbt-save-v1'));if(d)return migrate(d,1)}catch(e){}return fresh()}
 /* ---- MÃ LƯU & SAO LƯU ---- */
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)};
@@ -42,7 +42,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
  {const A=actFresh(),x=d.act&&typeof d.act==='object'?d.act:{};s.act={...A,...x,dq:{...A.dq,...(x.dq||{})},ci:{...A.ci,...(x.ci||{})},wb:{...A.wb,...(x.wb||{})},stat:{...A.stat,...(x.stat||{})},ach:{...(x.ach||{})}};
   if(!(s.act.rank>=1&&s.act.rank<=101))s.act.rank=101;s.act.rank=Math.floor(s.act.rank);s.act.def=Array.from({length:6},(_,i)=>Array.isArray(x.def)&&s.owned[x.def[i]]?x.def[i]:null);s.act.dlog=Array.isArray(x.dlog)?x.dlog.slice(0,10):[]}
  for(const k of['vm','vs'])s[k]=typeof s[k]==='number'&&isFinite(s[k])?Math.max(0,Math.min(1,s[k])):fresh()[k];
- if(typeof s.tut!=='number')s.tut=s.cleared>=2?99:0;
+ if(typeof d.tut!=='number')s.tut=s.cleared>=2?99:0;
  s.combos={};for(const c in d.combos||{})if(CD[c])s.combos[c]=1;
  s.team=Array.from({length:6},(_,i)=>s.owned[d.team[i]]?d.team[i]:null);s.shop=null;
  return{ok:true,state:s}}

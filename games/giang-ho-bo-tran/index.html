@@ -128,11 +128,12 @@ ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}
 @media (max-width:600px){.ci{grid-template-columns:repeat(4,1fr)}}
 #tut{position:fixed;right:12px;bottom:12px;max-width:340px;z-index:40;background:#fff8e0;color:#2a2018;border:3px solid #d8a030;padding:10px 12px;box-shadow:4px 4px 0 #000;font-size:14px}#tut p{margin:6px 0}
 .tut-hl{outline:3px solid #ffd84a!important;outline-offset:2px;animation:tutp 1s infinite}@keyframes tutp{50%{outline-color:#ff6a2a}}
-.hq{min-width:30px;min-height:30px;padding:0 8px;font-size:16px;border-radius:50%;vertical-align:middle;margin-left:6px}
+.hq{min-width:36px;min-height:36px;padding:0 8px;font-size:16px;border-radius:50%;vertical-align:middle;margin-left:6px}
 #help{position:fixed;inset:0;background:#000a;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}#help>div{background:#f3e6c8;color:#2a2018;border:3px solid #000;max-width:520px;max-height:80vh;overflow:auto;padding:14px 16px;box-shadow:6px 6px 0 #000}
 @media (max-width:600px){#tut{left:8px;right:8px;max-width:none;bottom:calc(76px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){.tut-hl{animation:none}}
 .vol{display:flex;align-items:center;gap:6px;font-weight:700}.vol input{width:110px;accent-color:var(--gold)}
+@media(orientation:landscape) and (max-height:520px){.wrap{padding-top:6px}header{margin-bottom:6px}h1{font-size:22px;margin:0}.screen{width:min(calc(100% - 16px),calc((100svh - 74px)*16/9));margin:4px auto 14px}}
 </style>
 </head>
 <body>
@@ -441,7 +442,7 @@ function migrate(d,ver){const s=fresh();['gold','gems','qi','mer','mfail','clear
  for(const id in d.owned){if(!HD[id])continue;const o=d.owned[id];s.owned[id]={...newHero(),lv:o.lv||1,st:o.st||1,sh:o.sh||0,rl:o.rl!==undefined?o.rl:Math.min(4,Math.floor(((o.lv||1)-1)/20))};if(f.owned[id])s.owned[id].eq={...f.owned[id].eq}}
  if(ver===2&&d.arts){let n=0;for(const a in d.arts)n+=(d.arts[a].t||0)*3+(d.arts[a].pg||0);for(let i=0;i<n;i++){const a=pickArt(.08).id;s.arts[a]=s.arts[a]||{t:0,pg:0};s.arts[a].pg++}}
  return s}
-function load(){try{let d=JSON.parse(localStorage.getItem(KEY));if(d)return Object.assign(fresh(),d);
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY));if(d){const r=sanitize(d);return r.ok?r.state:Object.assign(fresh(),d)}
  d=JSON.parse(localStorage.getItem('ghbt-save-v2'));if(d)return migrate(d,2);d=JSON.parse(localStorage.getItem('ghbt-save-v1'));if(d)return migrate(d,1)}catch(e){}return fresh()}
 /* ---- MÃ LƯU & SAO LƯU ---- */
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)};
@@ -472,7 +473,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
  {const A=actFresh(),x=d.act&&typeof d.act==='object'?d.act:{};s.act={...A,...x,dq:{...A.dq,...(x.dq||{})},ci:{...A.ci,...(x.ci||{})},wb:{...A.wb,...(x.wb||{})},stat:{...A.stat,...(x.stat||{})},ach:{...(x.ach||{})}};
   if(!(s.act.rank>=1&&s.act.rank<=101))s.act.rank=101;s.act.rank=Math.floor(s.act.rank);s.act.def=Array.from({length:6},(_,i)=>Array.isArray(x.def)&&s.owned[x.def[i]]?x.def[i]:null);s.act.dlog=Array.isArray(x.dlog)?x.dlog.slice(0,10):[]}
  for(const k of['vm','vs'])s[k]=typeof s[k]==='number'&&isFinite(s[k])?Math.max(0,Math.min(1,s[k])):fresh()[k];
- if(typeof s.tut!=='number')s.tut=s.cleared>=2?99:0;
+ if(typeof d.tut!=='number')s.tut=s.cleared>=2?99:0;
  s.combos={};for(const c in d.combos||{})if(CD[c])s.combos[c]=1;
  s.team=Array.from({length:6},(_,i)=>s.owned[d.team[i]]?d.team[i]:null);s.shop=null;
  return{ok:true,state:s}}
