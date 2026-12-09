@@ -53,10 +53,10 @@ Cách lấy APK: xem [android-app/README.md](android-app/README.md). GitHub Acti
 
 Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123 phút cho mỗi chương, mỗi ải đánh tối đa khoảng 2,5 lần.
 
-### 6. Hiệu ứng riêng cho từng chiêu thức — L
-- [ ] Mỗi chiêu có hoạt ảnh pixel riêng, ví dụ: Hàng Long (rồng vàng lao qua), Lục Mạch (6 tia sáng), Độc Cô (vệt kiếm nhanh), Hàn Băng (băng tinh)
-- [ ] Rung màn hình, chớp sáng, âm thanh riêng theo độ mạnh của chiêu
-- [ ] Biểu tượng trạng thái trên đầu nhân vật: điểm huyệt, độc, băng, khiên, phản kích
+### 6. Hiệu ứng riêng cho từng chiêu thức — L ✅ xong 09/12/2026
+- [x] Mỗi chiêu có hoạt ảnh pixel riêng, ví dụ: Hàng Long (rồng vàng lao qua), Lục Mạch (6 tia sáng), Độc Cô (vệt kiếm nhanh), Hàn Băng (băng tinh)
+- [x] Rung màn hình, chớp sáng, âm thanh riêng theo độ mạnh của chiêu
+- [x] Biểu tượng trạng thái trên đầu nhân vật: điểm huyệt, độc, băng, khiên, phản kích
 
 **Xong khi:** nhìn hiệu ứng là nhận ra chiêu nào mà không cần đọc chữ.
 

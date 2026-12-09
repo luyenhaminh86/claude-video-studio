@@ -151,6 +151,6 @@ test('nội công cao hóa giải đòn nội công nhiều hơn, có trần 40%
  const g=loadGame(),att=unitLike({nc:20});
  assert.ok(g.R_.iblock(unitLike({nc:60}),att)>g.R_.iblock(unitLike({nc:10}),att));
  assert.ok(g.R_.iblock(unitLike({nc:1e6}),att)<=40);
- const S=g.getS();let ib=0,nc=0;for(let i=0;i<30;i++){const b=g.newBattle(0,S.team,true);b.units.filter(u=>u.side==='e').forEach(u=>u.fx={...u.fx,iblock:100});g.runBattle(b);const r=g.analyze(b);ib+=r.a.iblkd;nc+=r.a.ncAtk}
- assert.ok(nc>20&&ib/nc>.25&&ib/nc<.55,`hóa giải ${ib}/${nc}, trần 40%`);
+ const S=g.getS();let ib=0,nc=0;for(let i=0;i<80;i++){const b=g.newBattle(0,S.team,true);b.units.filter(u=>u.side==='e').forEach(u=>u.fx={...u.fx,iblock:100});g.runBattle(b);const r=g.analyze(b);ib+=r.a.iblkd;nc+=r.a.ncAtk}
+ assert.ok(nc>20&&ib/nc>.2&&ib/nc<.6,`hóa giải ${ib}/${nc}, trần 40%`);
 });

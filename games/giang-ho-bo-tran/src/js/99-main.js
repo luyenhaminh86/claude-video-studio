@@ -6,7 +6,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  (B?B.units:CAMP).forEach(u=>{if(u.fl>0)u.fl-=ed;if(u.dead)u.dt+=ed});
  FL.forEach(f=>f.t+=ed);FL=FL.filter(f=>f.t<1);
  PT.forEach(p=>{p.t+=ed;p.x+=p.vx*ed;p.y+=p.vy*ed;p.vy+=160*ed});PT=PT.filter(p=>p.t<.6);
- shake=Math.max(0,shake-dt*4);
+ shake=Math.max(0,shake-dt*4);if(B)tickVfx(ed);
  draw();updBar();if(!B&&tab==='train'){drawMer();drawDz(dt)}requestAnimationFrame(loop)}
 /* Nút Back của Android (chỉ có khi chạy trong vỏ Capacitor). Nhấn hai lần mới rút lui khỏi trận hoặc thoát game. */
 const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;let backArm=0;
@@ -18,3 +18,6 @@ function onBack(){if(DZ.on)return toast('Đang đả tọa, hãy hoàn tất 8 n
  twice('Nhấn Back lần nữa để thoát game',()=>CapApp.exitApp())}
 if(CapApp)CapApp.addListener('backButton',onBack);
 fit();render();requestAnimationFrame(loop);
+/* Chế độ nhà phát triển: chỉ bật khi địa chỉ có ?dev — dùng cho kiểm thử tự động và chụp màn hình. */
+if(/[?&]dev\b/.test(location.search))window.GHDEV={get S(){return S},set S(v){S=v},get B(){return B},startBattle,render,save,full,HD,AD,VFXM,
+ snap(aid,k){if(!B)return null;const u=B.units.find(x=>x.side==='a'),tg=B.units.filter(x=>x.side==='e');const sk={a:aid,ty:AD[aid].ty};VF=[];FLASH=0;vfx(u,AD[aid].tg==='ally'?[u]:tg,sk);FLASH=0;VF[0].t=VF[0].dur*k;draw();return cv.toDataURL()}};

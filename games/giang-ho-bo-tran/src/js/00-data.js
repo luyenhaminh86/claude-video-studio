@@ -69,6 +69,12 @@ const ARTS=[
  P('langba','Lăng Ba Vi Bộ','khinh','tieudao',2,t=>({tpP:4*t,dodge:t,mpDodge:2*t}),'Đoàn Dự','Bộ pháp theo 64 quẻ Dịch; mỗi lần né được còn hồi nội lực.'),
  P('thanhanh','Thần Hành Bách Biến','khinh','gh',2,t=>({tpP:3*t,dodge:.6*t,first:6*t}),'Vi Tiểu Bảo','Chạy trốn thiên hạ vô địch.')];
 const AD=Object.fromEntries(ARTS.map(a=>[a.id,a]));
+/* Hoạt ảnh riêng từng chiêu: [kiểu, màu chính, màu phụ]. Kiểu được vẽ trong 50-render.js (VFXD). */
+const VFXM={thaito:['fist','#ffb04a','#fff3a0'],toanchan:['arc','#8ad8ff','#ffffff'],hoason:['stab','#c8a0ff','#ffffff'],ngocphong:['needles','#ffe066','#9be05a'],
+ nhatduong:['finger','#ffd84a','#7dff9a'],hanbang:['ice','#a8e0ff','#ffffff'],lanhoa:['petals','#f49ac0','#ffffff'],danchi:['pebbles','#d8c8a8','#ffffff'],
+ thaicuckiem:['taiji','#ffffff','#1a1a2a'],dacau:['staff','#6ad06a','#2a8a3a'],bachcot:['claw','#e8e8d8','#c02a2a'],sinhtu:['seal','#cfe9ff','#8a5ad0'],
+ chietmai:['plum','#ff7a9a','#ffffff'],ngocnukiem:['twin','#ffffff','#ff9ad0'],thatthuong:['seven','#ff5a4a','#ffd84a'],hanglong:['dragon','#ffd84a','#ff8a2a'],
+ docco:['slash9','#e8f4ff','#8ac0e8'],lucmach:['beams6','#b8f0ff','#ffffff'],thaicucquyen:['taiji','#e8e8e8','#202030'],amnhien:['sorrow','#4a6ad0','#b8c8ff'],tichta:['ghost','#d02a4a','#1a0a14']};
 const KIND={chieu:'Chiêu thức',noi:'Nội công',khinh:'Khinh công'},RARV=['Phàm phẩm','Thượng phẩm','Tuyệt thế'];
 const SLOTS=[['c1','Chiêu thức 1','chieu',0],['noi','Nội công','noi',0],['c2','Chiêu thức 2','chieu',1],['khinh','Khinh công','khinh',2]];
 const TGN={one:'một kẻ địch',row:'cả hàng trước',all:'mọi kẻ địch',rand:'kẻ địch ngẫu nhiên',ally:'đồng đội yếu nhất'};

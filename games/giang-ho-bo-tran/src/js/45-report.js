@@ -16,7 +16,7 @@ function analyze(b){const A=b.units.filter(u=>u.side==='a'),E=b.units.filter(u=>
  const firstDead=A.filter(u=>u.dead).sort((x,y)=>x.rec.dieT-y.rec.dieT)[0];
  if(!win&&firstDead&&firstDead.rec.dieT<b.time*.35)add(45,`${firstDead.name} gục quá sớm (giây ${Math.round(firstDead.rec.dieT)}) — người đứng hàng trước cần sinh lực và độ bền cao hơn; người yếu nên lùi về hàng sau.`);
  if(!win&&a.heal===0)add(30,'Đội không hồi được chút máu nào — thử thêm lang y, hoặc nội công/chiêu có hút máu.');
- if(o.timeout)add(90,`Hết ${BATTLE_LIMIT} giây mà chưa hạ được địch — sát thương quá thấp, hãy ưu tiên ngoại công/nội công và tầng võ công.`);
+ if(o.timeout)add(90,`Hết ${b.limit||BATTLE_LIMIT} giây mà chưa hạ được địch — sát thương quá thấp, hãy ưu tiên ngoại công/nội công và tầng võ công.`);
  else if(!win&&!o.quit){const share=pct(a.dmg,e.mhp);if(share<60)add(60-share+20,`Đội bạn chỉ gây được ${share}% tổng sinh lực địch — cần mạnh thêm khá nhiều: thăng cấp, tăng tầng võ công, đả thông kinh mạch.`)}
  if(win){if(eMiss>=25)add(5,`Thân pháp tốt: đội bạn né được ${eMiss}% đòn của địch.`);if(aCrit>=25)add(4,`Đội bạn bạo kích ${aCrit}% đòn trúng.`);if(eBlk>=25)add(3,`Đội bạn đỡ được ${eBlk}% đòn ngoại công của địch.`);if(eIb>=25)add(3,`Nội công vững: đội bạn hóa giải ${eIb}% đòn nội công của địch.`)}
  if(!H.length)add(0,win?'Trận đấu suôn sẻ, không có điểm yếu rõ rệt.':'Hai bên khá cân sức — thử đổi vị trí đội hình hoặc bồi dưỡng thêm một chút.');
