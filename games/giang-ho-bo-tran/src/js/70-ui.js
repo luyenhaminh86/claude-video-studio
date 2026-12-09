@@ -204,7 +204,7 @@ function bqView(){const ia=idleAmt(),ir=idleRate();
  <h3>Bế quan riêng (tối đa 2)</h3><p class="mut">Mỗi người được thêm công lực bằng 60% số vàng bế quan, tự đổi thành cấp.</p>
  <div class="tiles">${Object.keys(S.owned).map(id=>{const on=(S.bq||[]).includes(id);return tile(id,`data-bq="${id}" ${!on&&(S.bq||[]).length>=2?'disabled':''}`,on?'on':'')}).join('')}</div>`}
 function setView(){
- return`<div class="row"><button data-snd>Âm thanh: ${S.snd?'Bật':'Tắt'}</button><label class="vol">Nhạc <input type="range" min="0" max="100" step="5" value="${Math.round(S.vm*100)}" data-vol="vm"></label><label class="vol">Hiệu ứng <input type="range" min="0" max="100" step="5" value="${Math.round(S.vs*100)}" data-vol="vs"></label></div>
+ return`<h3>Độ khó</h3>${seg('diff',DIFF.map((d,i)=>[i,d[0]+' ×'+d[1]]),S.diff)}<p class="mut">Đổi lúc nào cũng được; áp dụng cho ải, ải khó, lôi đài và boss thế giới.</p><div class="row"><button data-snd>Âm thanh: ${S.snd?'Bật':'Tắt'}</button><label class="vol">Nhạc <input type="range" min="0" max="100" step="5" value="${Math.round(S.vm*100)}" data-vol="vm"></label><label class="vol">Hiệu ứng <input type="range" min="0" max="100" step="5" value="${Math.round(S.vs*100)}" data-vol="vs"></label></div>
  <h3>Sao lưu tiến trình</h3><p class="mut">Xuất mã lưu để chuyển sang máy khác hoặc cất phòng khi mất dữ liệu.</p>
  <div class="row"><button class="gold" data-exp>Xuất mã lưu</button>${expCode?'<button data-copy>Sao chép mã</button>':''}</div>
  ${expCode?`<textarea id="expc" readonly rows="3" aria-label="Mã lưu">${expCode}</textarea>`:''}
@@ -247,7 +247,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  keepScroll(()=>{
  if(gearClick(d)){}
  else if(actClick(d)){}
- else if(d.sub){const [k,v]=d.sub.split(':');if(k==='arts')artF=v;else SUB[k]=v;eqPick=null;gearPick=null;artOpen=false}
+ else if(d.sub){const [k,v]=d.sub.split(':');if(k==='diff'){S.diff=+v;save()}else if(k==='arts')artF=v;else SUB[k]=v;eqPick=null;gearPick=null;artOpen=false}
  else if(d.ch){const ci=Math.max(0,Math.min(Math.floor(Math.min(NST-1,S.cleared+1)/6),Math.floor(selSt/6)+ +d.ch));selSt=Math.min(ci*6+5,S.cleared+1);selHd=false}
  else if(d.hnav){const ids=Object.keys(S.owned),i=ids.indexOf(selHero);selHero=ids[(i+ +d.hnav+ids.length)%ids.length];eqPick=null;gearPick=null}
  else if(d.asel){selArt[artF]=d.asel;artOpen=true}

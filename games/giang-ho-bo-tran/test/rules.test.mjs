@@ -254,7 +254,7 @@ test('8 chương, cốt truyện, địch mới theo chương, ải tinh anh 3 s
  for(let si=1;si<48;si++)assert.ok(g.stageTarget(si)>g.stageTarget(si-1)*.95,'độ khó tăng dần '+si);
  for(const c of g.CH)for(const a of c.boss.sk)assert.ok(g.AD[a],c.boss.n+' '+a);
  assert.equal(g.hardOpen(0),false);S.cleared=5;assert.ok(g.hardOpen(3));assert.equal(g.hardOpen(6),false);
- const hp=g.hardFoes(2).reduce((a,f)=>a+g.pow(g.foeFull(f,2)),0),np=g.stageFoes(2).reduce((a,f)=>a+g.pow(g.foeFull(f,2)),0);assert.ok(hp/np>1.6&&hp/np<2.2,'tinh anh ≈ ×1.8: '+hp/np);
+ const hp=g.hardFoes(2).reduce((a,f)=>a+g.pow(g.foeFull(f,2)),0),np=g.stageFoes(2).reduce((a,f)=>a+g.pow(g.foeFull(f,2)),0);assert.ok(hp/np>1.35&&hp/np<1.8,'tinh anh ≈ ×1.5: '+hp/np);
  const fake={over:{win:true},time:20,units:[{side:'a',dead:false}]};const gems=S.gems,r=g.grantHard(2,fake);assert.equal(r.m,7);assert.equal(S.gems,gems+45);
  const r2=g.grantHard(2,fake);assert.equal(r2.gem,0,'sao đã có không thưởng lại');assert.equal(g.starN(S.hard[2]),3);
  const b=g.newBattle(2,S.team,true,g.hardSpec(2));assert.equal(b.kind,'hard');
@@ -297,4 +297,12 @@ test('phó bản ngày, boss thế giới, nhiệm vụ ngày, điểm danh, th�
  S.cleared=5;const nw=g.achCheck();assert.ok(nw.some(a=>a.id==='c1'));assert.equal(g.achCheck().length,0);
  S.act.day='';assert.ok(g.actTick());assert.equal(S.act.dq.got.length,0,'ngày mới làm mới nhiệm vụ');assert.equal(g.actTick(),false);
  const r2=g.importCode(g.exportCode(S));assert.ok(r2.ok);assert.equal(r2.state.act.ci.n,2);assert.ok(r2.state.act.ach.c1);
+});
+
+test('độ khó: Dễ < Thường < Khó, địch đổi theo, giá trị lạ về Thường', () => {
+ const g=loadGame(),S=g.getS();assert.equal(S.diff,1);
+ const p=d=>{S.diff=d;return g.stageFoes(10).reduce((a,f)=>a+g.pow(g.foeFull(f,10)),0)};
+ const e=p(0),n=p(1),h=p(2);assert.ok(e<n&&n<h,'thứ tự '+[e,n,h]);
+ S.diff=2;assert.ok(Math.abs(g.stageTarget(10)/h-1)<.2);
+ const s2=g.importCode(g.exportCode({...S,diff:9})).state;assert.equal(s2.diff,1);
 });

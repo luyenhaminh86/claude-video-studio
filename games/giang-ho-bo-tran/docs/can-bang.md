@@ -93,3 +93,8 @@ Lý do: lần chạy đầu bot qua cả game trong 90 phút. Cuối game vàng 
 - Độ khó: sửa `STAGE_E0`, `STAGE_G` và `BOSS_E` trong `src/js/30-rules.js`.
 - Kinh tế: sửa `stageGold`, `stageQi`, `idleRate`, `lvCost` và `REALMS` trong `src/js/00-data.js`.
 - Sau mỗi lần sửa, chạy `node tools/balance-sim.mjs 10` để xem bảng mới. Thêm `--csv` để xuất ra bảng tính, hoặc `--debug` để xem tài nguyên sau từng ải.
+
+## Độ khó (bản 12/2026)
+
+Cài đặt có 3 mức độ khó, nhân lên sức mạnh địch: Dễ ×0.6, Thường ×0.78 (mặc định), Khó ×1.0 (bằng bảng trên).
+Ải tinh anh giảm từ ×1.8 xuống ×1.5. Bot ở mức Thường: 7 / 23 / 50 / 47 / 112 / 103 / 84 / 62 phút mỗi chương (≈8 giờ cho cả 8 chương, trước đây ≈15 giờ).

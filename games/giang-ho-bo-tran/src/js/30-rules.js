@@ -81,11 +81,15 @@ function rawFoes(si,p){const r=rng(si+3),boss=si%6===5,front=[0,1,2],back=[3,4,5
  return out}
 /* Lực chiến mục tiêu của ải: mỗi ải nhân thêm hệ số tăng trưởng của chương, ải trùm mạnh hơn ải thường. Chỉnh độ khó ở đây. */
 const STAGE_E0=900,STAGE_G=[1.19,1.18,1.14,1.10,1.075,1.06,1.04,1.045],BOSS_E=[1.08,1.08,1.08,1.08,1.08,1.08,1.02,1.03];
-const stageTarget=si=>{if(si===0)return 400;/* ải nhập môn: đội mới lập, chưa bồi dưỡng vẫn thắng */let e=STAGE_E0;for(let i=0;i<si;i++)e*=STAGE_G[Math.floor(i/6)];return e*(si%6===5?BOSS_E[Math.floor(si/6)]:1)};
+/* Độ khó (Cài đặt): nhân hệ số lên sức mạnh địch của mọi ải, lôi đài, thế giới boss */
+const DIFF=[['Dễ',.6],['Thường',.78],['Khó',1]];
+const diffM=()=>DIFF[typeof S!=='undefined'&&S&&DIFF[S.diff]?S.diff:1][1];
+const stageTarget=si=>diffM()*stageBase(si);
+const stageBase=si=>{if(si===0)return 400;/* ải nhập môn: đội mới lập, chưa bồi dưỡng vẫn thắng */let e=STAGE_E0;for(let i=0;i<si;i++)e*=STAGE_G[Math.floor(i/6)];return e*(si%6===5?BOSS_E[Math.floor(si/6)]:1)};
 /* Đội hình địch ngẫu nhiên theo ải, rồi co giãn để tổng lực chiến khớp đường cong mục tiêu. */
 const FOE_CACHE={};
-function stageFoes(si){if(!FOE_CACHE[si]){let p=1;for(let i=0;i<3;i++){const t=rawFoes(si,p).reduce((a,f)=>a+pow(foeFull(f,si)),0);p*=Math.pow(stageTarget(si)/t,1/1.3)}FOE_CACHE[si]=rawFoes(si,p)}
- return FOE_CACHE[si].map(f=>({...f}))}
+function stageFoes(si){const ck=si+'|'+diffM();if(!FOE_CACHE[ck]){let p=1;for(let i=0;i<3;i++){const t=rawFoes(si,p).reduce((a,f)=>a+pow(foeFull(f,si)),0);p*=Math.pow(stageTarget(si)/t,1/1.3)}FOE_CACHE[ck]=rawFoes(si,p)}
+ return FOE_CACHE[ck].map(f=>({...f}))}
 function avgFoe(si){const fs=stageFoes(si).map(f=>foeFull(f,si)),o={fx:{}};['sl','ng','nc','tp','db'].forEach(k=>o[k]=fs.reduce((a,f)=>a+f[k],0)/fs.length);return o}
 const stageGold=si=>Math.round(60+40*si)*(si%6===5?3:1);
 const stageQi=si=>Math.round(12*Math.pow(1.13,si))*(si%6===5?2:1);
@@ -94,7 +98,7 @@ const addPg=(aid,n)=>{S.arts[aid]=S.arts[aid]||{t:0,pg:0};S.arts[aid].pg+=n};
 /* Phần thưởng khi thắng ải si; ghi thẳng vào S. */
 /* ---- ẢI TINH ANH ----
    Mở sau khi hạ trùm chương. Địch mạnh hơn: lực chiến ×1.8. Sao: 1 thắng · 2 không ai gục · 4 thắng dưới 30 giây (lưu dạng bit). */
-const HARD_P=1.8,HARD_T=30;
+const HARD_P=1.5,HARD_T=30;
 const hardOpen=si=>S.cleared>=Math.floor(si/6)*6+5;
 const hardFoes=si=>stageFoes(si).map(f=>({...f,p:f.p*HARD_P}));
 function hardSpec(si){return{kind:'hard',title:`Tinh anh ${stName(si)} · ${CH[Math.floor(si/6)].n}`,foes:hardFoes(si).map(f=>({f,st:foeFull(f,si)}))}}
