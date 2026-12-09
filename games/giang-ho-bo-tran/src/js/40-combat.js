@@ -5,23 +5,56 @@ function unit(side,slot,st,look,mask,name,cls,boss,id){const col=slot<3?0:1;
  return{...st,side,slot,id,name,cls,boss,look,mask,hp:st.sl,mhp:st.sl,mp:30,sh:0,atb:Math.random()*40+(st.fx.first||0),
   sc:boss?3:2,x:side==='a'?(col?72:124):(col?248:196),y:112+(slot%3)*28,ox:0,fl:0,dead:false,dt:0,q:false,poison:null,frz:false,stun:false,ctrN:0,
   rec:{dmg:0,tak:0,heal:0,dodge:0,miss:0,crit:0,blk:0,skill:0,stun:0,kills:0,atk:0,ngAtk:0,blkd:0,lost:0,dieT:-1}}}
+/* ---- Chiến thuật và đội hình ----
+   Ô 0–2 là hàng trước, 3–5 hàng sau; ô i và i+3 cùng một hàng ngang. */
+const tacOf=id=>{const t=S.owned[id]&&S.owned[id].tac;return TAC[t]?t:HD[id].c==='y'?'ho':'cong'};
+const adj=(a,b)=>a!==b&&((a<3)===(b<3)?Math.abs(a%3-b%3)===1:a%3===b%3);
+/* us: [{slot,cls,ph,name}] một bên. Trả về {slot:{atk,crit,notes}} — các hỗ trợ vị trí cố định lúc vào trận. */
+function formation(us){const out={};
+ us.forEach(u=>{const o={atk:0,crit:0,notes:[]};
+  const same=us.filter(v=>adj(u.slot,v.slot)&&u.ph&&u.ph!=='gh'&&v.ph===u.ph).length;
+  if(same){o.atk+=6*same;o.notes.push(`Đồng môn kề bên: +${6*same}% sát thương`)}
+  if(u.slot<3){const bk=us.find(v=>v.slot===u.slot+3);
+   if(bk&&bk.cls==='y')o.notes.push(`${bk.name} (lang y) phía sau hộ mạch: −10% sát thương nhận`);
+   if(bk&&bk.cls==='cham'){o.crit+=5;o.notes.push(`${bk.name} (ám khí) phía sau yểm trợ: +5% bạo kích`)}}
+  else{const fr=us.find(v=>v.slot===u.slot-3);if(fr)o.notes.push(`${fr.name} che chắn phía trước: −10% sát thương nhận`)}
+  out[u.slot]=o});
+ return out}
+const TAC_ATK={cong:.15,thu:-.15,ho:-.15},TAC_DEF={cong:-.08,thu:.14};
+const atkMul=u=>1+(TAC_ATK[u.tac]||0)+u.posAtk/100+(u.rage?.25:0);
+/* Giảm sát thương v nhận: chiến thuật + được che chắn (chỉ khi người che chắn còn sống). */
+function defMul(b,v){let r=TAC_DEF[v.tac]||0;const mate=s=>b.units.find(w=>w.side===v.side&&w.slot===s&&!w.dead);
+ if(v.slot<3){const bk=mate(v.slot+3);if(bk&&bk.cls==='y')r+=.1}else if(mate(v.slot-3))r+=.1;
+ return 1-Math.min(.4,r)}
+/* Chọn mục tiêu đơn: ám khí nhắm người máu thấp nhất ở bất cứ hàng nào; cận chiến bị người phòng thủ thu hút;
+   người tấn công (và kẻ địch) hay kết liễu kẻ yếu máu. */
+function pickFoe(u,pool,foes){const rnd=a=>a[Math.floor(Math.random()*a.length)],low=a=>a.reduce((m,v)=>v.hp/v.mhp<m.hp/m.mhp?v:m);
+ if(u.cls==='cham')return Math.random()<.7?low(foes):rnd(foes);
+ const tank=pool.filter(v=>v.tac==='thu');if(tank.length&&Math.random()<.5)return rnd(tank);
+ if((u.tac==='cong'||u.side==='e')&&Math.random()<.5)return low(pool);
+ return rnd(pool)}
 /* team: mảng 6 ô (id hiệp khách hoặc null). Trả về null nếu đội trống. */
 function newBattle(si,team,auto){const us=[];
  team.forEach((id,slot)=>{if(id)us.push(unit('a',slot,full(id),HD[id],false,HD[id].n,HD[id].c,false,id))});
  if(!us.length)return null;
- stageFoes(si).forEach(f=>{const u=unit('e',f.slot,foeFull(f,si),f,!f.boss,f.n,f.c,!!f.boss);if(f.boss){u.y=146;u.x=200}us.push(u)});
+ us.forEach(u=>{u.tac=tacOf(u.id);u.ph=HD[u.id].ph});
+ stageFoes(si).forEach(f=>{const u=unit('e',f.slot,foeFull(f,si),f,!f.boss,f.n,f.c,!!f.boss);if(f.boss){u.y=146;u.x=200}u.tac=f.c==='y'?'ho':'';u.ph=f.ph;us.push(u)});
+ ['a','e'].forEach(sd=>{const side=us.filter(u=>u.side===sd),fm=formation(side);
+  side.forEach(u=>{const o=fm[u.slot];u.posAtk=o.atk;u.fx={...u.fx};if(o.crit)u.fx.crit=(u.fx.crit||0)+o.crit;if(u.tac==='thu')u.fx.block=(u.fx.block||0)+10})});
  const aTP=us.reduce((a,u)=>a+u.tp,0)/us.length,aNC=us.reduce((a,u)=>a+u.nc,0)/us.length;
  us.forEach(u=>{u.spd=clamp(10*Math.sqrt(u.tp/aTP),5,20);u.mpg=10+10*Math.min(2,u.nc/aNC)+(u.fx.mpR||0)});
  return{si,units:us,act:null,over:null,time:0,auto,log:[]}}
 function blog(b,txt,side){b.log.push({t:b.time,txt,side});if(b.log.length>400)b.log.shift()}
 const kill=(b,v,by)=>{if(v.hp<=0&&!v.dead){v.hp=0;v.dead=true;v.dt=0;v.rec.dieT=b.time;if(by)by.rec.kills++;blog(b,`${v.name} gục ngã.`,v.side)}};
-function hurt(b,v,d,by){if(v.sh>0){const a=Math.min(v.sh,d);v.sh-=a;d-=a}v.hp-=d;v.rec.tak+=d;if(by)by.rec.dmg+=d;kill(b,v,by);return d}
+function hurt(b,v,d,by){if(v.sh>0){const a=Math.min(v.sh,d);v.sh-=a;d-=a}v.hp-=d;v.rec.tak+=d;if(by)by.rec.dmg+=d;kill(b,v,by);
+ if(v.boss&&!v.rage&&!v.dead&&v.hp<v.mhp/2){v.rage=true;v.spd*=1.2;v.mp=Math.min(100,v.mp+40);HOOK.say(v,'Cuồng nộ!');HOOK.shake(3);blog(b,`${v.name} nổi cơn cuồng nộ: sát thương +25%, ra đòn nhanh hơn.`,v.side)}
+ return d}
 function strike(b,u,v,pw,ty,x,noProc){if(v.dead||u.dead)return 0;
  u.rec.atk++;if(ty==='ng'&&!x.sure)u.rec.ngAtk++;
  if(!x.sure&&Math.random()*100<R_.dodge(v,u)){HOOK.float(v,'Né','#cfe9ff');v.rec.dodge++;u.rec.miss++;blog(b,`${v.name} né được đòn của ${u.name}.`,v.side);
   if(v.fx.mpDodge)v.mp=Math.min(100,v.mp+v.fx.mpDodge);
   if(v.ctrN>0&&!noProc){HOOK.float(v,'Phản kích','#ffd84a');strike(b,v,u,v.ng,'ng',{},true)}return 0}
- let d=R_.dmg(pw,ty,v)*(.92+Math.random()*.16);
+ let d=R_.dmg(pw,ty,v)*(.92+Math.random()*.16)*atkMul(u)*defMul(b,v);
  const cr=Math.random()*100<R_.crit(u,v)+(x.crit||0);if(cr){d*=1.6;u.rec.crit++}
  const bl=ty==='ng'&&!x.sure&&Math.random()*100<R_.block(v,u);if(bl){d*=.5;v.rec.blk++;u.rec.blkd++}
  if(x.breakS&&v.sh>0){v.sh=0;HOOK.float(v,'Phá khiên','#cfefff')}
@@ -47,19 +80,20 @@ function act(b,u){
  if(u.stun||u.frz){HOOK.float(u,u.frz?'Đóng băng':'Bất động','#ffd84a');u.rec.lost++;blog(b,`${u.name} mất lượt.`,u.side);u.stun=false;u.frz=false;return busy(b,u,.35)}
  const foes=b.units.filter(v=>!v.dead&&v.side!==u.side),allies=b.units.filter(v=>!v.dead&&v.side===u.side);if(!foes.length)return;
  const fr=foes.filter(v=>v.slot<3),pool=fr.length?fr:foes,rnd=a=>a[Math.floor(Math.random()*a.length)];
- const hurtAlly=allies.filter(v=>v.hp/v.mhp<.65||v.poison||v.stun||v.frz);
- const can=u.sk.filter(s=>u.mp>=s.mp&&(s.ty!=='heal'||hurtAlly.length)).sort((a,b2)=>b2.mp-a.mp);
+ const hurtAlly=allies.filter(v=>v.hp/v.mhp<(u.tac==='ho'?.8:.65)||v.poison||v.stun||v.frz);
+ if(u.tac==='ho'&&allies.length>1){const m=allies.filter(v=>v!==u).reduce((a,v)=>v.mp<a.mp?v:a);m.mp=Math.min(100,m.mp+6)}
+ const can=u.sk.filter(s=>u.mp>=s.mp&&(s.ty!=='heal'||hurtAlly.length)).sort((a,b2)=>u.boss&&!u.rage?a.mp-b2.mp:b2.mp-a.mp); /* trùm: lúc đầu dùng chiêu nhẹ, khi cuồng nộ tung chiêu mạnh nhất */
  const use=can.length&&(u.side==='e'||b.auto||u.q)?can[0]:null;
  let A;
  if(use){u.mp-=use.mp;u.q=false;u.rec.skill++;HOOK.say(u,use.n+'!');HOOK.tone(660,.1);HOOK.tone(880,.15,'triangle');blog(b,`${u.name} thi triển ${use.n}.`,u.side);
   const x=use.x;let pw=use.pw;if(x.lowHp&&u.hp<u.mhp/2)pw*=1+x.lowHp/100;
-  const tg=use.tg==='one'?[rnd(pool)]:use.tg==='row'?pool:use.tg==='all'?foes:use.tg==='rand'?Array.from({length:x.hits||1},()=>rnd(foes)):[hurtAlly.sort((a,c)=>a.hp/a.mhp-c.hp/c.mhp)[0]];
+  const tg=use.tg==='one'?[pickFoe(u,pool,foes)]:use.tg==='row'?pool:use.tg==='all'?foes:use.tg==='rand'?Array.from({length:x.hits||1},()=>rnd(foes)):[hurtAlly.sort((a,c)=>a.hp/a.mhp-c.hp/c.mhp)[0]];
   A={u,t:0,dur:.85,hit:false,tg,pw,ty:use.ty,x,sk:use,heal:use.ty==='heal',pj:use.pj,kind:use.pj?'proj':'melee'}}
  else{const bs=CLS[u.cls].basic,pw=Object.entries(bs.f).reduce((s,[k,v])=>s+v*u[k],0);u.mp=Math.min(100,u.mp+8);
-  A={u,t:0,dur:.55,hit:false,tg:[rnd(pool)],pw,ty:bs.ty,x:{},pj:bs.pj,kind:bs.pj?'proj':'melee'}}
+  A={u,t:0,dur:.55,hit:false,tg:[pickFoe(u,pool,foes)],pw,ty:bs.ty,x:{},pj:bs.pj,kind:bs.pj?'proj':'melee'}}
  b.act=A}
 function impact(b,A){const u=A.u;if(A.kind==='none')return;
- if(A.heal){A.tg.forEach(v=>{if(!v||v.dead)return;const h=Math.min(v.mhp-v.hp,Math.round(A.pw));v.hp+=h;u.rec.heal+=h;if(A.x.cleanse){v.poison=null;v.stun=false;v.frz=false}HOOK.float(v,'+'+h,'#7dff9a');HOOK.burst(v,'#7dff9a',6);blog(b,`${u.name} hồi ${h} sinh lực cho ${v.name}.`,u.side)});HOOK.tone(990,.12,'triangle');return}
+ if(A.heal){A.tg.forEach(v=>{if(!v||v.dead)return;const h=Math.min(v.mhp-v.hp,Math.round(A.pw*(u.tac==='ho'?1.25:1)));v.hp+=h;u.rec.heal+=h;if(A.x.cleanse){v.poison=null;v.stun=false;v.frz=false}HOOK.float(v,'+'+h,'#7dff9a');HOOK.burst(v,'#7dff9a',6);blog(b,`${u.name} hồi ${h} sinh lực cho ${v.name}.`,u.side)});HOOK.tone(990,.12,'triangle');return}
  let tot=0;const x=A.x,multi=A.sk&&A.sk.tg==='one'&&x.hits?x.hits:1;
  A.tg.forEach(v=>{for(let i=0;i<multi;i++)tot+=strike(b,u,v,A.pw,A.ty,x,false)});
  if(x.shield&&tot){u.sh+=Math.round(tot*x.shield/100);HOOK.float(u,'Khiên','#cfefff')}

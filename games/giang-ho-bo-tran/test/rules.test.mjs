@@ -110,3 +110,33 @@ test('gợi ý thân pháp khi đội bị né nhiều', ()=>{
  b.units.filter(u=>u.side==='e').forEach(u=>u.fx={...u.fx,dodge:60});g.runBattle(b);
  assert.ok(g.analyze(b).hints.some(h=>h.includes('thân pháp')),g.analyze(b).hints.join(' | '));
 });
+
+test('hỗ trợ vị trí: đồng môn kề bên, lang y hộ mạch, che chắn hàng sau', ()=>{
+ const g=loadGame();
+ const fm=g.formation([{slot:0,cls:'quyen',ph:'caibang',name:'A'},{slot:1,cls:'kiem',ph:'caibang',name:'B'},{slot:3,cls:'y',ph:'gh',name:'C'},{slot:5,cls:'cham',ph:'gh',name:'D'}]);
+ assert.equal(fm[0].atk,6);assert.equal(fm[1].atk,6);
+ assert.ok(fm[0].notes.some(n=>n.includes('hộ mạch')));
+ assert.ok(fm[3].notes.some(n=>n.includes('che chắn')));
+ assert.ok(!fm[5].notes.some(n=>n.includes('che chắn')),'ô 5 không có ai đứng trước (ô 2 trống)');
+});
+
+test('chiến thuật đổi được, lưu theo hiệp khách, lang y mặc định hỗ trợ', ()=>{
+ const g=loadGame(),S=g.getS();
+ assert.equal(g.tacOf('dinhthao'),'ho');assert.equal(g.tacOf('tieuho'),'cong');
+ S.owned.tieuho.tac='thu';const b=g.newBattle(0,S.team,true);
+ const u=b.units.find(x=>x.id==='tieuho');assert.equal(u.tac,'thu');assert.ok(u.fx.block>=10);
+});
+
+test('trùm nổi cuồng nộ khi còn dưới nửa máu', ()=>{
+ const g=loadGame(),S=g.getS();for(const id in S.owned)S.owned[id].lv=45;let seen=0;
+ for(let i=0;i<20;i++){const b=g.newBattle(5,S.team,true);g.runBattle(b);const boss=b.units.find(u=>u.boss);
+  if(boss.dead&&boss.rage&&b.log.some(l=>l.txt.includes('cuồng nộ')))seen++}
+ assert.ok(seen>=10,`chỉ ${seen}/20 trận trùm cuồng nộ`);
+});
+
+test('phòng thủ giảm sát thương nhận, tấn công tăng sát thương gây ra', ()=>{
+ const g=loadGame(),S=g.getS(),b=g.newBattle(0,S.team,true),u=b.units.find(x=>x.id==='tieuho'),back=b.units.find(x=>x.id==='dinhthao');
+ u.tac='thu';const dThu=g.defMul(b,u),aThu=g.atkMul(u);u.tac='cong';const dCong=g.defMul(b,u),aCong=g.atkMul(u);
+ assert.ok(dThu<dCong&&aCong>aThu);
+ back.tac='';const prot=g.defMul(b,back);b.units.find(x=>x.side==='a'&&x.slot===back.slot-3).dead=true;assert.ok(g.defMul(b,back)>prot,'mất người che chắn thì nhận nhiều hơn');
+});

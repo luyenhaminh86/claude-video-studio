@@ -54,8 +54,15 @@ function mapView(){let h=`<h2>Giang hồ</h2><p class="mut">Chọn một ải đ
 function teamView(){const slot=i=>{const id=S.team[i];return`<button class="slot ${selSlot===i?'sel':''}" data-slot="${i}">${id?`<img class="pt" alt="" src="${portrait(id)}" style="width:40px;height:40px"><span>${HD[id].n}</span>`:'<span>Trống</span>'}</button>`};
  return`<h2>Bố trận</h2><p class="mut">Hàng trước chịu đòn trước; hàng sau chỉ bị đánh khi hàng trước đã gục. Người độ bền cao nên đứng trước, ám khí và lang y đứng sau. Chọn một ô rồi chọn hiệp khách; chạm lại ô đang chọn để gỡ. Tối đa 5 người.</p>
  <div class="form"><div class="lab">Hàng sau</div><div class="lab">Hàng trước</div>${[0,1,2].map(i=>slot(i+3)+slot(i)).join('')}</div>
- <p>Lực chiến đội: <b>${fmt(teamPow())}</b> · ${S.team.filter(Boolean).length}/5 người</p><h3>Hiệp khách của bạn</h3>
+ <p>Lực chiến đội: <b>${fmt(teamPow())}</b> · ${S.team.filter(Boolean).length}/5 người</p>${tacView()}<h3>Hiệp khách của bạn</h3>
  <div class="grid">${Object.keys(S.owned).map(id=>heroBtn(id,`data-pick="${id}"`,S.team.includes(id)?'on':'')).join('')}</div>`}
+/* Chiến thuật và hỗ trợ vị trí của từng người trong đội */
+function tacView(){const mem=S.team.map((id,slot)=>id&&{id,slot,cls:HD[id].c,ph:HD[id].ph,name:HD[id].n}).filter(Boolean);if(!mem.length)return'';
+ const fm=formation(mem);
+ return`<h3>Chiến thuật</h3><p class="mut">Kẻ địch có chiến thuật riêng: ám khí nhắm người yếu máu nhất ở cả hàng sau, cận chiến hay kết liễu người sắp gục, trùm nổi cuồng nộ khi còn nửa máu. Người <b>phòng thủ</b> ở hàng trước sẽ hút đòn cận chiến về mình.</p>
+ ${mem.map(m=>{const t=tacOf(m.id),n=fm[m.slot].notes;return`<div class="card tacc"><div class="row" style="justify-content:space-between"><b>${HD[m.id].n} <span class="mut">· ${m.slot<3?'hàng trước':'hàng sau'}</span></b>
+  <div class="row tacb">${Object.entries(TAC).map(([k,[nm]])=>`<button class="${k===t?'pri':''}" data-tac="${m.id}:${k}" aria-pressed="${k===t}">${nm}</button>`).join('')}</div></div>
+  <p class="mut" style="margin:6px 0 0">${TAC[t][1]}</p>${n.length?`<ul class="pos">${n.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`}).join('')}`}
 function heroView(){if(!S.owned[selHero])selHero=Object.keys(S.owned)[0];
  const id=selHero,h=HD[id],o=S.owned[id],st=full(id),R=REALMS[o.rl],ap=apt(id),cap=R.cap,need=starCost(o.st),c=lvCost(o.lv),av=avgFoe(selSt);
  let c5=0;for(let l=o.lv;l<Math.min(cap,o.lv+5);l++)c5+=lvCost(l);
@@ -146,6 +153,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(d.home!==undefined){B=null;render();return}
  keepScroll(()=>{
  if(d.st){selSt=+d.st}
+ else if(d.tac){const [id,t]=d.tac.split(':');if(S.owned[id]&&TAC[t]){S.owned[id].tac=t;save()}}
  else if(d.slot!==undefined){const i=+d.slot;if(selSlot===i&&S.team[i]){S.team[i]=null;selSlot=-1;save()}else selSlot=i}
  else if(d.pick){const id=d.pick,cur=S.team.indexOf(id);let tgt=selSlot;
   if(tgt<0){if(cur>=0){S.team[cur]=null;save();render();return}tgt=[0,1,2,3,4,5].find(i=>!S.team[i]);if(tgt===undefined){toast('Đội đã đủ 5 người.');return}}

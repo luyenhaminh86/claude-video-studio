@@ -67,12 +67,14 @@ Kết quả: [docs/can-bang.md](docs/can-bang.md). Bot mất 18 / 51 / 105 / 123
 
 **Xong khi:** thua trận là biết ngay vì sao thua.
 
-### 8. AI kẻ địch và chiến thuật đội hình — M
-- [ ] Kẻ địch chọn mục tiêu thông minh: ám khí nhắm người máu thấp, trùm dùng chiêu theo giai đoạn máu
-- [ ] Cho người chơi chọn chiến thuật cho từng hiệp khách: tấn công, phòng thủ, hỗ trợ
-- [ ] Hiệu ứng vị trí: đứng cạnh nhau được hỗ trợ, ví dụ lang y hàng sau che chắn cho cùng hàng
+### 8. AI kẻ địch và chiến thuật đội hình — M ✅ xong 09/12/2026
+- [x] Kẻ địch chọn mục tiêu thông minh: ám khí nhắm người máu thấp, trùm dùng chiêu theo giai đoạn máu
+- [x] Cho người chơi chọn chiến thuật cho từng hiệp khách: tấn công, phòng thủ, hỗ trợ
+- [x] Hiệu ứng vị trí: đứng cạnh nhau được hỗ trợ, ví dụ lang y hàng sau che chắn cho cùng hàng
 
 **Xong khi:** đổi đội hình và chiến thuật thấy rõ kết quả trận thay đổi.
+
+Đo ở ải 1-5 với đội 3 người cấp 20 (400 trận mỗi cách): mặc định 62% thắng, cả đội tấn công 43%, quyền sư phòng thủ 73%, lang y đứng hàng trước 40%, chỉ một người hàng trước 30%.
 
 ---
 

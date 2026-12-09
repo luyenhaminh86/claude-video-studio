@@ -95,3 +95,7 @@ table.rep td{font-variant-numeric:tabular-nums}table.rep tr.dd td:first-child{op
  #bbar .sk{min-height:52px;flex:1 1 0}#bbar button{min-height:48px}#bbar .row:last-child{flex-wrap:nowrap;gap:6px}#bbar .row:last-child button{flex:1 1 0;padding:4px 6px;font-size:14px;line-height:1.2}
  .panel{box-shadow:4px 4px 0 #000}
 }
+
+/* chiến thuật */
+.tacc{padding:10px}.tacb{gap:6px}.tacb button{min-height:40px;padding:4px 10px;font-size:14px}
+ul.pos{margin:6px 0 0;padding-left:20px;font-size:14px;color:#2a6a3a}

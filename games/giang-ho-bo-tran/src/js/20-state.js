@@ -29,6 +29,7 @@ function sanitize(d){if(!d||typeof d!=='object'||!d.owned||!Array.isArray(d.team
  s.owned={};for(const id in d.owned)if(HD[id])s.owned[id]={...newHero(),...d.owned[id],eq:{...newHero().eq,...(d.owned[id].eq||{})}};
  if(!Object.keys(s.owned).length)return{ok:false,err:'Mã không có hiệp khách nào.'};
  s.arts={};for(const a in d.arts||{})if(AD[a])s.arts[a]=d.arts[a];
+ for(const id in s.owned)if(s.owned[id].tac!==undefined&&!TAC[s.owned[id].tac])delete s.owned[id].tac;
  for(const id in s.owned)for(const k in s.owned[id].eq){const a=s.owned[id].eq[k];if(a&&!AD[a])s.owned[id].eq[k]=null}
  s.team=Array.from({length:6},(_,i)=>s.owned[d.team[i]]?d.team[i]:null);s.shop=null;
  return{ok:true,state:s}}
