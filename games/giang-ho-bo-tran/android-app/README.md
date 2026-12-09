@@ -1,0 +1,34 @@
+# Bản Android (APK)
+
+Vỏ Android dựng bằng [Capacitor](https://capacitorjs.com). Bên trong là đúng file `../index.html` của game, chạy hoàn toàn offline.
+
+## Tải APK có sẵn
+
+Mỗi lần thư mục `games/giang-ho-bo-tran` thay đổi và được đẩy lên GitHub, workflow **Giang Hồ Bố Trận APK** sẽ tự build lại.
+
+1. Trên GitHub, mở tab **Actions** rồi chọn **Giang Hồ Bố Trận APK**.
+2. Bấm vào lượt chạy mới nhất có dấu ✓ xanh.
+3. Kéo xuống mục **Artifacts** và tải `giang-ho-bo-tran-apk` (file zip chứa `app-debug.apk`).
+4. Chép file APK sang điện thoại, mở nó và cho phép "Cài ứng dụng từ nguồn không xác định".
+
+Muốn build lại bằng tay: vào tab Actions, chọn workflow này rồi bấm **Run workflow**.
+
+## Build trên máy của bạn
+
+Cần Node 20 trở lên, JDK 21 và Android Studio (hoặc Android SDK 35).
+
+```bash
+cd games/giang-ho-bo-tran && node build.mjs
+cd android-app && npm ci && npm run sync
+cd android && ./gradlew assembleDebug
+```
+
+File APK nằm ở `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Ghi chú
+
+- Màn hình khóa ở chiều dọc.
+- Nút Back: đang ở tab khác thì quay về Giang hồ. Đang đánh thì nhấn hai lần để rút lui. Ở màn Giang hồ thì nhấn hai lần để thoát.
+- Đổi icon và màn hình chờ: sửa `tools/make-icons.cjs` rồi chạy `node tools/make-icons.cjs`.
+- Bản `debug` chỉ để tự cài. Muốn đưa lên Google Play cần tạo khóa ký (keystore) và build bản `release`.
+- Tiến trình lưu trong bộ nhớ của ứng dụng, tách riêng với trình duyệt. Dùng **Tu luyện → Sao lưu** để chuyển tiến trình giữa trình duyệt và điện thoại.

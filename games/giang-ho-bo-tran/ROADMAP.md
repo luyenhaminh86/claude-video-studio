@@ -25,11 +25,13 @@ Tiến trình đang lưu riêng trong từng trình duyệt, đổi máy là m�
 **Xong khi:** chép tiến trình từ máy tính sang điện thoại được.
 
 ### 3. Đóng gói APK Android — M
-- [ ] Đóng gói bằng Capacitor: biểu tượng pixel, màn hình chờ, khóa xoay ngang hoặc dọc
-- [ ] Chạy offline hoàn toàn, nút Back của Android hoạt động đúng
-- [ ] Xuất file `.apk` để cài trực tiếp
+- [x] Đóng gói bằng Capacitor: biểu tượng pixel, màn hình chờ, khóa màn hình dọc
+- [x] Chạy offline hoàn toàn, nút Back của Android hoạt động đúng
+- [x] Xuất file `.apk` để cài trực tiếp
 
 **Xong khi:** cài được APK trên điện thoại, tắt mạng vẫn chơi được.
+
+Cách lấy APK: xem [android-app/README.md](android-app/README.md). GitHub Actions tự build sau mỗi lần đẩy code. Còn chờ bạn cài thử trên điện thoại thật.
 
 ### 4. Giao diện điện thoại — M
 - [ ] Bố cục riêng cho màn hình dọc: màn trận đấu cố định ở trên, bảng điều khiển cuộn ở dưới

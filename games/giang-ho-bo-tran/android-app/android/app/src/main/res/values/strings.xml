@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Giang Hồ Bố Trận</string>
+    <string name="title_activity_main">Giang Hồ Bố Trận</string>
+    <string name="package_name">vn.giangho.botran</string>
+    <string name="custom_url_scheme">vn.giangho.botran</string>
+</resources>
