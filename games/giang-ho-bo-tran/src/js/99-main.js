@@ -8,6 +8,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  PT.forEach(p=>{p.t+=ed;p.x+=p.vx*ed;p.y+=p.vy*ed;p.vy+=160*ed});PT=PT.filter(p=>p.t<.6);
  shake=Math.max(0,shake-dt*4);if(B)tickVfx(ed);
  bgm(B&&!B.over?(B.units.some(u=>u.boss&&u.side==='e')||B.kind==='wboss'?'boss':'battle'):'camp');
+ {const ib=bbar.style.display==='block';if(document.body.classList.contains('inb')!==ib){document.body.classList.toggle('inb',ib);pgSoon()}}
  draw();updBar();if(!B&&tab==='train'){drawMer();drawDz(dt)}requestAnimationFrame(loop)}
 /* Nút Back của Android (chỉ có khi chạy trong vỏ Capacitor). Nhấn hai lần mới rút lui khỏi trận hoặc thoát game. */
 const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;let backArm=0;

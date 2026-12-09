@@ -1,6 +1,6 @@
 /* Chạy thử game trên nhiều cỡ màn hình / thiết bị giả lập và đo hiệu năng khi CPU bị bóp chậm.
    Dùng: node tools/device-check.cjs [--shots thư-mục]
-   Mỗi thiết bị: mở game, đi qua mọi tab, đánh 1 trận, kiểm tra lỗi JS, tràn ngang, nút quá nhỏ.
+   Mỗi thiết bị: mở game, đi qua mọi tab, đánh 1 trận, kiểm tra lỗi JS, tràn ngang, phải cuộn dọc, nút quá nhỏ.
    Hiệu năng: đo thời gian khung hình trong trận ở CPU ×1, ×4, ×6 (≈ điện thoại tầm thấp). */
 const {chromium,devices}=require('playwright');const path=require('path');
 const URL='file://'+path.resolve(__dirname,'../index.html')+'?dev';
@@ -14,9 +14,9 @@ async function open(br,opt){const ctx=await br.newContext(opt),p=await ctx.newPa
  await p.goto(URL);await p.waitForTimeout(400);await p.evaluate(()=>{GHDEV.S.tut=99;GHDEV.S.cleared=Math.max(GHDEV.S.cleared,3);GHDEV.render()});return{ctx,p,errs}}
 async function checkDevice(br,name,opt){const {ctx,p,errs}=await open(br,opt),bad=[];
  for(const t of TABS){await p.evaluate(t=>GHDEV.setTab(t),t);await p.waitForTimeout(120);
-  const r=await p.evaluate(()=>{const w=document.documentElement.clientWidth,over=document.documentElement.scrollWidth>w+1,
-   small=[...document.querySelectorAll('#panel button')].filter(b=>{const q=b.getBoundingClientRect();return q.width>0&&(q.height<32||q.width<32)}).length;return{over,small}});
-  if(r.over)bad.push(`tab ${t}: tràn ngang`);if(r.small)bad.push(`tab ${t}: ${r.small} nút nhỏ hơn 32px`);
+  const r=await p.evaluate(()=>{const w=document.documentElement.clientWidth,over=document.documentElement.scrollWidth>w+1,vscroll=document.documentElement.scrollHeight>innerHeight+1,
+   small=[...document.querySelectorAll('#panel button,header button,#tabs button')].filter(b=>{const q=b.getBoundingClientRect();return q.width>0&&(q.height<32||q.width<32)}).length;return{over,small,vscroll}});
+  if(r.over)bad.push(`tab ${t}: tràn ngang`);if(r.vscroll&&!/landscape|ngang/i.test(name))bad.push(`tab ${t}: phải cuộn dọc`);if(r.small)bad.push(`tab ${t}: ${r.small} nút nhỏ hơn 32px`);
   if(shots)await p.screenshot({path:path.join(shots,`${name.replace(/\W+/g,'_')}-${t}.png`)})}
  await p.evaluate(()=>{GHDEV.S.spd=4;GHDEV.startBattle(0)});await p.waitForTimeout(6000);
  const st=await p.evaluate(()=>{const b=GHDEV.B;return b?{t:b.time,over:!!b.over}:null});

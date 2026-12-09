@@ -12,12 +12,11 @@ function gearSection(id){const o=S.owned[id],G=gearOf(id);
   return`<div class="vslot"><span class="t">${n}</span>${it?itemCard(it,`<button data-gpick="${s}">Đổi</button><button class="gold" data-enh="${it.u}" ${it.en>=15||S.gold<c.g||S.mat<c.m?'disabled':''}>${it.en>=15?'Tối đa':`Cường hóa · ${fmt(c.g)} vàng${c.m?`, ${c.m} tinh thạch`:''}`}</button><button data-gun="${s}">Tháo</button>`):`<p>Trống</p><button data-gpick="${s}">Mặc đồ</button>`}</div>`}).join('');
  let pick='';if(gearPick){const list=S.inv.filter(it=>it.s===gearPick).sort((a,b)=>ipow(b)-ipow(a));
   pick=`<div class="card"><h3 style="margin-top:0">Chọn ${GSN[gearPick].toLowerCase()} cho ${HD[id].n}</h3>${list.length?list.slice(0,30).map(it=>itemCard(it,`<button class="pri" data-gwear="${it.u}" ${o.gear&&o.gear[gearPick]===it.u?'disabled':''}>Mặc · điểm ${ipow(it)}</button>`)).join(''):'<p>Chưa có món nào. Đánh ải để nhặt trang bị; ải trùm chắc chắn rơi đồ.</p>'}<button data-gclose>Đóng</button></div>`}
- return`<h3 id="gearh">Trang bị</h3><p class="mut" style="margin:0">Vũ khí cộng ngoại công hoặc nội công, y phục cộng sinh lực, hài cộng thân pháp, ngọc bội cộng độ bền. Phẩm càng cao càng nhiều thuộc tính phụ. Mỗi cấp cường hóa +8% chỉ số chính.${G.sets.length?` Hiệu ứng bộ: ${G.sets.map(([k,n])=>`<b style="color:${GSET[k].c}">${GSET[k].n} (${n} món)</b>`).join(', ')}.`:''}</p>
+ return`${G.sets.length?`<p class="mut" style="margin:0">Hiệu ứng bộ: ${G.sets.map(([k,n])=>`<b style="color:${GSET[k].c}">${GSET[k].n} (${n} món)</b>`).join(', ')}.</p>`:''}
  <div class="vs">${slots}</div>${pick}`}
 function bagView(){const sorted=S.inv.slice().sort((a,b)=>b.q-a.q||ipow(b)-ipow(a));
- return`<h3>Túi đồ · ${S.inv.length}/${INV_MAX} · Tinh thạch <b>${fmt(S.mat)}</b></h3>
- <p class="mut">Phân giải đồ thừa lấy tinh thạch, dùng để cường hóa từ +5 và tẩy luyện (đổi lại thuộc tính phụ). Túi đầy thì món yếu nhất tự được phân giải.</p>
- <div class="row"><button class="gold" data-gauto>Tự mặc đồ tốt nhất cho cả đội</button><button data-gdis="1">Phân giải đồ Phàm, Lục không ai mặc</button></div>
+ return`<h3>Túi đồ ${S.inv.length}/${INV_MAX} · Tinh thạch <b>${fmt(S.mat)}</b></h3>
+ <div class="row"><button class="gold" data-gauto>Tự mặc đồ tốt nhất</button><button data-gdis="1">Phân giải đồ Phàm, Lục thừa</button></div>
  <details ${gearOpen?'open':''} data-gbag><summary>Xem túi đồ</summary>${sorted.map(it=>{const rc=rerollCost(it);return itemCard(it,`${wearer(it.u)?'':`<button data-gdel="${it.u}">Phân giải · +${dismantleVal(it)} tinh thạch</button>`}${it.q?`<button data-grr="${it.u}" ${S.mat<rc.m||S.gold<rc.g?'disabled':''}>Tẩy luyện · ${rc.m} tinh thạch, ${fmt(rc.g)} vàng</button>`:''}`)}).join('')||'<p class="mut">Túi trống.</p>'}</details>`}
 /* xử lý nút trang bị; trả về true nếu đã xử lý */
 function gearClick(d){
