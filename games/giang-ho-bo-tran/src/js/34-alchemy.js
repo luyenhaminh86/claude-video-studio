@@ -1,12 +1,12 @@
 /* ---- ĐAN DƯỢC & LÒ LUYỆN ĐAN ----
    Dược liệu rơi từ ải; lò luyện một mẻ một lúc, mất thời gian thực và có tỉ lệ thành công. */
-const HERB={lc:{n:'Linh Chi',c:'#c86a3a'},ns:{n:'Nhân Sâm',c:'#e8c070'},tl:{n:'Tuyết Liên',c:'#c8e8ff'}};
+const HERB={lc:{n:'Huyết Linh Chi',c:'#c86a3a'},ns:{n:'Sâm Trường Bạch',c:'#e8c070'},tl:{n:'Thiên Sơn Tuyết Liên',c:'#c8e8ff'}};
 const PILL={
  tieuhoan:{n:'Tiểu Hoàn Đan',r:{ns:2},min:10,ok:90,d:'Một hiệp khách: +3% nội công vĩnh viễn (tối đa 5 viên mỗi người).'},
  daihoan:{n:'Đại Hoàn Đan',r:{ns:3,lc:2,tl:1},min:60,ok:65,d:'Một hiệp khách: +8% nội công và +4% sinh lực vĩnh viễn (tối đa 3 viên mỗi người).'},
- hotam:{n:'Hộ Tâm Đan',r:{lc:2},min:15,ok:85,d:'Dùng trong trận: hồi 30% sinh lực cả đội. Tối đa 2 viên mỗi trận.'},
- phachuong:{n:'Phá Chướng Đan',r:{tl:2,ns:1},min:30,ok:75,d:'Uống trước khi xung quan: tỉ lệ thành công +20%.'},
- thanhtam:{n:'Thanh Tâm Đan',r:{lc:1,tl:1},min:20,ok:80,d:'Giảm 25% nguy cơ tẩu hỏa ở lần xung quan kế tiếp; nếu đang tẩu hỏa nhập ma thì giải ngay.'}};
+ hotam:{n:'Cửu Hoa Ngọc Lộ Hoàn',r:{lc:2},min:15,ok:85,d:'Dùng trong trận: hồi 30% sinh lực cả đội. Tối đa 2 viên mỗi trận.'},
+ phachuong:{n:'Thông Tê Địa Long Hoàn',r:{tl:2,ns:1},min:30,ok:75,d:'Uống trước khi xung quan: tỉ lệ thành công +20%.'},
+ thanhtam:{n:'Thiên Vương Bảo Mệnh Đan',r:{lc:1,tl:1},min:20,ok:80,d:'Giảm 25% nguy cơ tẩu hỏa ở lần xung quan kế tiếp; nếu đang tẩu hỏa nhập ma thì giải ngay.'}};
 const PMAX={tieuhoan:5,daihoan:3};
 /* Rơi dược liệu: mỗi trận thắng 1–2 cây, ải trùm thêm 2; chương sau ra Tuyết Liên nhiều hơn */
 function herbDrop(si){const ch=Math.floor(si/6),n=1+(Math.random()<.4?1:0)+(si%6===5?2:0),out={};
@@ -24,7 +24,7 @@ function takePill(p,id){if(!(S.pill[p]>0))return false;
  else return false;
  S.pill[p]--;return true}
 const pillStat=o=>{const t=(o.pl&&o.pl.tieuhoan)||0,d=(o.pl&&o.pl.daihoan)||0;return{ncP:3*t+8*d,slP:4*d}};
-/* Hộ Tâm Đan trong trận */
+/* Cửu Hoa Ngọc Lộ Hoàn (hotam) trong trận */
 function useHotam(b){if(!(S.pill.hotam>0)||(b.pills||0)>=2||b.over)return false;S.pill.hotam--;b.pills=(b.pills||0)+1;
  b.units.filter(u=>u.side==='a'&&!u.dead).forEach(u=>{const h=Math.min(u.mhp-u.hp,Math.round(u.mhp*.3));u.hp+=h;if(h){HOOK.float(u,'+'+h,'#7dff9a');HOOK.burst(u,'#7dff9a',6)}});
- blog(b,'Đội bạn uống Hộ Tâm Đan, hồi 30% sinh lực.','a');return true}
+ blog(b,'Đội bạn uống Cửu Hoa Ngọc Lộ Hoàn, hồi 30% sinh lực.','a');return true}

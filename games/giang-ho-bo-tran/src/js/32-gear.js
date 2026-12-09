@@ -4,11 +4,13 @@ const GSLOT=[['vk','Vũ khí'],['ya','Y phục'],['hai','Hài'],['ngoc','Ngọc 
 const GSN=Object.fromEntries(GSLOT);
 const QUAL=[{n:'Phàm',c:'#8a8a8a',m:1},{n:'Lục',c:'#3a9a4a',m:1.2},{n:'Lam',c:'#3a7ad0',m:1.45},{n:'Tím',c:'#8a4ad0',m:1.75},{n:'Cam',c:'#e07a1a',m:2.1}];
 /* tên đồ theo ô và phẩm */
-const GNAME={vk:['Thiết kiếm','Thanh Cương kiếm','Huyền Thiết kiếm','Ỷ Thiên kiếm','Đồ Long đao'],ya:['Vải thô','Áo da trâu','Nhuyễn vị giáp','Kim ti giáp','Thiên tằm bảo y'],
- hai:['Giày cỏ','Giày da hươu','Hài mây xanh','Truy phong hài','Lăng vân hài'],ngoc:['Ngọc thô','Bích ngọc','Hàn ngọc','Huyết ngọc','Thông linh bảo ngọc']};
+const GNAME={vk:[['Thiết kiếm','Đơn đao','Thiết côn'],['Thanh Cương kiếm','Long Tuyền kiếm','Trúc bổng'],['Kim Xà kiếm','Bích Huyết kiếm','Uyên Ương đao','Bạch Hồng kiếm'],['Quân Tử kiếm','Thục Nữ kiếm','Đả Cẩu bổng','Tiểu Lý phi đao','Huyết đao'],['Ỷ Thiên kiếm','Đồ Long đao','Huyền Thiết trọng kiếm','Viên Nguyệt loan đao','Tử Vi nhuyễn kiếm']],
+ ya:[['Áo vải thô','Áo gai'],['Áo da trâu','Đạo bào Toàn Chân','Áo lông chồn'],['Cà sa Thiếu Lâm','Áo vảy Hải Sa','Bạch y Cổ Mộ'],['Nhuyễn Vị giáp','Ô Tằm y','Kim Ti giáp'],['Thiên Tằm bảo y','Kim Ti bảo giáp','Long bào Đại Lý']],
+ hai:[['Giày cỏ','Hài vải'],['Giày da hươu','Hài Côn Lôn'],['Hài Thê Vân','Hài Thảo Thượng Phi','Hài Kim Nhạn'],['Hài Thủy Thượng Phiêu','Hài Truy Phong','Hài Bích Hải'],['Hài Lăng Ba Vi Bộ','Hài Thần Hành Bách Biến','Hài Đạp Tuyết Vô Ngân']],
+ ngoc:[['Ngọc thô','Bùa hộ mệnh'],['Bích ngọc','Ngọc Phong tương'],['Hàn ngọc bội','Mật Tông xá lợi','Ngọc Đào Hoa'],['Huyết Bồ Đề','Hắc Mộc Lệnh','Ngọc Như Ý Đại Lý'],['Thất Bảo Chỉ Hoàn','Thông Linh bảo ngọc','Hàn Ngọc Sàng phiến']]};
 /* bộ trang bị: hiệu ứng khi mặc 2 và 4 món cùng bộ */
-const GSET={thanhphong:{n:'Thanh Phong',c:'#8ae0d0',2:{tpP:10},4:{dodge:8,first:10}},kimcuong:{n:'Kim Cương',c:'#e8c050',2:{dbP:12},4:{block:10,res:10}},
- huyetsat:{n:'Huyết Sát',c:'#d0452a',2:{ngP:10},4:{crit:10,ls:5}},thaiat:{n:'Thái Ất',c:'#8ac0e8',2:{ncP:10},4:{iblock:10,mpR:3}}};
+const GSET={thanhphong:{n:'Lăng Ba',c:'#8ae0d0',2:{tpP:10},4:{dodge:8,first:10}},kimcuong:{n:'Kim Cương Bất Hoại',c:'#e8c050',2:{dbP:12},4:{block:10,res:10}},
+ huyetsat:{n:'Huyết Đao',c:'#d0452a',2:{ngP:10},4:{crit:10,ls:5}},thaiat:{n:'Cửu Dương',c:'#8ac0e8',2:{ncP:10},4:{iblock:10,mpR:3}}};
 const SUBK=[['slP',3],['ngP',2.5],['ncP',2.5],['tpP',2.5],['dbP',3],['crit',2],['dodge',1.6],['block',2],['iblock',2],['res',3],['ls',1.2],['mpR',.8]];
 const MAINK=s=>s==='vk'?(Math.random()<.5?'ng':'nc'):s==='ya'?'sl':s==='hai'?'tp':'db';
 const mainBase=(k,il,q)=>(k==='sl'?6:1)*(4+1.6*il)*QUAL[q].m;
@@ -20,7 +22,7 @@ function rollItem(il,q,slot){if(q===undefined){const r=Math.random()*100,b=il*1.
  for(let i=0;i<q;i++){const j=Math.floor(Math.random()*pool.length),[sk,sv]=pool.splice(j,1)[0];sub.push([sk,+(sv*(1+il/20)*(.7+Math.random()*.6)).toFixed(1)])}
  const set=q>=2&&Math.random()<.35?Object.keys(GSET)[Math.floor(Math.random()*4)]:null;
  return{u:gid(),s,q,il,m:[k,+mainBase(k,il,q).toFixed(1)],sub,en:0,set}}
-const iname=it=>GNAME[it.s][it.q]+(it.en?` +${it.en}`:'');
+const iname=it=>{const L=GNAME[it.s][it.q];let h=0;for(const ch of String(it.u))h=(h*31+ch.charCodeAt(0))>>>0;return L[h%L.length]+(it.en?` +${it.en}`:'')};
 /* Điểm đánh giá một món để so sánh nhanh (gần với lực chiến) */
 const ipow=it=>Math.round(mainVal(it)*(it.m[0]==='sl'?.25:2.1)+it.sub.reduce((a,[k,v])=>a+v*(k.endsWith('P')?6:4),0)+(it.set?10:0));
 const enhCost=it=>({g:Math.round(40*Math.pow(it.en+1,1.7)*(1+it.il*.12)),m:it.en>=5?it.en-3:0});

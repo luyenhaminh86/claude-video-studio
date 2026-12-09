@@ -44,7 +44,7 @@ const starCost=st=>5*st;
 /* Sao tối thiểu để đột phá lên cảnh giới k (1..4). */
 const STAR_NEED=[0,1,1,2,3];
 /* hiệp khách đã thức tỉnh: áo đổi sang màu điểm nhấn, viền vàng */
-const lookOf=id=>{const h=HD[id],o=S.owned[id];return o&&o.aw?{...h,n:h.n+'*',rb:h.a,a:'#ffd84a'}:h};
+const lookOf=id=>{const h=HD[id],o=S.owned[id];return o&&o.aw?{...h,n:h.n+'*',a:'#ffd84a',aw:1}:h};
 /* Thức tỉnh: đủ 5 sao, 30 mảnh hồn, 20.000 vàng */
 const awReq=o=>[o.st>=5,o.sh>=AW_COST.sh,S.gold>=AW_COST.g];
 function awaken(id){const o=S.owned[id];if(o.aw||!awReq(o).every(Boolean))return false;o.sh-=AW_COST.sh;S.gold-=AW_COST.g;o.aw=1;return true}

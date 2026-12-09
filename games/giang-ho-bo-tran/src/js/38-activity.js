@@ -53,7 +53,7 @@ function dunReward(lv){const D=dunToday(),si=dunSi(lv),o={};
  qInc('dun');return o}
 
 /* ===== BOSS THẾ GIỚI ===== mỗi tuần một lượt, sát thương cộng dồn, thưởng theo mốc phần trăm sinh lực */
-const WB={n:'Huyết Long Ma Tướng',c:'quyen',sk:['hanglong','capmo'],pas:'dichcan',h:'#2a0a0a',rb:'#5a0a0a',a:'#ffd84a',w:'#ffd84a',g:'m',boss:true,slot:1};
+const WB={n:'Kim Luân Pháp Vương',hat:'lama',hc:'#f0c020',c:'quyen',sk:['hanglong','capmo'],pas:'dichcan',h:'#2a0a0a',rb:'#5a0a0a',a:'#ffd84a',w:'#ffd84a',g:'m',boss:true,slot:1};
 const WB_HP=60,WB_MS=[1,3,8,15,30,50,75,100];
 function wbSpec(){const si=Math.min(NST-1,S.act.wb.lv+1),f={...WB,p:stageTarget(si)/pow(foeFull({...WB,p:1},si))*.55},st=foeFull(f,si);st.sl=Math.round(st.sl*WB_HP);
  return{kind:'wboss',title:`Boss thế giới · ${WB.n}`,ci:7,limit:45,foes:[{f,st}]}}
@@ -81,7 +81,7 @@ function checkIn(){const c=S.act.ci,d=dayKey();if(c.last===d)return null;const r
 const ACH=[
  {id:'c1',n:'Bước chân giang hồ',d:'Hạ trùm chương 1',t:'Tân binh',ok:()=>S.cleared>=5,gem:30},
  {id:'c4',n:'Lừng danh bốn phương',d:'Hạ trùm chương 4',t:'Hiệp khách',ok:()=>S.cleared>=23,gem:80},
- {id:'c8',n:'Trừ Huyết Ma',d:'Hạ Huyết Ma Giáo Chủ',t:'Cứu thế anh hùng',ok:()=>S.cleared>=47,gem:200},
+ {id:'c8',n:'Phá Hắc Mộc Nhai',d:'Hạ Đông Phương Bất Bại',t:'Cứu thế anh hùng',ok:()=>S.cleared>=47,gem:200},
  {id:'h10',n:'Bạn bè khắp chốn',d:'Có 10 hiệp khách',t:'Mạnh Thường Quân',ok:()=>Object.keys(S.owned).length>=10,gem:50},
  {id:'h24',n:'Quần hùng hội tụ',d:'Có đủ 24 hiệp khách',t:'Minh chủ',ok:()=>Object.keys(S.owned).length>=24,gem:200},
  {id:'aw',n:'Thức tỉnh',d:'Thức tỉnh một hiệp khách',t:'Người khai mở',ok:()=>Object.values(S.owned).some(o=>o.aw),gem:60},

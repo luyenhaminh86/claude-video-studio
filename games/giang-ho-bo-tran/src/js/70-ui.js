@@ -43,7 +43,7 @@ function battleReport(b){const r=analyze(b),mx=Math.max(1,...r.units.map(u=>Math
  <details><summary>Thống kê từng người</summary>${tb('a','Đội bạn')}${tb('e','Kẻ địch')}</details>
  <details><summary>Nhật ký trận đấu (${b.log.length} dòng)</summary><div class="log">${lg}</div></details>`}
 function skillBar(){document.getElementById('skills').innerHTML=B.units.filter(u=>u.side==='a').map((u,i)=>`<button class="sk" data-sk="${i}"><span>${u.name}</span><span>${u.sk.length?u.sk.map(s=>s.n).join(' / '):'Chưa có chiêu thức'}</span><span class="en"><i></i></span></button>`).join('')}
-function renderBar(){document.getElementById('bAuto').textContent='Chiêu thức tự động: '+(S.auto?'Bật':'Tắt');document.getElementById('bSpd').textContent='Tốc độ ×'+S.spd;const bp=document.getElementById('bPill'),n=S.pill.hotam||0;bp.textContent=`Hộ Tâm Đan (${n})`;bp.disabled=!n||(B&&(B.pills||0)>=2)}
+function renderBar(){document.getElementById('bAuto').textContent='Chiêu thức tự động: '+(S.auto?'Bật':'Tắt');document.getElementById('bSpd').textContent='Tốc độ ×'+S.spd;const bp=document.getElementById('bPill'),n=S.pill.hotam||0;bp.textContent=`Ngọc Lộ Hoàn (${n})`;bp.disabled=!n||(B&&(B.pills||0)>=2)}
 const fmtS=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+'Tr':n>=1e4?Math.floor(n/1e3)+'K':fmt(n);
 let logN=-1;
 /* Nhật ký trận chạy trực tiếp dưới thanh chiêu thức (lấp chỗ trống trên điện thoại dọc) */
@@ -214,7 +214,7 @@ function setView(){
  <h3>Bản dự phòng tự động</h3>
  ${backups().map((b,i)=>`<div class="vslot"><span class="t">${new Date(b.t).toLocaleString('vi-VN')}</span><p>${b.cl>=0?'Đã qua '+stName(b.cl):'Chưa qua ải nào'} · cấp cao nhất ${b.lv}</p><button data-restore="${i}">${restoreArm===i?'Chạm lần nữa':'Khôi phục'}</button></div>`).join('')||'<p class="mut">Chưa có bản dự phòng.</p>'}
  <div class="row" style="margin-top:8px"><button data-reset>${resetArm?'Chạm lần nữa để xóa hết':'Chơi lại từ đầu'}</button></div>
- <p class="mut">Game chạy hoàn toàn offline. Tên chiêu thức lấy cảm hứng từ tiểu thuyết Kim Dung; nhân vật là nhân vật riêng của game.</p>`}
+ <p class="mut">Game chạy hoàn toàn offline. Nhân vật, chiêu thức, bảo vật lấy theo tiểu thuyết Kim Dung và Cổ Long.</p>`}
 function gachaView(){return`<h2>Chiêu mộ</h2><p class="mut">Tỉ lệ: Lam 70% · Tím 25% · Vàng 5%. Trùng người đổi thành 10 mảnh hồn để lên sao.</p>
  ${S.ve>0?`<div class="ve"><b>Chiêu Mộ Lệnh: ${S.ve}</b><div class="row">${[1,10,100].map(n=>`<button class="${n===1?'pri':'gold'}" data-vpull="${n}" ${S.ve<n?'disabled':''}>Dùng ${n}</button>`).join('')}</div></div>`:''}
  <div class="row"><button class="pri" data-pull="1" ${S.gems<100?'disabled':''}>1 lần · 100 ngọc</button><button class="gold" data-pull="10" ${S.gems<900?'disabled':''}>10 lần · 900 ngọc</button></div>

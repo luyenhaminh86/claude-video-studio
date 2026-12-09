@@ -266,56 +266,68 @@ const CLS={
 const RAR=[{n:'Lam',m:1},{n:'Tím',m:1.3},{n:'Vàng',m:1.7}];
 /* apt: căn cốt, lực đạo, linh mẫn, ngộ tính */
 const HEROES=[
- {id:'thanhphong',n:'Lý Thanh Phong',c:'kiem',r:2,ph:'hoason',apt:[5,8,7,8],h:'#2a2340',rb:'#e9eef2',a:'#3f8fd0',w:'#cfe3f0',g:'m'},
- {id:'thienhung',n:'Mạc Thiên Hùng',c:'quyen',r:2,ph:'caibang',apt:[9,10,4,5],h:'#3a2418',rb:'#b8322a',a:'#e8b83a',w:'#e8b83a',g:'m'},
- {id:'vanyen',n:'Tô Vân Yên',c:'y',r:2,ph:'daily',apt:[6,6,6,10],h:'#1e1a2e',rb:'#8fd1b4',a:'#f0f0e0',w:'#a8743a',g:'f'},
- {id:'phiyen',n:'Hà Phi Yến',c:'cham',r:1,ph:'daohoa',apt:[4,5,9,6],h:'#1e1a2e',rb:'#d0457a',a:'#f2c94c',w:'#dfe6ee',g:'f'},
- {id:'doankhac',n:'Đoàn Khắc',c:'kiem',r:1,ph:'vodang',apt:[5,7,6,6],h:'#141018',rb:'#3c3c58',a:'#c04040',w:'#b0c0d0',g:'m'},
- {id:'bachtruc',n:'Lâm Bạch Trúc',c:'y',r:1,ph:'tieudao',apt:[6,5,5,8],h:'#4a3020',rb:'#6aa84f',a:'#e9e2c8',w:'#8a5a2a',g:'f'},
- {id:'thietthu',n:'Trịnh Thiết Thủ',c:'quyen',r:1,ph:'thieulam',apt:[9,8,3,4],h:'#55504a',rb:'#5a6878',a:'#c8c8d0',w:'#c8c8d0',g:'m'},
- {id:'tieuho',n:'Cao Tiểu Hổ',c:'quyen',r:0,ph:'caibang',apt:[6,7,4,3],h:'#2a1a10',rb:'#e08a2e',a:'#3a2a1a',w:'#f0d0a0',g:'m'},
- {id:'luckiem',n:'Ngô Lục Kiếm',c:'kiem',r:0,ph:'toanchan',apt:[4,6,5,5],h:'#20202a',rb:'#4a8a5a',a:'#d8c890',w:'#c0ccd8',g:'m'},
- {id:'tieulinh',n:'Mai Tiểu Linh',c:'cham',r:0,ph:'como',apt:[3,4,8,5],h:'#2a1a20',rb:'#e07aa0',a:'#ffffff',w:'#dfe6ee',g:'f'},
- {id:'atu',n:'Vũ A Tứ',c:'kiem',r:0,ph:'hoason',apt:[5,6,5,4],h:'#302018',rb:'#8a6a4a',a:'#4a3a2a',w:'#a0a8b0',g:'m'},
- {id:'dinhthao',n:'Đinh Thảo',c:'y',r:0,ph:'minhgiao',apt:[5,4,4,7],h:'#3a2a1a',rb:'#b0c890',a:'#6a8a4a',w:'#8a5a2a',g:'f'},
+ {id:'thanhphong',n:'Lệnh Hồ Xung',c:'kiem',r:2,ph:'hoason',apt:[5,8,7,8],h:'#2a2340',rb:'#e9eef2',a:'#3f8fd0',w:'#cfe3f0',g:'m'},
+ {id:'thienhung',n:'Kiều Phong',c:'quyen',r:2,ph:'caibang',apt:[9,10,4,5],h:'#3a2418',rb:'#b8322a',a:'#e8b83a',w:'#e8b83a',g:'m'},
+ {id:'vanyen',n:'Vương Ngữ Yên',c:'y',r:2,ph:'daily',apt:[6,6,6,10],h:'#1e1a2e',rb:'#8fd1b4',a:'#f0f0e0',w:'#a8743a',g:'f'},
+ {id:'phiyen',n:'Trình Anh',c:'cham',r:1,ph:'daohoa',apt:[4,5,9,6],h:'#1e1a2e',rb:'#d0457a',a:'#f2c94c',w:'#dfe6ee',g:'f'},
+ {id:'doankhac',n:'Mạc Thanh Cốc',c:'kiem',r:1,ph:'vodang',apt:[5,7,6,6],h:'#141018',rb:'#3c3c58',a:'#c04040',w:'#b0c0d0',g:'m'},
+ {id:'bachtruc',n:'Trúc Kiếm',c:'y',r:1,ph:'tieudao',apt:[6,5,5,8],h:'#4a3020',rb:'#6aa84f',a:'#e9e2c8',w:'#8a5a2a',g:'f'},
+ {id:'thietthu',n:'Huyền Nan',c:'quyen',r:1,ph:'thieulam',apt:[9,8,3,4],h:'#55504a',rb:'#5a6878',a:'#c8c8d0',w:'#c8c8d0',g:'m'},
+ {id:'tieuho',n:'Lỗ Hữu Cước',c:'quyen',r:0,ph:'caibang',apt:[6,7,4,3],h:'#2a1a10',rb:'#e08a2e',a:'#3a2a1a',w:'#f0d0a0',g:'m'},
+ {id:'luckiem',n:'Doãn Chí Bình',c:'kiem',r:0,ph:'toanchan',apt:[4,6,5,5],h:'#20202a',rb:'#4a8a5a',a:'#d8c890',w:'#c0ccd8',g:'m'},
+ {id:'tieulinh',n:'Hồng Lăng Ba',c:'cham',r:0,ph:'como',apt:[3,4,8,5],h:'#2a1a20',rb:'#e07aa0',a:'#ffffff',w:'#dfe6ee',g:'f'},
+ {id:'atu',n:'Lâm Bình Chi',c:'kiem',r:0,ph:'hoason',apt:[5,6,5,4],h:'#302018',rb:'#8a6a4a',a:'#4a3a2a',w:'#a0a8b0',g:'m'},
+ {id:'dinhthao',n:'Tiểu Chiêu',c:'y',r:0,ph:'minhgiao',apt:[5,4,4,7],h:'#3a2a1a',rb:'#b0c890',a:'#6a8a4a',w:'#8a5a2a',g:'f'},
  /* ---- 12 hiệp khách bổ sung ---- */
- {id:'thanhnha',n:'Liễu Thanh Nhã',c:'kiem',r:2,ph:'ngami',apt:[5,8,8,7],h:'#1a1420',rb:'#f0e0ec',a:'#b04070',w:'#e8f0f8',g:'f'},
- {id:'lanhphong',n:'Tần Lãnh Phong',c:'kiem',r:2,ph:'huyetdao',apt:[6,10,7,5],h:'#100c10',rb:'#5a1a1a',a:'#e04a3a',w:'#d0a0a0',g:'m'},
- {id:'tangcat',n:'Tang Cát',c:'quyen',r:2,ph:'mattong',apt:[10,9,3,6],h:'#4a2a10',rb:'#c07020',a:'#f0d040',w:'#f0d040',g:'m'},
- {id:'khinhla',n:'Vân Khinh La',c:'cham',r:2,ph:'tieudao',apt:[5,6,10,7],h:'#202030',rb:'#a0e0e8',a:'#ffffff',w:'#e8f8ff',g:'f'},
- {id:'vanphi',n:'Kha Vân Phi',c:'kiem',r:1,ph:'conlon',apt:[5,7,7,5],h:'#1a1a1a',rb:'#4a8a7a',a:'#e0e0c0',w:'#c8e0e0',g:'m'},
- {id:'tumac',n:'Đường Tử Mặc',c:'cham',r:1,ph:'tinhtuc',apt:[4,5,8,7],h:'#202818',rb:'#4a6a2a',a:'#a0d050',w:'#c0e080',g:'m'},
- {id:'thietnguu',n:'Âu Thiết Ngưu',c:'quyen',r:1,ph:'bachda',apt:[10,8,3,3],h:'#3a3020',rb:'#d8d0a8',a:'#6a5a3a',w:'#e0d8b0',g:'m'},
- {id:'ngocsuong',n:'Bạch Ngọc Sương',c:'y',r:1,ph:'como',apt:[5,4,7,8],h:'#e8e8f0',rb:'#c8d8f0',a:'#7090c0',w:'#f0f0ff',g:'f'},
- {id:'minhnguyet',n:'Tiết Minh Nguyệt',c:'y',r:1,ph:'daohoa',apt:[5,5,6,8],h:'#2a1a2a',rb:'#f8c8d8',a:'#40a0a0',w:'#d0a060',g:'f'},
- {id:'phukiet',n:'Hoàng Phủ Kiệt',c:'quyen',r:1,ph:'thieulam',apt:[8,8,4,4],h:'#d8b090',rb:'#d8a040',a:'#8a3a1a',w:'#e0c080',g:'m'},
- {id:'tieungu',n:'Lục Tiểu Ngư',c:'cham',r:0,ph:'gh',apt:[4,4,8,4],h:'#2a2018',rb:'#5a90c0',a:'#f0e0a0',w:'#dfe6ee',g:'f'},
- {id:'daihai',n:'Phương Đại Hải',c:'quyen',r:0,ph:'caibang',apt:[7,7,3,3],h:'#2a1a10',rb:'#8a7a5a',a:'#c05030',w:'#d0b080',g:'m'}];
+ {id:'thanhnha',n:'Chu Chỉ Nhược',c:'kiem',r:2,ph:'ngami',apt:[5,8,8,7],h:'#1a1420',rb:'#f0e0ec',a:'#b04070',w:'#e8f0f8',g:'f'},
+ {id:'lanhphong',n:'Địch Vân',c:'kiem',r:2,ph:'huyetdao',apt:[6,10,7,5],h:'#100c10',rb:'#5a1a1a',a:'#e04a3a',w:'#d0a0a0',g:'m'},
+ {id:'tangcat',n:'Cưu Ma Trí',c:'quyen',r:2,ph:'mattong',apt:[10,9,3,6],h:'#4a2a10',rb:'#c07020',a:'#f0d040',w:'#f0d040',g:'m'},
+ {id:'khinhla',n:'Thiên Sơn Đồng Lão',c:'cham',r:2,ph:'tieudao',apt:[5,6,10,7],h:'#202030',rb:'#a0e0e8',a:'#ffffff',w:'#e8f8ff',g:'f'},
+ {id:'vanphi',n:'Hà Thái Xung',c:'kiem',r:1,ph:'conlon',apt:[5,7,7,5],h:'#1a1a1a',rb:'#4a8a7a',a:'#e0e0c0',w:'#c8e0e0',g:'m'},
+ {id:'tumac',n:'Trích Tinh Tử',c:'cham',r:1,ph:'tinhtuc',apt:[4,5,8,7],h:'#202818',rb:'#4a6a2a',a:'#a0d050',w:'#c0e080',g:'m'},
+ {id:'thietnguu',n:'Âu Dương Khắc',c:'quyen',r:1,ph:'bachda',apt:[10,8,3,3],h:'#3a3020',rb:'#d8d0a8',a:'#6a5a3a',w:'#e0d8b0',g:'m'},
+ {id:'ngocsuong',n:'Tiểu Long Nữ',c:'y',r:1,ph:'como',apt:[5,4,7,8],h:'#e8e8f0',rb:'#c8d8f0',a:'#7090c0',w:'#f0f0ff',g:'f'},
+ {id:'minhnguyet',n:'Hoàng Dung',c:'y',r:1,ph:'daohoa',apt:[5,5,6,8],h:'#2a1a2a',rb:'#f8c8d8',a:'#40a0a0',w:'#d0a060',g:'f'},
+ {id:'phukiet',n:'Hư Trúc',c:'quyen',r:1,ph:'thieulam',apt:[8,8,4,4],h:'#d8b090',rb:'#d8a040',a:'#8a3a1a',w:'#e0c080',g:'m'},
+ {id:'tieungu',n:'Tiểu Ngư Nhi',c:'cham',r:0,ph:'gh',apt:[4,4,8,4],h:'#2a2018',rb:'#5a90c0',a:'#f0e0a0',w:'#dfe6ee',g:'m'},
+ {id:'daihai',n:'Trần Cô Nhạn',c:'quyen',r:0,ph:'caibang',apt:[7,7,3,3],h:'#2a1a10',rb:'#8a7a5a',a:'#c05030',w:'#d0b080',g:'m'}];
 /* Tiểu sử ngắn */
-const BIO={thanhphong:'Đệ tử chân truyền đời thứ mười bốn của Hoa Sơn, kiếm nhanh và kiêu ngạo, rời núi để tìm người thắng được mình.',
- thienhung:'Trưởng lão chấp pháp Cái Bang, một đời sống bằng hai bàn tay và một vò rượu; ghét nhất kẻ ức hiếp dân nghèo.',
- vanyen:'Thầy thuốc Đại Lý, học được Nhất Dương Chỉ từ một vị hòa thượng vô danh. Đi theo đội vì "giang hồ nhiều người bị thương".',
- phiyen:'Tỳ nữ trốn khỏi Đào Hoa Đảo, ám khí tinh thông nhưng chưa bao giờ đánh trúng người mình không muốn đánh.',
- doankhac:'Đạo sĩ Võ Đang trẻ tuổi, ít nói, giữ lời thề không giết người trước khi tìm ra kẻ đã thiêu đạo quán của sư phụ.',
- bachtruc:'Hái thuốc trên Thiên Sơn từ bé, vô tình nhặt được một trang Tiêu Dao bí kíp kẹp trong quyển sách thuốc.',
- thietthu:'Tục gia đệ tử Thiếu Lâm, mười năm gánh nước luyện Kim Chung Tráo; mạnh mẽ, chậm chạp và rất đáng tin.',
- tieuho:'Ăn mày nhỏ ở chợ Tương Dương, đánh nhau từ năm sáu tuổi. Càng bị dồn vào đường cùng càng hăng.',
- luckiem:'Đệ tử ngoại môn Toàn Chân, kiếm pháp không xuất sắc nhưng chưa từng bỏ một buổi luyện.',
- tieulinh:'Con gái người nuôi ong dưới chân Chung Nam Sơn, thả ong ngọc như thả diều.',
- atu:'Con thứ tư nhà họ Vũ, theo Hoa Sơn để đổi đời; kiếm vụng nhưng tính nhẫn nại hơn người.',
- dinhthao:'Y nữ được Minh giáo cứu từ trận dịch, mang theo ngọn lửa thánh trong lòng và túi thảo dược bên hông.',
- thanhnha:'Đệ tử út của Nga Mi, kiếm pháp lạnh lùng như sư phụ nhưng trong lòng vẫn mềm yếu với người hoạn nạn.',
- lanhphong:'Thiếu niên lớn lên trong Huyết Đao môn, muốn rửa sạch danh tiếng tà phái bằng chính thanh đao uống máu.',
- tangcat:'Lạt ma từ Tây Tạng xuống Trung Nguyên tìm kinh, sức lực như voi, tâm tính hiền như trẻ nhỏ.',
- khinhla:'Truyền nhân bí ẩn của Tiêu Dao phái, đi không để lại dấu chân, cười nhiều hơn nói.',
- vanphi:'Kiếm khách Côn Lôn mê cầm kỳ thi họa, coi mỗi trận đấu như một ván cờ.',
- tumac:'Bị Tinh Túc phái bắt làm thử độc từ nhỏ, sống sót và mang trong người trăm loại độc.',
- thietnguu:'Người chăn lạc đà ở Bạch Đà Sơn, học lỏm Linh Xà Quyền; khỏe như trâu, thật thà như đất.',
- ngocsuong:'Ẩn cư trong mộ cổ, tóc bạc từ thuở đôi mươi; chữa thương bằng hàn khí của Hàn Ngọc Sàng.',
- minhnguyet:'Cháu gái một lão nô Đào Hoa Đảo, thổi tiêu chữa bệnh và cũng thổi tiêu đánh người.',
- phukiet:'Võ tăng hoàn tục, vẫn giữ thói quen tụng kinh trước mỗi trận đánh.',
- tieungu:'Cô bé chèo đò trên sông Hán Thủy, ném đá lia mặt nước trúng cả chim bay.',
- daihai:'Đệ tử Cái Bang mập mạp, uống rượu xong đánh còn hay hơn lúc tỉnh.'};
+const BIO={thanhphong:'Đại đệ tử Hoa Sơn, phóng khoáng mê rượu, được Phong Thanh Dương truyền Độc Cô Cửu Kiếm. (Tiếu Ngạo Giang Hồ)',
+ thienhung:'Bang chủ Cái Bang, Hàng Long Thập Bát Chưởng vô địch thiên hạ, nghĩa khí ngút trời. (Thiên Long Bát Bộ)',
+ vanyen:'Tiểu thư Mạn Đà Sơn Trang, thuộc lòng võ học thiên hạ dù tự mình không luyện; ở bên ai, người ấy đánh hay hơn. (Thiên Long Bát Bộ)',
+ phiyen:'Đệ tử út của Hoàng Dược Sư, thổi tiêu Bích Hải Triều Sinh và phóng kim nhanh như gió biển. (Thần Điêu Hiệp Lữ)',
+ doankhac:'Võ Đang thất hiệp thứ bảy, trẻ tuổi nóng tính nhưng một lòng giữ đạo nghĩa sư môn. (Ỷ Thiên Đồ Long Ký)',
+ bachtruc:'Một trong bốn thị nữ Mai Lan Trúc Cúc của Linh Thứu Cung, hầu hạ Hư Trúc và tinh thông y thuật Tiêu Dao. (Thiên Long Bát Bộ)',
+ thietthu:'Cao tăng chữ Huyền của Thiếu Lâm, Kim Cương Bất Hoại thể chắc như tường đồng. (Thiên Long Bát Bộ)',
+ tieuho:'Trưởng lão Cái Bang, chân thật bộc trực, đánh nhau chưa từng lùi bước. (Xạ Điêu Anh Hùng Truyện)',
+ luckiem:'Đệ tử đời thứ ba Toàn Chân giáo, kiếm pháp chính tông, chăm chỉ luyện tập. (Thần Điêu Hiệp Lữ)',
+ tieulinh:'Đồ đệ của Lý Mạc Sầu, theo sư phụ ra vào Cổ Mộ, biết điều khiển ong ngọc. (Thần Điêu Hiệp Lữ)',
+ atu:'Thiếu chủ Phúc Uy tiêu cục, gia đình bị thảm sát, bái nhập Hoa Sơn để báo thù. (Tiếu Ngạo Giang Hồ)',
+ dinhthao:'Thị nữ của Trương Vô Kỵ, sau làm Thánh nữ Minh giáo Ba Tư; dịu dàng, thông minh, giỏi chữa thương. (Ỷ Thiên Đồ Long Ký)',
+ thanhnha:'Chưởng môn Nga Mi, thông minh tuyệt đỉnh, Cửu Âm Bạch Cốt Trảo nhanh như quỷ mị. (Ỷ Thiên Đồ Long Ký)',
+ lanhphong:'Chàng trai quê mùa bị oan khuất, luyện thành Huyết Đao kinh và Thần Chiếu kinh. (Liên Thành Quyết)',
+ tangcat:'Quốc sư Thổ Phồn, Hỏa Diệm Đao thiêu rụi muôn trượng; cuối cùng ngộ đạo, quay về Phật môn. (Thiên Long Bát Bộ)',
+ khinhla:'Tôn chủ Linh Thứu Cung, dáng trẻ thơ mà võ công thâm hậu, Sinh Tử Phù khiến quần hào khiếp sợ. (Thiên Long Bát Bộ)',
+ vanphi:'Chưởng môn Côn Lôn, kiếm pháp lưỡng nghi tinh diệu, thích cầm kỳ thi họa. (Ỷ Thiên Đồ Long Ký)',
+ tumac:'Đại đệ tử Tinh Túc phái của Đinh Xuân Thu, độc công tàn nhẫn khó lường. (Thiên Long Bát Bộ)',
+ thietnguu:'Thiếu chủ Bạch Đà Sơn, cháu Tây Độc Âu Dương Phong, quyền pháp như rắn. (Xạ Điêu Anh Hùng Truyện)',
+ ngocsuong:'Truyền nhân Cổ Mộ phái, áo trắng như tuyết, lạnh lùng thoát tục; ngủ trên Hàn Ngọc Sàng mà luyện công. (Thần Điêu Hiệp Lữ)',
+ minhnguyet:'Con gái Hoàng Dược Sư, bang chủ Cái Bang đời sau, cơ trí vô song, Đả Cẩu Bổng Pháp tuyệt luân. (Xạ Điêu Anh Hùng Truyện)',
+ phukiet:'Tiểu hòa thượng Thiếu Lâm chất phác, vô tình kế thừa trăm năm công lực Tiêu Dao phái. (Thiên Long Bát Bộ)',
+ tieungu:'Lớn lên ở Ác Nhân Cốc, tinh quái lém lỉnh, ném ám khí trăm phát trăm trúng. (Tuyệt Đại Song Kiêu – Cổ Long)',
+ daihai:'Trưởng lão Cái Bang, tinh thông Đả Cẩu Trận, một đời vào sinh ra tử vì bang hội. (Thiên Long Bát Bộ)'};
+/* Trang phục môn phái: màu áo (rb), điểm nhấn (a), kiểu mũ/tóc (hat) và màu mũ (hc). Mỗi hiệp khách mặc đồng phục môn phái của mình. */
+const PHC={gh:{rb:'#7a6a50',a:'#c8a070',hat:'straw',hc:'#d8c080'},caibang:{rb:'#8a6a3a',a:'#c8a060',hat:'band',hc:'#4a7a2a',patch:1},
+ thieulam:{rb:'#e8a020',a:'#a0301a',hat:'bald',hc:'#b06040',sash:1},vodang:{rb:'#3a5a8a',a:'#e8e8f0',hat:'knot',hc:'#c0a060'},
+ hoason:{rb:'#7a4ab0',a:'#e8e0ff',hat:'tail',hc:'#e8e0ff'},toanchan:{rb:'#e8e8e0',a:'#2a2a2a',hat:'knot',hc:'#2a2a2a'},
+ como:{rb:'#f4f4fa',a:'#b8b8d8',hat:'ribbon',hc:'#ffffff'},daohoa:{rb:'#e86a9a',a:'#5ab890',hat:'flower',hc:'#ffd0e8'},
+ tieudao:{rb:'#5ac8d0',a:'#ffffff',hat:'ribbon',hc:'#a0f0f0'},daily:{rb:'#d8a030',a:'#6a2a8a',hat:'crown',hc:'#f0d040'},
+ minhgiao:{rb:'#c02a1a',a:'#ffb020',hat:'flame',hc:'#ff7a1a'},khongdong:{rb:'#7a7a3a',a:'#d8d080',hat:'straw',hc:'#a09050'},
+ tapha:{rb:'#4a2a5a',a:'#a060c0',hat:'hood',hc:'#2a1a30'},nhatnguyet:{rb:'#8a1a4a',a:'#f0d040',hat:'pin',hc:'#f0d040'},
+ ngami:{rb:'#e8c8d8',a:'#7a5a8a',hat:'hood',hc:'#6a5a7a'},conlon:{rb:'#2a7a6a',a:'#e0f0e0',hat:'knot',hc:'#e0f0e0'},
+ tinhtuc:{rb:'#5a8a2a',a:'#1a2a10',hat:'band',hc:'#a0d050'},bachda:{rb:'#d8d0a8',a:'#8a6a3a',hat:'turban',hc:'#f4f0e4'},
+ huyetdao:{rb:'#5a0a0a',a:'#e03a2a',hat:'band',hc:'#e03a2a'},mattong:{rb:'#8a2a1a',a:'#f0b020',hat:'lama',hc:'#f0c020',sash:1}};
+HEROES.forEach(h=>{const c=PHC[h.ph];Object.assign(h,{rb:c.rb,a:c.a,hat:c.hat,hc:c.hc,patch:c.patch,sash:c.sash})});
 const HD=Object.fromEntries(HEROES.map(h=>[h.id,h]));
 /* ---- THIÊN PHÚ riêng (fx ở mức thường; thức tỉnh nhân đôi) ---- */
 const TAL={
@@ -450,50 +462,50 @@ const MER12=96,MERN=MER.length*8;
 /* Thưởng chu thiên: khi đả thông xong Nhâm + Đốc, và khi xong toàn bộ bát mạch */
 const CHU=[{at:112,n:'Tiểu chu thiên',fx:{slP:5,ngP:5,ncP:5,tpP:5,dbP:5,mpR:1}},{at:160,n:'Đại chu thiên',fx:{slP:10,ngP:10,ncP:10,tpP:10,dbP:10,res:10}}];
 const FOES=[
- {n:'Sơn tặc',c:'kiem',sk:['thaito'],h:'#2a1a10',rb:'#7a6040',a:'#3a3030',w:'#9aa0a8',g:'m'},
- {n:'Hắc y quyền',c:'quyen',sk:['thatthuong'],h:'#1a1010',rb:'#3a3040',a:'#802a2a',w:'#802a2a',g:'m'},
- {n:'Nữ thích khách',c:'cham',sk:['ngocphong'],h:'#1a1018',rb:'#5a2a4a',a:'#2a1a2a',w:'#c0c8d0',g:'f'},
- {n:'Độc y',c:'y',sk:['sinhtu'],h:'#3a4a2a',rb:'#4a5a3a',a:'#2a3a20',w:'#6a4a2a',g:'m'},
+ {n:'Đệ tử Thanh Thành',c:'kiem',sk:['thaito'],h:'#2a1a10',rb:'#7a6040',a:'#3a3030',w:'#9aa0a8',g:'m',hat:'knot',hc:'#8a2a2a'},
+ {n:'Đệ tử Thiết Chưởng bang',c:'quyen',sk:['thatthuong'],h:'#1a1010',rb:'#3a3040',a:'#802a2a',w:'#802a2a',g:'m',hat:'band',hc:'#8a2a2a'},
+ {n:'Sát thủ Thanh Long hội',c:'cham',sk:['ngocphong'],h:'#1a1018',rb:'#5a2a4a',a:'#2a1a2a',w:'#c0c8d0',g:'f',hat:'hood',hc:'#2a2a30'},
+ {n:'Độc nhân Ngũ Độc giáo',c:'y',sk:['sinhtu'],h:'#3a4a2a',rb:'#4a5a3a',a:'#2a3a20',w:'#6a4a2a',g:'m',hat:'turban',hc:'#f0ece0'},
  /* địch mới, chỉ xuất hiện từ chương ch trở đi */
- {n:'Thủy khấu',c:'kiem',sk:['huyetdaodp'],ch:4,h:'#1a1a10',rb:'#2a5a6a',a:'#c0a040',w:'#b0c0c8',g:'m'},
- {n:'Lạt ma Tây Vực',c:'quyen',sk:['linhxa'],ch:5,h:'#3a2010',rb:'#c06020',a:'#f0c040',w:'#f0c040',g:'m'},
- {n:'Cẩm y vệ',c:'kiem',sk:['diettuyet'],ch:6,h:'#101010',rb:'#8a1a3a',a:'#e0c060',w:'#d0d8e0',g:'m'},
- {n:'Huyết Ma nữ đồ',c:'y',sk:['phieutuyet'],ch:7,h:'#2a0a10',rb:'#5a0a1a',a:'#ff4a4a',w:'#8a2a2a',g:'f'}];
+ {n:'Đồ chúng Hải Sa bang',c:'kiem',sk:['huyetdaodp'],ch:4,h:'#1a1a10',rb:'#2a5a6a',a:'#c0a040',w:'#b0c0c8',g:'m',hat:'straw',hc:'#c8b070'},
+ {n:'Lạt ma Kim Luân tự',c:'quyen',sk:['linhxa'],ch:5,h:'#3a2010',rb:'#c06020',a:'#f0c040',w:'#f0c040',g:'m',hat:'lama',hc:'#e0c060'},
+ {n:'Cẩm y vệ Đông Xưởng',c:'kiem',sk:['diettuyet'],ch:6,h:'#101010',rb:'#8a1a3a',a:'#e0c060',w:'#d0d8e0',g:'m',hat:'crown',hc:'#e0c060'},
+ {n:'Nữ đồ Nhật Nguyệt giáo',c:'y',sk:['phieutuyet'],ch:7,h:'#2a0a10',rb:'#5a0a1a',a:'#ff4a4a',w:'#8a2a2a',g:'f',hat:'pin',hc:'#e0c060'}];
 const CH=[
- {n:'Rừng Trúc',sky:['#8fcfc4','#e2f3e4'],hill:'#5d9a6a',hill2:'#3c7650',gr:'#6b8f3a',g2:'#557a2c',deco:'bamboo',boss:{n:'Hắc Hổ Trại Chủ',c:'quyen',sk:['thatthuong','thaito'],pas:'kimchung',h:'#1a1010',rb:'#d07a20',a:'#1a1010',w:'#1a1010',g:'m'}},
- {n:'Sơn Trại',sky:['#e8956a','#f7dcb0'],hill:'#9a6a4a',hill2:'#6e4a34',gr:'#a3864f',g2:'#8a6e3e',deco:'fence',boss:{n:'Xích Đao Lão Quái',c:'kiem',sk:['tichta','hoason'],pas:'haptinh',h:'#e0e0e0',rb:'#8a1a1a',a:'#2a1a1a',w:'#d0d8e0',g:'m'}},
- {n:'Hắc Phong Cốc',sky:['#2a1f48','#6a4a7a'],hill:'#2e2446',hill2:'#1c1730',gr:'#3e3550',g2:'#30283f',deco:'rocks',boss:{n:'Độc Thủ Tà Nương',c:'cham',sk:['sinhtu','ngocphong'],pas:'ngocnutam',h:'#2a1030',rb:'#6a2a8a',a:'#40d080',w:'#40d080',g:'f'}},
- {n:'Tuyết Sơn',sky:['#a8c4e4','#eef4fb'],hill:'#e8eef6',hill2:'#a8b8cc',gr:'#dfe8f2',g2:'#c4d2e2',deco:'pine',boss:{n:'Băng Phách Ma Tôn',c:'kiem',sk:['hanbang','thaicuckiem'],pas:'dichcan',h:'#e8f4ff',rb:'#2a4a7a',a:'#a8e0ff',w:'#c8f0ff',g:'m'}},
- {n:'Giang Nam Thủy Hương',sky:['#f0b8a0','#fbe8d0'],hill:'#7aa890',hill2:'#4a7a6a',gr:'#7a9a5a',g2:'#5f8048',deco:'reeds',boss:{n:'Thủy Long Bang Chủ',c:'quyen',sk:['hanglong','dacau'],pas:'bacminh',h:'#0a1a20',rb:'#1a5a7a',a:'#e8d080',w:'#e8d080',g:'m'}},
- {n:'Đại Mạc Tây Vực',sky:['#f0a050','#fbe0a0'],hill:'#e0b070',hill2:'#c89050',gr:'#e8c888',g2:'#d0a868',deco:'dunes',boss:{n:'Sa Mạc Độc Vương',c:'cham',sk:['tamtieu','huthi'],pas:'hoacong',h:'#e0d0b0',rb:'#6a4a1a',a:'#90c050',w:'#c0e080',g:'m'}},
- {n:'Hoàng Thành Đại Nội',sky:['#2a3060','#8a7aa0'],hill:'#4a3a5a',hill2:'#2a2040',gr:'#8a8078',g2:'#706860',deco:'palace',boss:{n:'Huyết Y Đốc Chủ',c:'kiem',sk:['tichta','luongnghikiem'],pas:'thanhanh',h:'#e8e0e8',rb:'#a01a2a',a:'#f0c840',w:'#f0f0ff',g:'m'}},
- {n:'Huyết Nguyệt Đỉnh',sky:['#200810','#6a1a20'],hill:'#3a1018',hill2:'#24080e',gr:'#4a3030',g2:'#3a2424',deco:'flames',sun:'#ff5a4a',boss:{n:'Huyết Ma Giáo Chủ',c:'quyen',sk:['lucduong','amnhien','hanglong'],pas:'cuuamkinh',h:'#f0f0f0',rb:'#3a0a10',a:'#ff3a3a',w:'#ff8a8a',g:'m'}}];
+ {n:'Rừng Trúc',sky:['#8fcfc4','#e2f3e4'],hill:'#5d9a6a',hill2:'#3c7650',gr:'#6b8f3a',g2:'#557a2c',deco:'bamboo',boss:{n:'Nhạc Lão Tam',c:'quyen',sk:['thatthuong','thaito'],pas:'kimchung',h:'#1a1010',rb:'#d07a20',a:'#1a1010',w:'#1a1010',g:'m',hat:'band',hc:'#5a3a2a'}},
+ {n:'Sơn Trại',sky:['#e8956a','#f7dcb0'],hill:'#9a6a4a',hill2:'#6e4a34',gr:'#a3864f',g2:'#8a6e3e',deco:'fence',boss:{n:'Huyết Đao Lão Tổ',c:'kiem',sk:['tichta','hoason'],pas:'haptinh',h:'#e0e0e0',rb:'#8a1a1a',a:'#2a1a1a',w:'#d0d8e0',g:'m',hat:'lama',hc:'#c03a2a'}},
+ {n:'Tuyệt Tình Cốc',sky:['#2a1f48','#6a4a7a'],hill:'#2e2446',hill2:'#1c1730',gr:'#3e3550',g2:'#30283f',deco:'rocks',boss:{n:'Lý Mạc Sầu',c:'cham',sk:['sinhtu','ngocphong'],pas:'ngocnutam',h:'#2a1030',rb:'#6a2a8a',a:'#40d080',w:'#40d080',g:'f',hat:'ribbon',hc:'#c040a0'}},
+ {n:'Tuyết Sơn',sky:['#a8c4e4','#eef4fb'],hill:'#e8eef6',hill2:'#a8b8cc',gr:'#dfe8f2',g2:'#c4d2e2',deco:'pine',boss:{n:'Bạch Tự Tại',c:'kiem',sk:['hanbang','thaicuckiem'],pas:'dichcan',h:'#e8f4ff',rb:'#2a4a7a',a:'#a8e0ff',w:'#c8f0ff',g:'m',hat:'crown',hc:'#e0f0ff'}},
+ {n:'Giang Nam Thủy Hương',sky:['#f0b8a0','#fbe8d0'],hill:'#7aa890',hill2:'#4a7a6a',gr:'#7a9a5a',g2:'#5f8048',deco:'reeds',boss:{n:'Mộ Dung Phục',c:'quyen',sk:['hanglong','dacau'],pas:'bacminh',h:'#0a1a20',rb:'#1a5a7a',a:'#e8d080',w:'#e8d080',g:'m',hat:'knot',hc:'#e8d080'}},
+ {n:'Bạch Đà Sơn',sky:['#f0a050','#fbe0a0'],hill:'#e0b070',hill2:'#c89050',gr:'#e8c888',g2:'#d0a868',deco:'dunes',boss:{n:'Âu Dương Phong',c:'cham',sk:['tamtieu','huthi'],pas:'hoacong',h:'#e0d0b0',rb:'#6a4a1a',a:'#90c050',w:'#c0e080',g:'m',hat:'turban',hc:'#f0ece0'}},
+ {n:'Tử Cấm Thành',sky:['#2a3060','#8a7aa0'],hill:'#4a3a5a',hill2:'#2a2040',gr:'#8a8078',g2:'#706860',deco:'palace',boss:{n:'Diệp Cô Thành',c:'kiem',sk:['tichta','luongnghikiem'],pas:'thanhanh',h:'#1a1a20',rb:'#f0f0f8',a:'#f0c840',w:'#f0f0ff',g:'m',hat:'knot',hc:'#f0f0ff'}},
+ {n:'Hắc Mộc Nhai',sky:['#200810','#6a1a20'],hill:'#3a1018',hill2:'#24080e',gr:'#4a3030',g2:'#3a2424',deco:'flames',sun:'#ff5a4a',boss:{n:'Đông Phương Bất Bại',c:'quyen',sk:['lucduong','amnhien','hanglong'],pas:'cuuamkinh',h:'#f0f0f0',rb:'#3a0a10',a:'#ff3a3a',w:'#ff8a8a',g:'m',hat:'pin',hc:'#ff3a3a'}}];
 /* Cốt truyện: lời mở chương, hội thoại trước trận trùm (b = trùm, a = đội), lời kết sau khi hạ trùm */
 const STORY=[
- {intro:'Làng nhỏ bên rừng trúc bị sơn tặc cướp sạch lương thực. Vài người trẻ không quen biết nhau quyết định đứng ra.',
-  pre:[['b','Bọn nhãi ranh! Có biết ai chống lưng cho Hắc Hổ trại không?'],['a','Là ai cũng vậy. Trả lại lương thực cho dân làng.'],['b','Đợi Huyết Ma Lệnh xuất thế, các ngươi sẽ biết thế nào là hối hận!']],
-  after:'Trên người trại chủ có một mảnh lệnh bài đỏ như máu, khắc nửa chữ "Huyết". Đội hiệp khách quyết định lần theo nó.'},
- {intro:'Mảnh lệnh bài dẫn đường đến sơn trại của Xích Đao Lão Quái — kẻ một mình chém chết mười hai tiêu sư.',
-  pre:[['b','Mảnh lệnh bài đó là của lão phu! Giao ra, lão phu cho chết toàn thây.'],['a','Lệnh bài này là gì mà tà phái các ngươi tranh nhau như chó tranh xương?'],['b','Hỏi người chết đi!']],
-  after:'Trước khi gục, Lão Quái buột miệng: "Chủ nhân ở Hắc Phong Cốc sẽ không tha cho các ngươi…" Mảnh lệnh bài thứ hai khớp với mảnh đầu.'},
- {intro:'Hắc Phong Cốc quanh năm mù độc. Người vào cốc ít ai trở ra.',
-  pre:[['b','Mấy đứa trẻ đẹp đẽ thế này, làm phân bón cho vườn độc thảo của ta thì tiếc quá.'],['a','Chúng tôi chỉ muốn biết Huyết Ma Lệnh là gì.'],['b','Biết rồi thì càng không được sống.']],
-  after:'Tà Nương để lại lá thư: lệnh bài có bốn mảnh, mảnh cuối nằm trong tay Băng Phách Ma Tôn trên Tuyết Sơn.'},
- {intro:'Gió tuyết như dao. Trên đỉnh núi có kẻ luyện hàn công bằng máu người.',
-  pre:[['b','Ba mảnh lệnh bài tự tìm đến tận cửa. Thiên ý!'],['a','Ghép đủ bốn mảnh thì sao?'],['b','Thì người cầm lệnh hiệu triệu được toàn bộ tà phái thiên hạ.']],
-  after:'Bốn mảnh ghép lại hiện ra một tấm bản đồ: Huyết Ma giáo đang tụ tập thủy khấu ở Giang Nam.'},
- {intro:'Sông nước Giang Nam hiền hòa, nhưng thuyền buôn mất tích ngày một nhiều.',
-  pre:[['b','Lệnh bài trong tay các ngươi vốn là của giáo ta. Nộp lại, ta tha cho đi đường thủy.'],['a','Các ngươi cướp thuyền dân để làm gì?'],['b','Để chở binh khí qua sa mạc. Biết đến đây là đủ rồi!']],
-  after:'Sổ sách của Thủy Long bang cho thấy binh khí được chở về Tây Vực, giao cho Sa Mạc Độc Vương.'},
- {intro:'Nắng sa mạc thiêu cháy cả đá. Giữa biển cát là một thành cổ đổ nát.',
-  pre:[['b','Đi ngàn dặm qua sa mạc chỉ để chết dưới tay ta? Đáng thương.'],['a','Ai đứng sau Huyết Ma giáo?'],['b','Người mà cả hoàng đế cũng phải nể mặt.']],
-  after:'Độc Vương khai ra: Huyết Ma giáo đã mua chuộc Huyết Y Đốc Chủ trong hoàng cung để mượn danh triều đình.'},
- {intro:'Đêm kinh thành, tường đỏ ngói vàng im lìm. Lính tuần qua lại như bóng ma.',
-  pre:[['b','Võ lâm thảo dã cũng dám tự tiện vào Đại Nội?'],['a','Ông dùng ấn triều đình che chở cho tà giáo.'],['b','Triều đình là ta. Giang hồ cũng sắp là ta.']],
-  after:'Trong thư phòng của Đốc chủ có mật thư: Huyết Ma Giáo Chủ đang bế quan trên Huyết Nguyệt Đỉnh, sắp luyện thành Huyết Ma Công.'},
- {intro:'Trăng đỏ treo trên đỉnh núi. Trận chiến cuối cùng.',
-  pre:[['b','Các ngươi đã phá hỏng kế hoạch hai mươi năm của bản tọa.'],['a','Một đám người không quen biết, đi cùng nhau từ một làng nhỏ ven rừng trúc… để đến đây.'],['b','Vậy thì chết cùng nhau đi!']],
-  after:'Huyết Ma giáo tan rã. Đội hiệp khách không màng danh lợi, lặng lẽ trở về. Giang hồ từ đó lưu truyền tên họ. (Ải tinh anh vẫn chờ bạn.)'}];
+ {intro:'Làng nhỏ bên rừng trúc bị cướp sạch lương thực. Kẻ cầm đầu là Nhạc Lão Tam, "Hung Thần Ác Sát" trong Tứ Đại Ác Nhân. Vài người trẻ không quen biết nhau quyết định đứng ra.',
+  pre:[['b','Lão tử là Nam Hải Ngạc Thần! Bọn nhãi ranh muốn nếm cây kéo cá sấu của ta sao?'],['a','Trả lại lương thực cho dân làng.'],['b','Đợi Hắc Mộc Lệnh hiện thế, các ngươi sẽ biết thế nào là hối hận!']],
+  after:'Trên người Nhạc Lão Tam có một mảnh lệnh bài gỗ đen khắc nửa chữ "Nhật". Đội hiệp khách quyết định lần theo nó.'},
+ {intro:'Mảnh lệnh bài dẫn đường đến sơn trại của Huyết Đao Lão Tổ — lão lạt ma tà dâm, một thanh huyết đao chém người không thấy máu.',
+  pre:[['b','Mảnh lệnh bài đó là của lão tổ! Giao ra, cho chết toàn thây.'],['a','Lệnh bài này là gì mà tà phái các ngươi tranh nhau như chó tranh xương?'],['b','Hỏi người chết đi!']],
+  after:'Trước khi gục, lão tổ buột miệng: "Xích Luyện Tiên Tử ở Tuyệt Tình Cốc sẽ không tha cho các ngươi…" Mảnh lệnh bài thứ hai khớp với mảnh đầu.'},
+ {intro:'Tuyệt Tình Cốc đầy hoa tình độc. Người vào cốc ít ai trở ra.',
+  pre:[['b','Hỏi thế gian tình là chi, mà đôi lứa thề nguyền sống chết…'],['a','Lý Mạc Sầu! Bà giữ mảnh lệnh bài thứ ba?'],['b','Biết rồi thì càng không được sống. Băng Phách Ngân Châm của ta không có thuốc giải.']],
+  after:'Lý Mạc Sầu để lại lá thư: lệnh bài có bốn mảnh, mảnh cuối nằm trong tay chưởng môn Tuyết Sơn phái Bạch Tự Tại ở Lăng Tiêu Thành.'},
+ {intro:'Gió tuyết như dao. Trên đỉnh Tuyết Sơn, Bạch Tự Tại tự xưng "cổ kim đệ nhất".',
+  pre:[['b','Ba mảnh lệnh bài tự tìm đến tận cửa. Thiên ý!'],['a','Ghép đủ bốn mảnh thì sao?'],['b','Thì người cầm lệnh hiệu triệu được toàn bộ Nhật Nguyệt thần giáo.']],
+  after:'Bốn mảnh ghép lại thành Hắc Mộc Lệnh, mặt sau là bản đồ: Mộ Dung Phục ở Cô Tô đang bí mật cấu kết với ma giáo để phục quốc Đại Yên.'},
+ {intro:'Sông nước Giang Nam hiền hòa, nhưng thuyền buôn mất tích ngày một nhiều quanh Yến Tử Ổ.',
+  pre:[['b','Dĩ bỉ chi đạo, hoàn thi bỉ thân. Các ngươi dùng chiêu gì, ta trả lại chiêu ấy.'],['a','Mộ Dung công tử cướp thuyền dân để làm gì?'],['b','Để chở binh khí qua Tây Vực. Biết đến đây là đủ rồi!']],
+  after:'Sổ sách ở Yến Tử Ổ cho thấy binh khí được chở về Bạch Đà Sơn, giao cho Tây Độc Âu Dương Phong.'},
+ {intro:'Nắng Tây Vực thiêu cháy cả đá. Rắn độc phủ kín chân núi Bạch Đà.',
+  pre:[['b','Cáp Mô Công của lão phu đánh ra, các ngươi chỉ còn đường chết.'],['a','Ai đứng sau Nhật Nguyệt thần giáo?'],['b','Người mà cả hoàng đế cũng phải nể mặt.']],
+  after:'Âu Dương Phong khai ra: kẻ đứng sau hẹn quyết chiến trên nóc Tử Cấm Thành đêm trăng tròn — Bạch Vân Thành chủ Diệp Cô Thành.'},
+ {intro:'Đêm trăng tròn, tường đỏ ngói vàng im lìm. Một bóng áo trắng đứng trên nóc điện Thái Hòa.',
+  pre:[['b','Thiên ngoại phi tiên, một kiếm từ trời rơi xuống.'],['a','Thành chủ dùng kiếm cho kẻ tà giáo?'],['b','Kiếm của ta chỉ hỏi kiếm. Rút kiếm đi.']],
+  after:'Diệp Cô Thành tra kiếm: "Kẻ chủ mưu đang bế quan trên Hắc Mộc Nhai, sắp luyện thành Quỳ Hoa Bảo Điển."'},
+ {intro:'Hắc Mộc Nhai, tổng đàn Nhật Nguyệt thần giáo. Trận chiến cuối cùng.',
+  pre:[['b','Nhật xuất Đông Phương, duy ngã bất bại!'],['a','Một đám người không quen biết, đi cùng nhau từ một làng nhỏ ven rừng trúc… để đến đây.'],['b','Vậy thì chết cùng nhau đi!']],
+  after:'Đông Phương Bất Bại bại trận, Hắc Mộc Lệnh bị hủy. Đội hiệp khách không màng danh lợi, lặng lẽ trở về. Giang hồ từ đó lưu truyền tên họ. (Ải tinh anh vẫn chờ bạn.)'}];
 const NST=CH.length*6;
 /* Kiểu nhịp đả tọa, mở khi lĩnh ngộ nội công của các phái tương ứng */
 const DZSTY={deu:{n:'Đều đặn',ph:null,mul:1,d:'Chấm chạy đều, cung vàng đứng yên.'},
@@ -512,9 +524,28 @@ const WEAP={kiem:[[13,10,'s'],[14,10,'k'],[14,9,'w'],[15,8,'w'],[15,7,'w'],[15,6
 const HAIRF=[[1,4,'k'],[1,5,'h'],[1,6,'h'],[1,7,'h'],[1,8,'k'],[2,8,'h'],[2,9,'h'],[2,10,'k'],[10,0,'a'],[11,0,'a']];
 const HAIRM=[[7,0,'h'],[8,0,'h'],[7,-1,'k']];
 const SPC={};
+/* Mũ/tóc đặc trưng môn phái, vẽ bằng màu c (p.hc) */
+function hatOn(g,p,put){const rep=(y0,y1,from,to)=>{for(let y=y0;y<=y1;y++)for(let x=0;x<16;x++)if(g[y][x]===from)g[y][x]=to};
+ const row=(y,x0,x1,c)=>{for(let x=x0;x<=x1;x++)put(x,y,c)};
+ switch(p.hat){
+  case'bald':rep(0,4,'h','s');put(6,2,'c');put(8,2,'c');put(10,2,'c');put(7,3,'c');put(9,3,'c');break;
+  case'knot':row(0,6,9,'k');put(7,0,'c');put(8,0,'c');put(7,1,'c');put(8,1,'c');row(2,5,10,'h');break;
+  case'band':row(3,3,12,'c');put(13,3,'c');put(14,4,'c');put(15,5,'c');put(14,5,'c');break;
+  case'straw':for(let y=0;y<3;y++)for(let x=0;x<16;x++)g[y][x]='.';row(0,6,9,'c');row(1,4,11,'c');row(2,1,14,'c');put(0,2,'k');put(15,2,'k');put(7,1,'k');put(8,1,'k');row(3,2,13,'k');break;
+  case'hood':rep(0,4,'h','c');[[2,5],[2,6],[2,7],[13,5],[13,6],[13,7],[3,8],[12,8]].forEach(([x,y])=>put(x,y,'c'));break;
+  case'ribbon':[[12,1],[13,1],[13,2],[14,2],[14,3],[15,4],[15,5],[11,1]].forEach(([x,y])=>put(x,y,'c'));break;
+  case'flower':[[10,1],[12,1],[11,0],[11,2]].forEach(([x,y])=>put(x,y,'c'));put(11,1,'a');break;
+  case'crown':row(1,4,11,'c');put(5,0,'c');put(7,0,'c');put(8,0,'c');put(10,0,'c');put(7,1,'a');put(8,1,'a');break;
+  case'flame':row(3,3,12,'c');put(7,2,'a');put(8,2,'c');put(8,1,'a');put(7,1,'c');break;
+  case'pin':[[10,2],[11,1],[12,0],[13,0]].forEach(([x,y])=>put(x,y,'c'));put(9,3,'a');break;
+  case'tail':put(13,3,'c');[[13,4],[14,5],[14,6],[14,7],[15,8]].forEach(([x,y])=>put(x,y,'h'));break;
+  case'turban':rep(0,3,'h','c');put(7,2,'a');put(8,2,'a');row(0,5,10,'c');put(4,0,'k');put(11,0,'k');break;
+  case'lama':rep(0,2,'h','c');row(0,5,10,'c');put(7,0,'a');put(8,0,'a');put(4,0,'k');put(11,0,'k');break}
+ if(p.patch){put(5,12,'a');put(10,9,'a');put(9,12,'a')}
+ if(p.sash){put(5,9,'a');put(6,10,'a');put(9,10,'a');put(10,9,'a')}}
 /* Khung hình: 0 đứng, 1 đứng (thở), 2 ra đòn, 3 trúng đòn */
 function frameGrid(p,mask,fr){const g=BASE.map(r=>r.split(''));const put=(x,y,c)=>{if(x>=0&&x<16&&y>=0&&y<16)g[y][x]=c};
- (p.g==='f'?HAIRF:HAIRM).forEach(q=>put(...q));WEAP[p.c].forEach(q=>put(...q));
+ if(!['bald','hood','lama','turban','straw'].includes(p.hat))(p.g==='f'?HAIRF:HAIRM).forEach(q=>put(...q));hatOn(g,p,put);WEAP[p.c].forEach(q=>put(...q));
  if(mask)for(let x=3;x<=12;x++)put(x,6,'a');
  const shift=(y0,y1,dx,dy)=>{const old=g.map(r=>r.slice());for(let y=y0;y<=y1;y++)for(let x=0;x<16;x++)g[y][x]='.';for(let y=y0;y<=y1;y++)for(let x=0;x<16;x++){const c=old[y][x];if(c!=='.'){const nx=x+dx,ny=y+dy;if(nx>=0&&nx<16&&ny>=0&&ny<16)g[ny][nx]=c}}};
  if(fr===1)shift(0,7,0,1);
@@ -522,7 +553,7 @@ function frameGrid(p,mask,fr){const g=BASE.map(r=>r.split(''));const put=(x,y,c)
  if(fr===3){shift(0,12,-1,0);for(let x=0;x<16;x++)if(g[5][x]==='e')g[5][x]='k'}
  return g}
 function spr(p,mask,fr){fr=fr||0;const key=p.n+(mask?1:0)+':'+fr;if(SPC[key])return SPC[key];const g=frameGrid(p,mask,fr);
- const PL={k:'#140f1c',e:'#140f1c',s:'#f2c79a',f:'#2a2235',h:p.h,r:p.rb,a:p.a,w:p.w};
+ const PL={k:p.aw?'#5a3a08':'#140f1c',e:'#140f1c',s:'#f2c79a',f:'#2a2235',h:p.h,r:p.rb,a:p.a,w:p.w,c:p.hc||p.a};
  const mk=white=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');
   g.forEach((row,y)=>row.forEach((ch,i)=>{if(ch!=='.'){x.fillStyle=white?'#fff':PL[ch];x.fillRect(i,y,1,1)}}));return c};
  return SPC[key]={c:mk(0),w:mk(1)}}
@@ -640,7 +671,7 @@ const starCost=st=>5*st;
 /* Sao tối thiểu để đột phá lên cảnh giới k (1..4). */
 const STAR_NEED=[0,1,1,2,3];
 /* hiệp khách đã thức tỉnh: áo đổi sang màu điểm nhấn, viền vàng */
-const lookOf=id=>{const h=HD[id],o=S.owned[id];return o&&o.aw?{...h,n:h.n+'*',rb:h.a,a:'#ffd84a'}:h};
+const lookOf=id=>{const h=HD[id],o=S.owned[id];return o&&o.aw?{...h,n:h.n+'*',a:'#ffd84a',aw:1}:h};
 /* Thức tỉnh: đủ 5 sao, 30 mảnh hồn, 20.000 vàng */
 const awReq=o=>[o.st>=5,o.sh>=AW_COST.sh,S.gold>=AW_COST.g];
 function awaken(id){const o=S.owned[id];if(o.aw||!awReq(o).every(Boolean))return false;o.sh-=AW_COST.sh;S.gold-=AW_COST.g;o.aw=1;return true}
@@ -714,11 +745,13 @@ const GSLOT=[['vk','Vũ khí'],['ya','Y phục'],['hai','Hài'],['ngoc','Ngọc 
 const GSN=Object.fromEntries(GSLOT);
 const QUAL=[{n:'Phàm',c:'#8a8a8a',m:1},{n:'Lục',c:'#3a9a4a',m:1.2},{n:'Lam',c:'#3a7ad0',m:1.45},{n:'Tím',c:'#8a4ad0',m:1.75},{n:'Cam',c:'#e07a1a',m:2.1}];
 /* tên đồ theo ô và phẩm */
-const GNAME={vk:['Thiết kiếm','Thanh Cương kiếm','Huyền Thiết kiếm','Ỷ Thiên kiếm','Đồ Long đao'],ya:['Vải thô','Áo da trâu','Nhuyễn vị giáp','Kim ti giáp','Thiên tằm bảo y'],
- hai:['Giày cỏ','Giày da hươu','Hài mây xanh','Truy phong hài','Lăng vân hài'],ngoc:['Ngọc thô','Bích ngọc','Hàn ngọc','Huyết ngọc','Thông linh bảo ngọc']};
+const GNAME={vk:[['Thiết kiếm','Đơn đao','Thiết côn'],['Thanh Cương kiếm','Long Tuyền kiếm','Trúc bổng'],['Kim Xà kiếm','Bích Huyết kiếm','Uyên Ương đao','Bạch Hồng kiếm'],['Quân Tử kiếm','Thục Nữ kiếm','Đả Cẩu bổng','Tiểu Lý phi đao','Huyết đao'],['Ỷ Thiên kiếm','Đồ Long đao','Huyền Thiết trọng kiếm','Viên Nguyệt loan đao','Tử Vi nhuyễn kiếm']],
+ ya:[['Áo vải thô','Áo gai'],['Áo da trâu','Đạo bào Toàn Chân','Áo lông chồn'],['Cà sa Thiếu Lâm','Áo vảy Hải Sa','Bạch y Cổ Mộ'],['Nhuyễn Vị giáp','Ô Tằm y','Kim Ti giáp'],['Thiên Tằm bảo y','Kim Ti bảo giáp','Long bào Đại Lý']],
+ hai:[['Giày cỏ','Hài vải'],['Giày da hươu','Hài Côn Lôn'],['Hài Thê Vân','Hài Thảo Thượng Phi','Hài Kim Nhạn'],['Hài Thủy Thượng Phiêu','Hài Truy Phong','Hài Bích Hải'],['Hài Lăng Ba Vi Bộ','Hài Thần Hành Bách Biến','Hài Đạp Tuyết Vô Ngân']],
+ ngoc:[['Ngọc thô','Bùa hộ mệnh'],['Bích ngọc','Ngọc Phong tương'],['Hàn ngọc bội','Mật Tông xá lợi','Ngọc Đào Hoa'],['Huyết Bồ Đề','Hắc Mộc Lệnh','Ngọc Như Ý Đại Lý'],['Thất Bảo Chỉ Hoàn','Thông Linh bảo ngọc','Hàn Ngọc Sàng phiến']]};
 /* bộ trang bị: hiệu ứng khi mặc 2 và 4 món cùng bộ */
-const GSET={thanhphong:{n:'Thanh Phong',c:'#8ae0d0',2:{tpP:10},4:{dodge:8,first:10}},kimcuong:{n:'Kim Cương',c:'#e8c050',2:{dbP:12},4:{block:10,res:10}},
- huyetsat:{n:'Huyết Sát',c:'#d0452a',2:{ngP:10},4:{crit:10,ls:5}},thaiat:{n:'Thái Ất',c:'#8ac0e8',2:{ncP:10},4:{iblock:10,mpR:3}}};
+const GSET={thanhphong:{n:'Lăng Ba',c:'#8ae0d0',2:{tpP:10},4:{dodge:8,first:10}},kimcuong:{n:'Kim Cương Bất Hoại',c:'#e8c050',2:{dbP:12},4:{block:10,res:10}},
+ huyetsat:{n:'Huyết Đao',c:'#d0452a',2:{ngP:10},4:{crit:10,ls:5}},thaiat:{n:'Cửu Dương',c:'#8ac0e8',2:{ncP:10},4:{iblock:10,mpR:3}}};
 const SUBK=[['slP',3],['ngP',2.5],['ncP',2.5],['tpP',2.5],['dbP',3],['crit',2],['dodge',1.6],['block',2],['iblock',2],['res',3],['ls',1.2],['mpR',.8]];
 const MAINK=s=>s==='vk'?(Math.random()<.5?'ng':'nc'):s==='ya'?'sl':s==='hai'?'tp':'db';
 const mainBase=(k,il,q)=>(k==='sl'?6:1)*(4+1.6*il)*QUAL[q].m;
@@ -730,7 +763,7 @@ function rollItem(il,q,slot){if(q===undefined){const r=Math.random()*100,b=il*1.
  for(let i=0;i<q;i++){const j=Math.floor(Math.random()*pool.length),[sk,sv]=pool.splice(j,1)[0];sub.push([sk,+(sv*(1+il/20)*(.7+Math.random()*.6)).toFixed(1)])}
  const set=q>=2&&Math.random()<.35?Object.keys(GSET)[Math.floor(Math.random()*4)]:null;
  return{u:gid(),s,q,il,m:[k,+mainBase(k,il,q).toFixed(1)],sub,en:0,set}}
-const iname=it=>GNAME[it.s][it.q]+(it.en?` +${it.en}`:'');
+const iname=it=>{const L=GNAME[it.s][it.q];let h=0;for(const ch of String(it.u))h=(h*31+ch.charCodeAt(0))>>>0;return L[h%L.length]+(it.en?` +${it.en}`:'')};
 /* Điểm đánh giá một món để so sánh nhanh (gần với lực chiến) */
 const ipow=it=>Math.round(mainVal(it)*(it.m[0]==='sl'?.25:2.1)+it.sub.reduce((a,[k,v])=>a+v*(k.endsWith('P')?6:4),0)+(it.set?10:0));
 const enhCost=it=>({g:Math.round(40*Math.pow(it.en+1,1.7)*(1+it.il*.12)),m:it.en>=5?it.en-3:0});
@@ -759,13 +792,13 @@ function autoGear(){const team=S.team.filter(Boolean);for(const id of team){cons
  for(const [s] of GSLOT){const cand=S.inv.filter(it=>it.s===s&&(!wearer(it.u)||wearer(it.u)===id||!team.includes(wearer(it.u)))).sort((a,b)=>ipow(b)-ipow(a))[0];if(cand)equipItem(id,cand.u)}}}
 /* ---- ĐAN DƯỢC & LÒ LUYỆN ĐAN ----
    Dược liệu rơi từ ải; lò luyện một mẻ một lúc, mất thời gian thực và có tỉ lệ thành công. */
-const HERB={lc:{n:'Linh Chi',c:'#c86a3a'},ns:{n:'Nhân Sâm',c:'#e8c070'},tl:{n:'Tuyết Liên',c:'#c8e8ff'}};
+const HERB={lc:{n:'Huyết Linh Chi',c:'#c86a3a'},ns:{n:'Sâm Trường Bạch',c:'#e8c070'},tl:{n:'Thiên Sơn Tuyết Liên',c:'#c8e8ff'}};
 const PILL={
  tieuhoan:{n:'Tiểu Hoàn Đan',r:{ns:2},min:10,ok:90,d:'Một hiệp khách: +3% nội công vĩnh viễn (tối đa 5 viên mỗi người).'},
  daihoan:{n:'Đại Hoàn Đan',r:{ns:3,lc:2,tl:1},min:60,ok:65,d:'Một hiệp khách: +8% nội công và +4% sinh lực vĩnh viễn (tối đa 3 viên mỗi người).'},
- hotam:{n:'Hộ Tâm Đan',r:{lc:2},min:15,ok:85,d:'Dùng trong trận: hồi 30% sinh lực cả đội. Tối đa 2 viên mỗi trận.'},
- phachuong:{n:'Phá Chướng Đan',r:{tl:2,ns:1},min:30,ok:75,d:'Uống trước khi xung quan: tỉ lệ thành công +20%.'},
- thanhtam:{n:'Thanh Tâm Đan',r:{lc:1,tl:1},min:20,ok:80,d:'Giảm 25% nguy cơ tẩu hỏa ở lần xung quan kế tiếp; nếu đang tẩu hỏa nhập ma thì giải ngay.'}};
+ hotam:{n:'Cửu Hoa Ngọc Lộ Hoàn',r:{lc:2},min:15,ok:85,d:'Dùng trong trận: hồi 30% sinh lực cả đội. Tối đa 2 viên mỗi trận.'},
+ phachuong:{n:'Thông Tê Địa Long Hoàn',r:{tl:2,ns:1},min:30,ok:75,d:'Uống trước khi xung quan: tỉ lệ thành công +20%.'},
+ thanhtam:{n:'Thiên Vương Bảo Mệnh Đan',r:{lc:1,tl:1},min:20,ok:80,d:'Giảm 25% nguy cơ tẩu hỏa ở lần xung quan kế tiếp; nếu đang tẩu hỏa nhập ma thì giải ngay.'}};
 const PMAX={tieuhoan:5,daihoan:3};
 /* Rơi dược liệu: mỗi trận thắng 1–2 cây, ải trùm thêm 2; chương sau ra Tuyết Liên nhiều hơn */
 function herbDrop(si){const ch=Math.floor(si/6),n=1+(Math.random()<.4?1:0)+(si%6===5?2:0),out={};
@@ -783,10 +816,10 @@ function takePill(p,id){if(!(S.pill[p]>0))return false;
  else return false;
  S.pill[p]--;return true}
 const pillStat=o=>{const t=(o.pl&&o.pl.tieuhoan)||0,d=(o.pl&&o.pl.daihoan)||0;return{ncP:3*t+8*d,slP:4*d}};
-/* Hộ Tâm Đan trong trận */
+/* Cửu Hoa Ngọc Lộ Hoàn (hotam) trong trận */
 function useHotam(b){if(!(S.pill.hotam>0)||(b.pills||0)>=2||b.over)return false;S.pill.hotam--;b.pills=(b.pills||0)+1;
  b.units.filter(u=>u.side==='a'&&!u.dead).forEach(u=>{const h=Math.min(u.mhp-u.hp,Math.round(u.mhp*.3));u.hp+=h;if(h){HOOK.float(u,'+'+h,'#7dff9a');HOOK.burst(u,'#7dff9a',6)}});
- blog(b,'Đội bạn uống Hộ Tâm Đan, hồi 30% sinh lực.','a');return true}
+ blog(b,'Đội bạn uống Cửu Hoa Ngọc Lộ Hoàn, hồi 30% sinh lực.','a');return true}
 /* ---- KỲ NGỘ & DANH VỌNG ----
    Thắng ải thường có 30% gặp kỳ ngộ. Mỗi lựa chọn là một gói hiệu ứng:
    g/q: bội số vàng/chân khí của ải · gems · rep (danh vọng, + chính / − tà) · pg:[số trang, bộ lọc phái] · herb · sh (mảnh hồn cho 1 hiệp khách ngẫu nhiên)
@@ -839,7 +872,7 @@ const EVENTS=[
   {l:'Giúp hiệp khách trốn',e:{rep:7,dz:1},r:'Đêm đó cả đội cùng hiệp khách uống rượu đàm đạo võ học tới sáng.'},
   {l:'Báo quan lấy thưởng',e:{g:2,rep:-8},r:'Quan phủ trả thưởng hậu hĩnh. Dân chúng nhìn bạn bằng ánh mắt khinh bỉ.'}]},
  {n:'Lão thầy thuốc',t:'Một lão thầy thuốc đang luyện đan bên suối, mời bạn ngồi xem.',c:[
-  {l:'Phụ giúp quạt lò',e:{pill:'hotam',rep:2},r:'Lão tặng một viên Hộ Tâm Đan vừa luyện xong.'},
+  {l:'Phụ giúp quạt lò',e:{pill:'hotam',rep:2},r:'Lão tặng một viên Cửu Hoa Ngọc Lộ Hoàn vừa luyện xong.'},
   {l:'Xin dược liệu',e:{herb:{ns:2}},r:'Lão hào phóng chia cho hai củ nhân sâm.'}]},
  {n:'Luận võ đại hội',t:'Ở thị trấn đang có hội luận võ nhỏ, người xem đông nghịt.',c:[
   {l:'Lên đài luận bàn',e:{q:2,rep:2},r:'Qua mấy trận giao lưu, đội ngộ ra nhiều điều.'},
@@ -942,7 +975,7 @@ function dunReward(lv){const D=dunToday(),si=dunSi(lv),o={};
  qInc('dun');return o}
 
 /* ===== BOSS THẾ GIỚI ===== mỗi tuần một lượt, sát thương cộng dồn, thưởng theo mốc phần trăm sinh lực */
-const WB={n:'Huyết Long Ma Tướng',c:'quyen',sk:['hanglong','capmo'],pas:'dichcan',h:'#2a0a0a',rb:'#5a0a0a',a:'#ffd84a',w:'#ffd84a',g:'m',boss:true,slot:1};
+const WB={n:'Kim Luân Pháp Vương',hat:'lama',hc:'#f0c020',c:'quyen',sk:['hanglong','capmo'],pas:'dichcan',h:'#2a0a0a',rb:'#5a0a0a',a:'#ffd84a',w:'#ffd84a',g:'m',boss:true,slot:1};
 const WB_HP=60,WB_MS=[1,3,8,15,30,50,75,100];
 function wbSpec(){const si=Math.min(NST-1,S.act.wb.lv+1),f={...WB,p:stageTarget(si)/pow(foeFull({...WB,p:1},si))*.55},st=foeFull(f,si);st.sl=Math.round(st.sl*WB_HP);
  return{kind:'wboss',title:`Boss thế giới · ${WB.n}`,ci:7,limit:45,foes:[{f,st}]}}
@@ -970,7 +1003,7 @@ function checkIn(){const c=S.act.ci,d=dayKey();if(c.last===d)return null;const r
 const ACH=[
  {id:'c1',n:'Bước chân giang hồ',d:'Hạ trùm chương 1',t:'Tân binh',ok:()=>S.cleared>=5,gem:30},
  {id:'c4',n:'Lừng danh bốn phương',d:'Hạ trùm chương 4',t:'Hiệp khách',ok:()=>S.cleared>=23,gem:80},
- {id:'c8',n:'Trừ Huyết Ma',d:'Hạ Huyết Ma Giáo Chủ',t:'Cứu thế anh hùng',ok:()=>S.cleared>=47,gem:200},
+ {id:'c8',n:'Phá Hắc Mộc Nhai',d:'Hạ Đông Phương Bất Bại',t:'Cứu thế anh hùng',ok:()=>S.cleared>=47,gem:200},
  {id:'h10',n:'Bạn bè khắp chốn',d:'Có 10 hiệp khách',t:'Mạnh Thường Quân',ok:()=>Object.keys(S.owned).length>=10,gem:50},
  {id:'h24',n:'Quần hùng hội tụ',d:'Có đủ 24 hiệp khách',t:'Minh chủ',ok:()=>Object.keys(S.owned).length>=24,gem:200},
  {id:'aw',n:'Thức tỉnh',d:'Thức tỉnh một hiệp khách',t:'Người khai mở',ok:()=>Object.values(S.owned).some(o=>o.aw),gem:60},
@@ -1400,7 +1433,7 @@ function battleReport(b){const r=analyze(b),mx=Math.max(1,...r.units.map(u=>Math
  <details><summary>Thống kê từng người</summary>${tb('a','Đội bạn')}${tb('e','Kẻ địch')}</details>
  <details><summary>Nhật ký trận đấu (${b.log.length} dòng)</summary><div class="log">${lg}</div></details>`}
 function skillBar(){document.getElementById('skills').innerHTML=B.units.filter(u=>u.side==='a').map((u,i)=>`<button class="sk" data-sk="${i}"><span>${u.name}</span><span>${u.sk.length?u.sk.map(s=>s.n).join(' / '):'Chưa có chiêu thức'}</span><span class="en"><i></i></span></button>`).join('')}
-function renderBar(){document.getElementById('bAuto').textContent='Chiêu thức tự động: '+(S.auto?'Bật':'Tắt');document.getElementById('bSpd').textContent='Tốc độ ×'+S.spd;const bp=document.getElementById('bPill'),n=S.pill.hotam||0;bp.textContent=`Hộ Tâm Đan (${n})`;bp.disabled=!n||(B&&(B.pills||0)>=2)}
+function renderBar(){document.getElementById('bAuto').textContent='Chiêu thức tự động: '+(S.auto?'Bật':'Tắt');document.getElementById('bSpd').textContent='Tốc độ ×'+S.spd;const bp=document.getElementById('bPill'),n=S.pill.hotam||0;bp.textContent=`Ngọc Lộ Hoàn (${n})`;bp.disabled=!n||(B&&(B.pills||0)>=2)}
 const fmtS=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+'Tr':n>=1e4?Math.floor(n/1e3)+'K':fmt(n);
 let logN=-1;
 /* Nhật ký trận chạy trực tiếp dưới thanh chiêu thức (lấp chỗ trống trên điện thoại dọc) */
@@ -1571,7 +1604,7 @@ function setView(){
  <h3>Bản dự phòng tự động</h3>
  ${backups().map((b,i)=>`<div class="vslot"><span class="t">${new Date(b.t).toLocaleString('vi-VN')}</span><p>${b.cl>=0?'Đã qua '+stName(b.cl):'Chưa qua ải nào'} · cấp cao nhất ${b.lv}</p><button data-restore="${i}">${restoreArm===i?'Chạm lần nữa':'Khôi phục'}</button></div>`).join('')||'<p class="mut">Chưa có bản dự phòng.</p>'}
  <div class="row" style="margin-top:8px"><button data-reset>${resetArm?'Chạm lần nữa để xóa hết':'Chơi lại từ đầu'}</button></div>
- <p class="mut">Game chạy hoàn toàn offline. Tên chiêu thức lấy cảm hứng từ tiểu thuyết Kim Dung; nhân vật là nhân vật riêng của game.</p>`}
+ <p class="mut">Game chạy hoàn toàn offline. Nhân vật, chiêu thức, bảo vật lấy theo tiểu thuyết Kim Dung và Cổ Long.</p>`}
 function gachaView(){return`<h2>Chiêu mộ</h2><p class="mut">Tỉ lệ: Lam 70% · Tím 25% · Vàng 5%. Trùng người đổi thành 10 mảnh hồn để lên sao.</p>
  ${S.ve>0?`<div class="ve"><b>Chiêu Mộ Lệnh: ${S.ve}</b><div class="row">${[1,10,100].map(n=>`<button class="${n===1?'pri':'gold'}" data-vpull="${n}" ${S.ve<n?'disabled':''}>Dùng ${n}</button>`).join('')}</div></div>`:''}
  <div class="row"><button class="pri" data-pull="1" ${S.gems<100?'disabled':''}>1 lần · 100 ngọc</button><button class="gold" data-pull="10" ${S.gems<900?'disabled':''}>10 lần · 900 ngọc</button></div>
@@ -1835,7 +1868,7 @@ if(CapApp)CapApp.addListener('pause',schedNotes);if(LN)schedNotes();
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.vol;if(!k)return;S[k]=+e.target.value/100;volSet();if(k==='vs')tone(660,.08);save()});
 fit();render();requestAnimationFrame(loop);
 /* Chế độ nhà phát triển: chỉ bật khi địa chỉ có ?dev — dùng cho kiểm thử tự động và chụp màn hình. */
-if(/[?&]dev\b/.test(location.search))window.GHDEV={get S(){return S},set S(v){S=v},get B(){return B},startBattle,render,save,full,HD,AD,VFXM,rollItem,addItem,autoGear,grantWin,setTab,get au(){return{mode:BM.mode,step:BM.step,st:AC&&AC.state,mg:MG&&MG.gain.value,sg:SG&&SG.gain.value}},
+if(/[?&]dev\b/.test(location.search))window.GHDEV={spr,CH,FOES,WB,PHAI,get S(){return S},set S(v){S=v},get B(){return B},startBattle,render,save,full,HD,AD,VFXM,rollItem,addItem,autoGear,grantWin,setTab,get au(){return{mode:BM.mode,step:BM.step,st:AC&&AC.state,mg:MG&&MG.gain.value,sg:SG&&SG.gain.value}},
  snap(aid,k){if(!B)return null;const u=B.units.find(x=>x.side==='a'),tg=B.units.filter(x=>x.side==='e');const sk={a:aid,ty:AD[aid].ty};VF=[];FLASH=0;vfx(u,AD[aid].tg==='ally'?[u]:tg,sk);FLASH=0;VF[0].t=VF[0].dur*k;draw();return cv.toDataURL()}};
 }
 </script>

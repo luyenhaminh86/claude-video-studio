@@ -205,7 +205,7 @@ test('thiên phú, thức tỉnh và truyền công', ()=>{
  const o=S.owned.tieuho;assert.equal(g.full('tieuho').fx.lowAtk,20);
  const p0=g.full('tieuho').ng;assert.equal(g.awaken('tieuho'),false,'chưa đủ 5 sao');
  o.st=5;o.sh=30;S.gold=1e5;assert.ok(g.awaken('tieuho'));assert.equal(o.aw,1);assert.equal(g.full('tieuho').fx.lowAtk,40);
- assert.ok(g.full('tieuho').ng>=Math.floor(p0*1.09));assert.notEqual(g.lookOf('tieuho').rb,g.HD.tieuho.rb);
+ assert.ok(g.full('tieuho').ng>=Math.floor(p0*1.09));assert.notEqual(g.lookOf('tieuho').a,g.HD.tieuho.a);assert.equal(g.lookOf('tieuho').rb,g.HD.tieuho.rb,'giữ màu áo môn phái');
  S.team=['tieuho',null,null,null,null,null];S.owned.luckiem.lv=20;S.owned.dinhthao.lv=1;const v=g.tcValue('luckiem');assert.ok(v>0);
  assert.equal(g.transfer('tieuho','luckiem'),null,'người trong đội không truyền công');
  const gold=S.gold,r=g.transfer('luckiem','dinhthao');assert.equal(S.owned.luckiem.lv,1);assert.ok(r.lv>=15&&S.owned.dinhthao.lv===1+r.lv);assert.equal(S.gold,gold+r.refund);

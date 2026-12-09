@@ -50,7 +50,7 @@ const EVENTS=[
   {l:'Giúp hiệp khách trốn',e:{rep:7,dz:1},r:'Đêm đó cả đội cùng hiệp khách uống rượu đàm đạo võ học tới sáng.'},
   {l:'Báo quan lấy thưởng',e:{g:2,rep:-8},r:'Quan phủ trả thưởng hậu hĩnh. Dân chúng nhìn bạn bằng ánh mắt khinh bỉ.'}]},
  {n:'Lão thầy thuốc',t:'Một lão thầy thuốc đang luyện đan bên suối, mời bạn ngồi xem.',c:[
-  {l:'Phụ giúp quạt lò',e:{pill:'hotam',rep:2},r:'Lão tặng một viên Hộ Tâm Đan vừa luyện xong.'},
+  {l:'Phụ giúp quạt lò',e:{pill:'hotam',rep:2},r:'Lão tặng một viên Cửu Hoa Ngọc Lộ Hoàn vừa luyện xong.'},
   {l:'Xin dược liệu',e:{herb:{ns:2}},r:'Lão hào phóng chia cho hai củ nhân sâm.'}]},
  {n:'Luận võ đại hội',t:'Ở thị trấn đang có hội luận võ nhỏ, người xem đông nghịt.',c:[
   {l:'Lên đài luận bàn',e:{q:2,rep:2},r:'Qua mấy trận giao lưu, đội ngộ ra nhiều điều.'},

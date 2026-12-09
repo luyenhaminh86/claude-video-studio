@@ -30,5 +30,5 @@ if(CapApp)CapApp.addListener('pause',schedNotes);if(LN)schedNotes();
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.vol;if(!k)return;S[k]=+e.target.value/100;volSet();if(k==='vs')tone(660,.08);save()});
 fit();render();requestAnimationFrame(loop);
 /* Chế độ nhà phát triển: chỉ bật khi địa chỉ có ?dev — dùng cho kiểm thử tự động và chụp màn hình. */
-if(/[?&]dev\b/.test(location.search))window.GHDEV={get S(){return S},set S(v){S=v},get B(){return B},startBattle,render,save,full,HD,AD,VFXM,rollItem,addItem,autoGear,grantWin,setTab,get au(){return{mode:BM.mode,step:BM.step,st:AC&&AC.state,mg:MG&&MG.gain.value,sg:SG&&SG.gain.value}},
+if(/[?&]dev\b/.test(location.search))window.GHDEV={spr,CH,FOES,WB,PHAI,get S(){return S},set S(v){S=v},get B(){return B},startBattle,render,save,full,HD,AD,VFXM,rollItem,addItem,autoGear,grantWin,setTab,get au(){return{mode:BM.mode,step:BM.step,st:AC&&AC.state,mg:MG&&MG.gain.value,sg:SG&&SG.gain.value}},
  snap(aid,k){if(!B)return null;const u=B.units.find(x=>x.side==='a'),tg=B.units.filter(x=>x.side==='e');const sk={a:aid,ty:AD[aid].ty};VF=[];FLASH=0;vfx(u,AD[aid].tg==='ally'?[u]:tg,sk);FLASH=0;VF[0].t=VF[0].dur*k;draw();return cv.toDataURL()}};
