@@ -1,0 +1,8 @@
+{
+  "appId": "vn.thienha.voquan",
+  "appName": "Thiên Hạ Võ Quán",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#111217"
+  }
+}

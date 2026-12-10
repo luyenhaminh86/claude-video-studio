@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Thiên Hạ Võ Quán</string>
+    <string name="title_activity_main">Thiên Hạ Võ Quán</string>
+    <string name="package_name">vn.thienha.voquan</string>
+    <string name="custom_url_scheme">vn.thienha.voquan</string>
+</resources>

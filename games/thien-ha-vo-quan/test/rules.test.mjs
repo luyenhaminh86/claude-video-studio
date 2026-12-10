@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadGame} from './harness.mjs';
+const mk=()=>{const G=loadGame();let T=1.7e12;G.setNow(()=>T);G.fresh();return{G,S:G.getS(),adv:s=>{T+=s*1e3;G.tick(s)}}};
+
+test('khởi đầu: 3 đệ tử, có ứng viên, đội hình 5 ô', ()=>{const {G,S}=mk();
+ assert.equal(S.ds.length,3);assert.equal(S.cand.length,3);assert.equal(G.teamMax(),5);assert.equal(G.teamSpec().ids.length,3)});
+test('sản xuất theo thời gian và lương thảo bị ăn', ()=>{const {G,S,adv}=mk();const b0=S.res.bac;S.ds[1].task='tieu';adv(600);
+ assert.ok(S.res.bac>b0+50,'Tiêu Cục làm ra bạc');assert.ok(S.res.luong<150,'đệ tử ăn lương')});
+test('nâng cấp mất thời gian rồi hoàn thành', ()=>{const {G,S,adv}=mk();S.res.bac=1e4;S.b.sanh=2;assert.equal(G.canUp('vo'),'');G.startUp('vo');
+ assert.equal(S.b.vo,1);adv(G.upTime('vo',2)+1);assert.equal(S.b.vo,2);assert.match(G.canUp('vo'),/Chính Sảnh/)});
+test('trận pháp: bonus, lên tầng, đổi vị trí', ()=>{const {G,S}=mk();S.res.bac=1e6;S.res.danh=1e5;
+ const b1=G.teamSpec().bon.atk;assert.ok(G.tranUp('nhattu'));assert.ok(G.teamSpec().bon.atk>b1);
+ assert.equal(G.tranSet('tamtai'),false);S.b.sanh=2;assert.equal(G.tranSet('tamtai'),true);
+ const id=S.ds[2].id;assert.equal(G.setSlot(4,id),'');assert.equal(G.teamSpec().ids.includes(id),true);
+ const sp=G.teamSpec();assert.equal(sp.roles[sp.ids.indexOf(id)],'H')});
+test('Ngũ Hành Trận mạnh hơn khi đủ 5 người', ()=>{const {G,S}=mk();S.b.sanh=5;G.tranSet('nguhanh');const a=G.teamSpec().bon.atk;
+ for(let i=0;i<2;i++)G.addDisc(G.newDisc(0,1));assert.ok(G.teamSpec().bon.atk>a*1.4)});
+test('trận đấu kết thúc, không NaN, đội mạnh thắng', ()=>{const {G,S}=mk();for(let ri=0;ri<6;ri++)for(let s=0;s<6;s++){const f=G.stageFoes(ri,s);
+  const r=G.sim(f,G.stageFoes(ri,s),ri*7+s);assert.ok(r.end.every(u=>Number.isFinite(u.hp)))}
+ const strong=[G.newDisc(3,30),G.newDisc(3,30)];strong.forEach(d=>d.re=2);const r=G.sim(strong,G.stageFoes(0,0),1);assert.equal(r.win,true)});
+test('thắng ải: phần thưởng, mở ải sau, bí kíp ở ải trùm', ()=>{const {G,S}=mk();assert.ok(!G.stageOpen(0,1));const o=G.winStage(0,0,S.ds.map(d=>d.id));
+ assert.ok(o.bac>0&&G.stageOpen(0,1));for(let s=1;s<6;s++)G.winStage(0,s,[]);assert.ok(S.lib.includes('thanhphong'));assert.ok(G.stageOpen(1,0))});
+test('học võ ở Tàng Kinh Các', ()=>{const {G,S,adv}=mk();S.b.kinh=1;S.b.sanh=3;const d=S.ds[0];const a=G.ARTK.find(k=>G.ART[k].t===0&&!d.arts.includes(k));S.lib.push(a);
+ assert.equal(G.study(d,a),'');adv(3600*3);assert.ok(d.arts.includes(a))});
+test('đột phá cảnh giới', ()=>{const {G,S}=mk();const d=S.ds[0];d.lv=10;S.b.sanh=2;S.res.duoc=1e4;S.res.bac=1e5;assert.equal(G.canBrk(d),'');G.breakthrough(d);assert.equal(d.re,1);assert.ok(G.gainExp(d,1e6)>0)});
+test('lịch luyện đi và về', ()=>{const {G,S,adv}=mk();S.clr['0-5']=1;const id=S.ds[2].id;assert.equal(G.startDisp(0,[id],0),'');
+ assert.ok(G.disc(id).away);assert.ok(!G.teamSpec().ids.includes(id));adv(1801);const o=G.claimDisp(S.disp[0]);assert.ok(o.bac>0);assert.equal(G.disc(id).away,0)});
+test('lôi đài leo hạng', ()=>{const {G,S}=mk();assert.equal(G.leiTarget(),12);G.leiResult(true);assert.equal(S.lei.rank,12);assert.equal(S.lei.tk,4)});
+test('rèn đồ và trang bị', ()=>{const {G,S}=mk();S.b.lo=1;S.res.thiet=1e3;S.res.bac=1e4;const it=G.craft('w','kiem',0);assert.ok(it);G.equip(S.ds[0],it);
+ assert.equal(S.ds[0].w,it.id);assert.equal(G.smelt(it),0)});
+test('lưu và nạp', ()=>{const {G,S}=mk();S.res.bac=1234;S.tran.cur='nhattu';G.save();const G2=loadGame(G.store);assert.ok(G2.load());assert.equal(G2.getS().res.bac,1234);assert.equal(G2.getS().tran.cur,'nhattu')});
+test('nhiệm vụ đầu tiên', ()=>{const {G,S}=mk();assert.equal(G.questReady(),false);S.ds[2].task='ruong';assert.equal(G.questReady(),true);const b=S.res.bac;G.questClaim();assert.equal(S.res.bac,b+100);assert.equal(S.q,1)});

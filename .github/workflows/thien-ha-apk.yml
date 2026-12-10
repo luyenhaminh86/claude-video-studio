@@ -1,0 +1,66 @@
+# Build file APK cho Thiên Hạ Võ Quán mỗi khi thư mục game thay đổi (hoặc chạy tay ở tab Actions).
+# APK nằm trong mục "Artifacts" của lượt chạy, và được đăng lên trang Releases (thẻ thien-ha-apk) để tải thẳng:
+# https://github.com/luyenhaminh86/claude-video-studio/releases/download/thien-ha-apk/ThienHaVoQuan.apk
+name: Thiên Hạ Võ Quán APK
+
+on:
+  push:
+    paths:
+      - 'games/thien-ha-vo-quan/**'
+      - '.github/workflows/thien-ha-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: games/thien-ha-vo-quan
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Kiểm tra bản build và chạy test
+        run: |
+          node build.mjs --check
+          npm test
+
+      - name: Chép game vào vỏ Android
+        working-directory: games/thien-ha-vo-quan/android-app
+        run: |
+          npm ci
+          npm run sync
+
+      - name: Build APK
+        working-directory: games/thien-ha-vo-quan/android-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thien-ha-vo-quan-apk
+          path: games/thien-ha-vo-quan/android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Đăng APK lên trang Releases (link tải cố định)
+        working-directory: games/thien-ha-vo-quan/android-app/android/app/build/outputs/apk/debug
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app-debug.apk ThienHaVoQuan.apk
+          gh release delete thien-ha-apk --cleanup-tag -y --repo "$GITHUB_REPOSITORY" || true
+          gh release create thien-ha-apk ThienHaVoQuan.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Thiên Hạ Võ Quán — bản Android 1.0.$GITHUB_RUN_NUMBER" \
+            --notes "Bản build tự động từ commit ${GITHUB_SHA::7}. Trên điện thoại Android: tải ThienHaVoQuan.apk, mở file, cho phép cài từ nguồn này rồi bấm Cài đặt. Bản mới cài đè lên bản cũ, giữ nguyên tiến trình."
